@@ -9,6 +9,7 @@ const ICON: Record<string, any> = {
   serious:
     '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2"><circle cx="8" cy="8" r="6"/><path d="M8 5v4M8 11v.5"/></svg>',
   critical:
+    // eslint-disable-next-line hard/max-len -- one whole message
     '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2"><circle cx="8" cy="8" r="6"/><path d="M5.5 5.5l5 5M10.5 5.5l-5 5"/></svg>',
   info: '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2"><circle cx="8" cy="8" r="6"/><path d="M8 7v4M8 5v.5"/></svg>',
 };
@@ -115,7 +116,8 @@ export function dynamicFindings(res: any): any[] {
         add(
           rk > 65 || T.ratChicks > 2 ? 'serious' : 'warn',
           `Rats and mice peaked at ${fmt(rk, 0)}/100${bits.length ? ': ' + bits.join(', ') : ''}.`,
-          'Lidded metal bins take away the food, and barn cats kept from the start stop numbers building. Once a colony is dug in, cats alone rarely clear it.',
+          'Lidded metal bins take away the food, and barn cats kept from the start stop numbers '
+        + 'building. Once a colony is dug in, cats alone rarely clear it.',
         );
       if (T.caught > 0)
         add(
@@ -190,7 +192,9 @@ export function dynamicFindings(res: any): any[] {
       add(
         fpk > 60 ? 'critical' : 'serious',
         `Ammonia peaked at ${fmt(m.peak.nh3, 2)} mg/L (${fmt(fpk, 0)} µg/L toxic form).`,
-        'In a cycled tank ammonia never rises above trace levels. A peak means the bacteria could not keep up: new tank, overfeeding, overstocking or a filter that was cleaned in tap water.',
+        'In a cycled tank ammonia never rises above trace levels. A peak means the bacteria could'
+      + ' not keep up: new tank, overfeeding, overstocking or a filter that was cleaned in tap '
+      + 'water.',
       );
     if (m.peak.no2 > 0.5)
       add(
@@ -262,7 +266,8 @@ export function dynamicFindings(res: any): any[] {
         add(
           'warn',
           `${g.sp.name} multiplied from ${g.n0} to ${g.n}.`,
-          'Livebearers and shrimp will fill any tank that has no predators. Plan for the numbers, rehome extras, or add a small predator for the fry.',
+          'Livebearers and shrimp will fill any tank that has no predators. Plan for the numbers, '
+        + 'rehome extras, or add a small predator for the fry.',
         );
       if (g.n > 0 && g.h < 0.6 && g.n === g.n0)
         add('warn', `${g.sp.name} survived but in poor condition (${g.top}).`, '');

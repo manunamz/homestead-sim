@@ -1,3 +1,5 @@
+// each line is one whole message.
+/* eslint-disable hard/max-len, @stylistic/max-len */
 export const NOTES: Record<string, string[][]> = {
   aquarium:[
     ['The nitrogen cycle','Fish waste and uneaten food become ammonia. One group of bacteria turns ammonia into nitrite, another turns nitrite into nitrate. Both are toxic; nitrate is only mildly so. A new tank has almost no bacteria, so ammonia then nitrite spike for weeks: "new tank syndrome". Cycle first or stock slowly.'],

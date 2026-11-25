@@ -1,3 +1,5 @@
+// each line is one whole message.
+/* eslint-disable hard/max-len, @stylistic/max-len */
 import { GP, PA } from '../sim/lookup';
 import { el, fmt } from './dom';
 import { cur, isAq, state } from './state';

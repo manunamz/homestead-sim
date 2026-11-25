@@ -258,7 +258,8 @@ export function simulateAquarium(cond: AqCond, stock: Counts, plants: Counts, we
       ra: number = Math.min(S.nh3, procA * uA);
     S.nh3 -= ra;
     S.no2 += ra * NO2_PER_NH3;
-    // bacteria live on what they process: they grow while more than 40% busy and starve back when less, so a filter carries a modest reserve and no more
+    // bacteria live on what they process: they grow while more than 40% busy and starve back when
+    // less, so a filter carries a modest reserve and no more
     const colony = (busy: number, rate: number): number =>
       busy > 0.4 ? (rate * (busy - 0.4)) / 0.6 : (0.06 * (busy - 0.4)) / 0.4;
     S.bactA += S.bactA * colony(uA, 0.46) * tempQ * phBact * (uA > 0.4 ? 1 - S.bactA / K : 1);
@@ -568,7 +569,8 @@ export function simulateAquarium(cond: AqCond, stock: Counts, plants: Counts, we
         });
       }
       if (S.dis < 40 && S.ich < 30) okDays.disease++;
-      // ich: one life cycle (on the fish, cyst on the glass, free swimmers) takes about a week at 25 °C, three weeks at 15 °C; above ~30 °C the free swimmers die
+      // ich: one life cycle (on the fish, cyst on the glass, free swimmers) takes about a week at 25
+      // °C, three weeks at 15 °C; above ~30 °C the free swimmers die
       if (d === 4 && ichCarried && cond.quarantine === false && nAll > 0) S.ich = 2;
       if (S.ich > 0) {
         const cyc: number = clamp(7 * Math.pow(1.12, 25 - T), 3, 45);
@@ -712,7 +714,8 @@ export function simulateAquarium(cond: AqCond, stock: Counts, plants: Counts, we
   const survival: number = 0.5 * pooled + 0.5 * perSp;
   const extinct: string[] = groups.filter(g => g.n === 0).map(g => g.sp.name);
   const meanOf = (a: number[]): number => a.reduce((x: number, y: number) => x + y, 0) / a.length;
-  const healthW: number = groups.length ? meanOf(groups.map(g => meanOf(series.health[g.sp.id]))) : 0; // over the whole run, so a bad month is not forgotten by the end
+  // over the whole run, so a bad month is not forgotten by the end
+  const healthW: number = groups.length ? meanOf(groups.map(g => meanOf(series.health[g.sp.id]))) : 0;
   const dn: number = days + 1;
   const stability: number =
     (okDays.amm + okDays.nit + okDays.no3 + okDays.o2 + okDays.algae + okDays.disease) / (6 * dn);

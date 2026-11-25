@@ -173,6 +173,7 @@ export function billPasture(res: PastureResult, c: PastureCond, book: PriceBook)
       bill.eggCost = (kg * p('feed')) / dozens;
       bill.eggEven = ((dozens * p('eggs')) / kg) * KG_PER_BAG;
       bill.unit.push(
+        // eslint-disable-next-line hard/max-len -- one whole message
         `Your eggs cost ${usd(bill.eggCost)} a dozen in feed, against ${usd(p('eggs'))} at the shop. They break even on feed when a 50 lb bag costs less than ${usd(bill.eggEven)}.`,
       );
     }

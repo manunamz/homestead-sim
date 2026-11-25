@@ -9,12 +9,15 @@ import { MD, colorFor, isAq, isPa, speciesOf, state } from './state';
 // roster & picker
 function reqText(sp: any): string {
   if (isPa())
+    // eslint-disable-next-line hard/max-len, @stylistic/max-len -- one whole message
     return `${sp.au} animal units · ${sp.dm} kg grass/day · group of ${sp.social}+ · ${sp.cold} to ${sp.heat} °C${sp.coop ? ' · needs a coop' : sp.shelter ? ' · needs shelter' : ''}${sp.guard && !sp.alarm ? ' · guardian' : ''}`;
   if (isAq()) {
     if (sp.cm !== undefined)
+      // eslint-disable-next-line hard/max-len, @stylistic/max-len -- one whole message
       return `${sp.temp[0]}–${sp.temp[1]} °C · pH ${sp.ph[0]}–${sp.ph[1]} · GH ${sp.gh[0]}–${sp.gh[1]}${sp.school > 1 ? ' · group of ' + sp.school + '+' : ''} · ${sp.minL} L+ · ${sp.cm} cm adult`;
     return `${sp.light} light · ${sp.temp[0]}–${sp.temp[1]} °C${sp.co2 >= 0.5 ? ' · needs CO₂' : ''}${sp.floating ? ' · floating' : ''}`;
   }
+  // eslint-disable-next-line hard/max-len, @stylistic/max-len -- one whole message
   return `${sp.sun} h sun · ${sp.water < 0.45 ? 'dry' : sp.water < 0.65 ? 'moderate' : 'moist'} soil · pH ${sp.ph[0]}–${sp.ph[1]} · ${sp.mat} wk${sp.frost >= 0 ? ' · frost-tender' : ''}${sp.poll >= 0.5 ? ' · needs bees' : ''}${sp.n < 0 ? ' · fixes N' : sp.n >= 3 ? ' · heavy feeder' : ''}`;
 }
 export function allStocked(): any {

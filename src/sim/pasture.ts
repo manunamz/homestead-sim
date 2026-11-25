@@ -872,6 +872,7 @@ export function simulatePasture(cond: PastureCond, stock: Counts, weeks: number,
             ev(
               w,
               'death',
+              // eslint-disable-next-line hard/max-len -- one whole message
               `${lost} newborn ${sp.id === 'sheep' ? 'lambs' : sp.id === 'pig' ? 'piglets' : sp.au >= 1 ? 'calves' : 'kids'} lost to cold and wet${shelterFor(sp) === 'none' ? ' with no shelter' : ''}`,
             );
         }
@@ -902,6 +903,7 @@ export function simulatePasture(cond: PastureCond, stock: Counts, weeks: number,
         ev(
           w,
           'birth',
+          // eslint-disable-next-line hard/max-len -- one whole message
           `${births} ${sp.id === 'sheep' ? 'lambs' : sp.id === 'hen' ? 'chicks' : sp.id === 'rabbit' ? 'kits' : sp.id === 'pig' ? 'piglets' : sp.au >= 1 ? 'calves' : 'kids'} born`,
           { fx: 'birth', sp: sp.id, n: births },
         );
@@ -922,6 +924,7 @@ export function simulatePasture(cond: PastureCond, stock: Counts, weeks: number,
         ev(
           w,
           'good',
+          // eslint-disable-next-line hard/max-len -- one whole message
           `${sold} ${sp.id === 'sheep' ? 'lambs' : sp.id === 'pig' ? 'piglets' : sp.au >= 1 ? 'calves' : 'kids'} sold${sp.au >= 1 && ptag(sp, 'dairy') ? ' as week-old calves' : ' at weaning'}`,
           { fx: 'sold', sp: sp.id, n: sold },
         );
@@ -1084,7 +1087,8 @@ export function simulatePasture(cond: PastureCond, stock: Counts, weeks: number,
   const grazers: boolean = groups.some(g => g.sp.dm >= 1);
   const ownFeed: number = grazers ? totals.eaten / Math.max(1, totals.eaten + totals.hay) : 1;
   const pastureHealth: number =
-    ((okWeeks.grass + okWeeks.fed + okWeeks.phase2) / (3 * wn)) * clamp(ownFeed / 0.6, 0, 1); // land that feeds its stock mostly on bought hay is not in balance
+    // land that feeds its stock mostly on bought hay is not in balance
+    ((okWeeks.grass + okWeeks.fed + okWeeks.phase2) / (3 * wn)) * clamp(ownFeed / 0.6, 0, 1);
   const stability: number = (okWeeks.parasites + okWeeks.disease) / (2 * wn);
   const potential: Counts = { eggs: 0, milk: 0, wool: 0, honey: 0, meat: 0 };
   groups.forEach(g => {

@@ -81,6 +81,7 @@ export function billAquarium(res: AqResult, c: AqCond, book: PriceBook): Bill {
   bill.hours = 0.3 + (c.wc > 0 ? 0.2 + (V * c.wc) / 100 / 120 : 0);
   bill.unit.push(
     c.temp > ROOM_C
+      // eslint-disable-next-line hard/max-len, @stylistic/max-len -- one whole message
       ? `The heater is ${Math.round(cE[n - 1] > 0 ? (sum(heatW, (w: number) => ((w * 24) / 1000) * kwh) / cE[n - 1]) * 100 : 0)}% of the power bill: every degree above the ${ROOM_C} °C room costs about ${usd(((U * 24) / 1000) * kwh * 30.4)} a month.`
       : 'No heater needed at this temperature, which keeps the power bill small.',
   );

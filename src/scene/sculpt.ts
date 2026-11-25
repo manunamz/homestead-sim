@@ -6,9 +6,9 @@ import { clamp } from '../sim/util';
 // sculpted bodies: signed-distance primitives smoothly unioned into one surface, meshed with surface nets
 // Approach after threejs-procedural-animals (MIT, majidmanzarpour): no separate limbs glued on, so there are no seams at joints.
 const sdEll = (px: number, py: number, pz: number, P: any): number => {
+  const z: number = pz - P.c[2];
   let x: number = px - P.c[0],
-    y: number = py - P.c[1],
-    z: number = pz - P.c[2];
+    y: number = py - P.c[1];
   if (P.rz) {
     const c: number = Math.cos(-P.rz),
       s2: number = Math.sin(-P.rz);
@@ -168,7 +168,8 @@ function surfaceNets(f: any, bmin: any, bmax: any, cell: number): any {
       }
   return { pos, idx };
 }
-// build a skinned surface: weights per bone come from how close each primitive of that bone is (soft over a blend width), colours from the nearest primitive's part
+// build a skinned surface: weights per bone come from how close each primitive of that bone is (soft
+// over a blend width), colours from the nearest primitive's part
 export function sculptMesh(prims: any, { k, cell, blend, nBones, paint, bump }: any): any {
   const f: any = sdfField(prims, k);
   const bmin: number[] = [1e9, 1e9, 1e9],

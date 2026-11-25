@@ -56,7 +56,10 @@ From the audit of 2026-11-25. Tick an item only when a test or a check in the ru
 
 ## Code
 - [x] C1 No tests in the repo
-- [ ] C2 Very long lines (up to 1,614 characters)
+- [x] C2 Very long lines (up to 1,614 characters)
 - [ ] C3 Model numbers have no sources beside them
 - [ ] C4 Most prices in the full list are unchecked estimates (marked "est.")
 - [ ] C5 Interface has no automated tests
+- [x] C6 Two pasture tips checked a setting that no longer existed, so they never showed
+- [ ] C7 The scene and page modules use `any` for most three.js and DOM values
+- [ ] C8 The engine functions are several hundred lines each; split them by idea

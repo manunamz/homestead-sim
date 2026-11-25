@@ -80,6 +80,7 @@ export function runRange(): void {
       ),
       el('p', {
         class: 'hint',
+        // eslint-disable-next-line hard/max-len, @stylistic/max-len -- one whole message
         text: `Net money: usually ${money(lo)} to ${money(hi)}, middle ${money(mid)}. ${cats.length > 1 ? 'Luck alone can change the verdict, so compare plans on the spread and not on one run.' : 'Luck does not change this verdict.'}`,
       }),
     );

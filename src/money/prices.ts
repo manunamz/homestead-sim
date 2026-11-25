@@ -1,5 +1,31 @@
 import type { AqAnimal, ByOption } from '../sim/types';
-import type { MoneyChoices, MoneySettings, PriceBook, PriceRow } from './types';
+import type { PriceBook } from './types';
+
+/** One price: key, label, unit, default, and where the default came from. */
+export type PriceRow = [string, string, string, number, string];
+
+export interface MoneySettings {
+  anchor: number;
+  inflation: number;
+  over: Record<string, number>;
+  value: string;
+  people: number;
+  wage: number;
+  rent: number;
+  wear: boolean;
+}
+
+/** Some of the settings; the rest fall back to their defaults. */
+export interface MoneyChoices {
+  anchor?: number;
+  inflation?: number;
+  over?: Record<string, number>;
+  value?: string;
+  people?: number;
+  wage?: number;
+  rent?: number;
+  wear?: boolean;
+}
 
 interface Anchor {
   def: number;

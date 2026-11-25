@@ -363,7 +363,7 @@ export function buildPasture(): void {
       [1, 0.45],
       [-1, -0.45],
     ].forEach(([side, ang]) => {
-      const r: THREE.Mesh<THREE.BoxGeometry, THREE.MeshStandardMaterial> = new THREE.Mesh(new THREE.BoxGeometry(bw + 0.4, 0.06, bd / 2 + 0.35), roofM);
+      const r: THREE.Mesh = new THREE.Mesh(new THREE.BoxGeometry(bw + 0.4, 0.06, bd / 2 + 0.35), roofM);
       r.position.set(sx, bh + 0.3, sz + side * (bd / 4 + 0.05));
       r.rotation.x = ang;
       r.castShadow = r.receiveShadow = true;

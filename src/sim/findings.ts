@@ -1,5 +1,5 @@
-import type { AqCond, Climate, Compat, Counts, Finding, GardenCond, PastureCond, Soil } from './types';
-import { CLIMATES, SOILS } from '../data/garden';
+import type { AqCond, Climate, Compat, Counts, Finding, GardenCond, PastureCond } from './types';
+import { CLIMATES } from '../data/garden';
 import { FEED, FILTER } from './aquarium';
 import { compatAquarium, compatGarden } from './compat';
 import { AQ_A, AQ_P, GP, PA } from './lookup';
@@ -208,7 +208,8 @@ export function findingsAquariumStatic(cond: AqCond, stock: Counts, plants: Coun
     add(
       'serious',
       `KH ${kh} °dKH with ${cond.wc}% weekly changes: the pH buffer will run out.`,
-      'Nitrification turns ammonia into acid and uses up carbonate hardness (KH) as it goes. Water changes put KH back; crushed coral or a buffer adds it for good.',
+      'Nitrification turns ammonia into acid and uses up carbonate hardness (KH) as it goes. '
+    + 'Water changes put KH back; crushed coral or a buffer adds it for good.',
     );
   else if (kh <= 2 && groups.length)
     add(
@@ -220,7 +221,8 @@ export function findingsAquariumStatic(cond: AqCond, stock: Counts, plants: Coun
     add(
       'critical',
       `Untreated tap water with ${cond.tapTreat}.`,
-      'A few drops of conditioner per change neutralise chlorine and chloramine. Without it every water change kills filter bacteria and burns gills.',
+      'A few drops of conditioner per change neutralise chlorine and chloramine. Without it '
+    + 'every water change kills filter bacteria and burns gills.',
     );
   if ((cond.tapNO3 || 0) >= 25)
     add(
@@ -234,6 +236,7 @@ export function findingsAquariumStatic(cond: AqCond, stock: Counts, plants: Coun
   if (scn !== 'none')
     add(
       'info',
+      // eslint-disable-next-line hard/max-len -- one whole message
       `Stress test: ${({ powercut: 'a three-day power cut', rinsed: 'filter media rinsed in tap water', deadfish: 'a dead fish left to rot', holiday: 'two weeks away with an overfeeding neighbour', holidayfast: 'two weeks away with no feeding', heatwave: 'a heatwave' } as Record<string, string>)[scn]} is part of this run.`,
       '',
     );
@@ -260,6 +263,7 @@ export function findingsGardenStatic(cond: GardenCond, stock: Counts): Finding[]
   if (scn !== 'none')
     add(
       'info',
+      // eslint-disable-next-line hard/max-len -- one whole message
       `Planning for a ${({ drought: 'mid-season drought', wet: 'wet summer', heatwave: 'heatwave', latefrost: 'late frost', coldspring: 'cold spring' } as Record<string, string>)[scn]}: the run includes it.`,
       scn === 'drought'
         ? 'Mulch, drip lines and deep-rooted crops ride out a dry spell; lettuce and cucumbers do not.'
@@ -298,7 +302,7 @@ export function findingsGardenStatic(cond: GardenCond, stock: Counts): Finding[]
   else if (ratio > 1.1)
     add(
       'serious',
-      `About ${Math.round(ratio * 100)}% of the bed\'s capacity is planted.`,
+      `About ${Math.round(ratio * 100)}% of the bed's capacity is planted.`,
       'Crowding also traps humid air and invites fungal disease.',
     );
   else if (ratio < 0.4)
@@ -338,6 +342,7 @@ export function findingsGardenStatic(cond: GardenCond, stock: Counts): Finding[]
     )
       add(
         'serious',
+        // eslint-disable-next-line hard/max-len -- one whole message
         `${sp.name} needs sharp drainage; ${cond.soil === 'clay' ? 'clay soil' : cond.irrigation === 'sprinkler' ? 'sprinkler irrigation' : 'this much rain'} will rot it.`,
         'Mediterranean herbs die of wet feet far more often than drought.',
       );
@@ -454,7 +459,8 @@ export function findingsGardenStatic(cond: GardenCond, stock: Counts): Finding[]
     add(
       'serious',
       'Everything sown on day one, tender crops included, in a climate with spring frosts.',
-      'Tomatoes, beans and squash die at 0 °C and their seed rots in soil below 12 to 16 °C. Sow hardy crops first and the tender ones after the last frost.',
+      'Tomatoes, beans and squash die at 0 °C and their seed rots in soil below 12 to 16 °C. '
+    + 'Sow hardy crops first and the tender ones after the last frost.',
     );
   else if (cl.frostFree < 40 && plants.some((p: any) => p.sp.frost >= 0))
     add(
@@ -551,6 +557,7 @@ export function findingsPastureStatic(cond: PastureCond, stock: Counts): Finding
   if ((cond.scenario || 'none') !== 'none')
     add(
       'info',
+      // eslint-disable-next-line hard/max-len -- one whole message
       `Planning for a ${({ drought: 'summer drought', wet: 'wet summer', heatwave: 'heatwave', hardwinter: 'hard winter' } as Record<string, string>)[cond.scenario]}: the run includes it.`,
       '',
     );
@@ -655,7 +662,8 @@ export function findingsPastureStatic(cond: PastureCond, stock: Counts): Finding
     add(
       'info',
       `Moving the mob every ${stay === 1 ? 'day' : stay + ' days'} is about ${Math.round(365 / stay)} moves a year.`,
-      'Grazing trials find intensive mob grazing grows about the same grass and gain per hectare as a well-run four-to-eight-paddock rotation. It buys control, not extra grass.',
+      'Grazing trials find intensive mob grazing grows about the same grass and gain per '
+    + 'hectare as a well-run four-to-eight-paddock rotation. It buys control, not extra grass.',
     );
   if (cond.haycut && NP > 1)
     add('good', 'Surplus paddocks get cut for hay instead of going to seed.', '');
@@ -680,8 +688,10 @@ export function findingsPastureStatic(cond: PastureCond, stock: Counts): Finding
   if (vulnerable.length && cond.predators !== 'low' && !guards.length)
     add(
       'critical',
+      // eslint-disable-next-line hard/max-len -- one whole message
       `${vulnerable.map((g: any) => g.sp.name).join(', ')} with ${cond.predators === 'high' ? 'wolves and cougars' : 'coyotes'} around and no guardian animal.`,
-      'Fences slow predators; guardians stop them. A guardian dog is the strongest; a single donkey or gelded llama handles a lone coyote but not a pack.',
+      'Fences slow predators; guardians stop them. A guardian dog is the strongest; a single '
+    + 'donkey or gelded llama handles a lone coyote but not a pack.',
     );
   guards.forEach((g: any) => {
     if (g.sp.lone && g.n > 1)
@@ -879,7 +889,8 @@ export function findingsPastureStatic(cond: PastureCond, stock: Counts): Finding
     add(
       'serious',
       'A clover-heavy sward with cattle or sheep: bloat risk.',
-      'Keep clover under about half the sward, feed hay before moving stock onto lush regrowth, and avoid moving them onto wet clover when they are hungry.',
+      'Keep clover under about half the sward, feed hay before moving stock onto lush regrowth,'
+    + ' and avoid moving them onto wet clover when they are hungry.',
     );
   else if (clov !== 'none') add('good', 'Clover fixes nitrogen for the grass.', '');
   if ((cond.coopSpace || 'standard') === 'cramped' && groups.some((g: any) => ptag(g.sp, 'poultry')))

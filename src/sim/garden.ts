@@ -510,7 +510,8 @@ export function simulateGarden(cond: GardenCond, stock: Counts, weeks: number, s
       p.B = clamp(p.B + r * p.B * (1 - p.B) * G, 0.02, 1);
       if (sp.n > 0) nUse += (sp.n * p.n * p.B * 0.5 * nf) / bed;
       else
-        nFix += ((-sp.n * p.n * p.B * 0.5) / bed) * (sp.tags.includes('groundcover') ? 0.6 : 0.15); // grain legumes keep most of it until their residue rots
+        // grain legumes keep most of it until their residue rots
+        nFix += ((-sp.n * p.n * p.B * 0.5) / bed) * (sp.tags.includes('groundcover') ? 0.6 : 0.15);
       // damage
       const aphidDmg: number =
         (S.A / 100) *
@@ -635,6 +636,7 @@ export function simulateGarden(cond: GardenCond, stock: Counts, weeks: number, s
             'set' + sp.id + Math.floor(w / 6),
             w,
             'warn',
+            // eslint-disable-next-line hard/max-len, @stylistic/max-len -- one whole message
             `${sp.name} dropping flowers: ${hotD < 1 ? `days near ${Math.round(Tday)} °C` : hotN < 1 ? `nights above ${fs[2]} °C` : `nights below ${fs[0]} °C`} stop fruit setting`,
           );
       }
@@ -727,7 +729,8 @@ export function simulateGarden(cond: GardenCond, stock: Counts, weeks: number, s
   const survival: number = 0.5 * pooledS + 0.5 * perSpS;
   const extinct: string[] = plants.filter(p => p.goneWeek !== undefined && p.goneWeek <= seasonEnd)
                                   .map(p => p.sp.name);
-  const potential: number = plants.reduce((s, p) => s + p.sp.yieldKg * p.n0 * (1 + 0.35 * (p.pf2 - 1)), 0); // succession raises the bar, but not by the full extra harvest
+  // succession raises the bar, but not by the full extra harvest
+  const potential: number = plants.reduce((s, p) => s + p.sp.yieldKg * p.n0 * (1 + 0.35 * (p.pf2 - 1)), 0);
   const yieldTotal: number = plants.reduce((s, p) => s + p.Y, 0);
   const yieldFrac: number = potential > 0 ? clamp(yieldTotal / potential, 0, 1) : 1;
   const wn: number = weeks;

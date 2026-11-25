@@ -1,3 +1,5 @@
+// one species, setting or preset per line, so the table reads down its columns and a search finds a whole record.
+/* eslint-disable hard/max-len, @stylistic/max-len */
 import type { CondDef, PastureAnimal, Preset } from '../sim/types';
 import { CLIMATES } from './garden';
 

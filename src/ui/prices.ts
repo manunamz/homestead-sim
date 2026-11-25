@@ -78,7 +78,9 @@ export function renderPrices(): void {
     ),
     el('p', {
       class: 'hint',
-      text: 'One number to set your local prices. Every price below follows it in proportion, so it stands in for region and inflation. It is an approximation: cattle or power may move differently, and you can set those yourself.',
+      text: 'One number to set your local prices. Every price below follows it in proportion, so it '
+          + 'stands in for region and inflation. It is an approximation: cattle or power may move '
+          + 'differently, and you can set those yourself.',
     }),
     el('p', { class: 'hint', id: 'price-scale' }),
     ((): any => {

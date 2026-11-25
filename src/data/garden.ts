@@ -1,3 +1,5 @@
+// one species, setting or preset per line, so the table reads down its columns and a search finds a whole record.
+/* eslint-disable hard/max-len, @stylistic/max-len */
 import type { Climate, CondDef, GardenPlant, Preset, Soil } from '../sim/types';
 export const GARDEN_PLANTS: GardenPlant[] = [
   // water: preferred soil-moisture band center (0 dry .. 1 field capacity). frost: temperature that kills (°C). tOpt: comfortable air temp band. sun: hours needed. h: height m. area: m² per plant. n: nitrogen demand per week at full size (negative = fixer). mat: weeks to maturity. poll: dependence on pollinators 0..1. pests: susceptibility.

@@ -99,12 +99,12 @@ export function update(): void {
   } else {
     const Mo: any = S.moisture[t],
       rain: any = S.rain[t];
-    const dry: any = col(state.cond.garden.mulch ? '#d6b57c' : '#8a6a48');
     stage.soil.material.color = col('#ffffff').lerp(
       col('#8a7a6a'),
       (clamp(Mo, 0, 1.2) / 1.2) * 0.55,
     );
-    /* wet soil reads darker */ const sunH: any = state.cond.garden.sun;
+    // wet soil reads darker
+    const sunH: any = state.cond.garden.sun;
     stage.sun.intensity = (1.3 + (sunH / 12) * 1.0) * (rain > 15 ? 0.4 : 1) * (isDark() ? 0.8 : 1);
     stage.hemi.intensity = rain > 15 ? 0.6 : 0.5;
     paintSky();

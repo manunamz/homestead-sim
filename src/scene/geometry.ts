@@ -113,7 +113,8 @@ export const vmat = (opts = {}): THREE.MeshStandardMaterial =>
     side: THREE.DoubleSide,
     ...opts,
   });
-// dome normals: tilt leaf normals toward the outward direction from the plant's centre (raised a little), so a plant lights like a soft canopy instead of a heap of flat cards
+// dome normals: tilt leaf normals toward the outward direction from the plant's centre (raised a
+// little), so a plant lights like a soft canopy instead of a heap of flat cards
 export function domeNormals(g: any, k: number): void {
   g.computeBoundingBox();
   const b: any = g.boundingBox,

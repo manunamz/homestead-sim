@@ -9,7 +9,10 @@ import { SPEED_MULT } from '../ui/run';
 import { state } from '../ui/state';
 
 // NOTABLE EVENTS
-// Engine events carry an fx tag. When playback reaches one, the scene acts it out (a predator runs in and carries one off, a hawk stoops, the dead lie down and sink away, births grow in, sold stock walks off, rabbits and deer nibble, fish gulp and float belly-up) and a callout names it. Playback holds briefly so the moment can be seen.
+// Engine events carry an fx tag. When playback reaches one, the scene acts it out (a predator runs
+// in and carries one off, a hawk stoops, the dead lie down and sink away, births grow in, sold stock
+// walks off, rabbits and deer nibble, fish gulp and float belly-up) and a callout names it. Playback
+// holds briefly so the moment can be seen.
 let callBox: any = null;
 export const ease = (k: any): number => {
   k = clamp(k, 0, 1);

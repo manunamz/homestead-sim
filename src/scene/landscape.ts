@@ -99,7 +99,7 @@ export function makeTree(h: number, tint: number = 0): THREE.Group {
     });
   }
   const g: THREE.Group = new THREE.Group();
-  const trunk: THREE.Mesh<THREE.BufferGeometry, THREE.MeshStandardMaterial> = new THREE.Mesh(merge(parts), vmat({ roughness: 0.95, side: THREE.FrontSide }));
+  const trunk: THREE.Mesh = new THREE.Mesh(merge(parts), vmat({ roughness: 0.95, side: THREE.FrontSide }));
   trunk.castShadow = trunk.receiveShadow = true;
   const crown: THREE.Mesh<THREE.BufferGeometry, THREE.MeshStandardMaterial> = new THREE.Mesh(
     merge(fol),
@@ -138,7 +138,7 @@ export function makeHorizon(R0: number): THREE.Mesh<THREE.BufferGeometry, THREE.
         ),
       });
   }
-  const m: THREE.Mesh<THREE.BufferGeometry, THREE.MeshLambertMaterial> = new THREE.Mesh(merge(parts), new THREE.MeshLambertMaterial({ vertexColors: true }));
+  const m: any = new THREE.Mesh(merge(parts), new THREE.MeshLambertMaterial({ vertexColors: true }));
   stage.horizonMesh = m;
   return m;
 }

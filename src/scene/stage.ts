@@ -12,7 +12,18 @@ export const fish: any[] = [],
 // small helpers
 export const col = (h: any): THREE.Color => new THREE.Color(h).convertSRGBToLinear();
 export const V3 = (x?: number, y?: number, z?: number): THREE.Vector3 => new THREE.Vector3(x, y, z);
-export const M = (x: number = 0, y: number = 0, z: number = 0, rx: number = 0, ry: number = 0, rz: number = 0, sx: number = 1, sy: number = sx, sz: number = sx): THREE.Matrix4 => {
+
+export const M = (
+  x: number = 0,
+  y: number = 0,
+  z: number = 0,
+  rx: number = 0,
+  ry: number = 0,
+  rz: number = 0,
+  sx: number = 1,
+  sy: number = sx,
+  sz: number = sx,
+): THREE.Matrix4 => {
   const m: THREE.Matrix4 = new THREE.Matrix4().makeTranslation(x, y, z);
   m.multiply(new THREE.Matrix4().makeRotationY(ry));
   m.multiply(new THREE.Matrix4().makeRotationX(rx));

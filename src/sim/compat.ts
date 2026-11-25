@@ -1,4 +1,4 @@
-import type { AqAnimal, AqCond, AqPlant, Compat, GardenCond, GardenPlant, PastureAnimal, PastureCond } from './types';
+import type { AqAnimal, AqPlant, Compat, GardenPlant, PastureAnimal } from './types';
 import { AQ_A, AQ_P, GP, PA } from './lookup';
 import { PASTURE_GRAIN, ptag } from './pasture-rules';
 import { has, overlap } from './util';

@@ -127,6 +127,7 @@ export function renderMoney(): void {
               'span',
               { class: 'mb' },
               el('i', {
+                // eslint-disable-next-line hard/max-len, @stylistic/max-len -- one whole message
                 style: `width:${Math.max(2, Math.min(100, (L.lost / Math.max(1e-6, ...L.run.map((r: any) => r[1]))) * 100))}%;background:var(--critical)`,
               }),
             ),
@@ -150,6 +151,7 @@ export function renderMoney(): void {
     ),
     el('p', {
       class: 'hint',
+      // eslint-disable-next-line hard/max-len, @stylistic/max-len -- one whole message
       text: `${L.note ? L.note + ' ' : ''}About ${fmt(L.hours, 1)} hours of work a week${state.money.wage ? '' : ', not charged'}. Wear and aging stock come to about ${money(L.wearYear)} a year${state.money.wear ? ', counted above' : ', not counted'}.`,
     }),
   );

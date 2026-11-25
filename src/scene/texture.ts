@@ -1,5 +1,7 @@
 import * as THREE from 'three';
 
+// shader source keeps its lines as written.
+/* eslint-disable hard/max-len, @stylistic/max-len */
 import { GEO, stage } from './stage';
 
 export function canvasTex(w: number, h: number, draw: any, repeat?: any): THREE.CanvasTexture {

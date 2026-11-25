@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 
-import { GEO, col } from './stage';
+import { col } from './stage';
 import { clamp } from '../sim/util';
 
 // smooth swept bodies

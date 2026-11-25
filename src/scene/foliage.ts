@@ -1,10 +1,11 @@
 import * as THREE from 'three';
 
+// shader source keeps its lines as written.
+/* eslint-disable hard/max-len, @stylistic/max-len */
 import { vmat } from './geometry';
 import { UT } from './stage';
 import { canvasTex } from './texture';
 
-const leafTex: any = null;
 // leaf cards: each crop's real leaf outline is cut from a texture (alpha-tested), the way SeedThree does foliage
 export const LEAF_SHAPE: Record<string, any> = {
   tomato: 'serrated',
@@ -79,8 +80,6 @@ function leafTexture(shape: string): any {
     const ovate = (v: any): number => Math.sin(Math.PI * Math.pow(v, 0.7)) * 0.96;
     if (shape === 'palmate') {
       x.moveTo(cx, H);
-      for (let k: number = 0; k <= 5; k++) {
-      }
       const lobes: number = 5;
       for (let k: number = 0; k < lobes; k++) {
         const a: number = -Math.PI / 2 + (k - (lobes - 1) / 2) * 0.62;

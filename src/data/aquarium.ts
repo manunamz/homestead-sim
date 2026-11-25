@@ -1,3 +1,5 @@
+// one species, setting or preset per line, so the table reads down its columns and a search finds a whole record.
+/* eslint-disable hard/max-len, @stylistic/max-len */
 import type { AqAnimal, AqPlant, CondDef, Preset } from '../sim/types';
 // DATA
 // Values are typical hobbyist/extension-service ranges, simplified for teaching. temp in °C, gh in °dGH, cm = adult length, bl = waste produced relative to one adult neon tetra.

@@ -1,10 +1,14 @@
 import * as THREE from 'three';
 
+// shader source keeps its lines as written.
+/* eslint-disable hard/max-len, @stylistic/max-len */
 import { stage } from './stage';
 import { clamp } from '../sim/util';
 
 // living-diorama finish
-// The scene renders into a target with a depth texture, then two full-screen passes: (1) ambient occlusion from depth and a per-mode colour grade, (2) miniature depth of field focused on the orbit target, FXAA, vignette and fine grain
+// The scene renders into a target with a depth texture, then two full-screen passes: (1) ambient
+// occlusion from depth and a per-mode colour grade, (2) miniature depth of field focused on the
+// orbit target, FXAA, vignette and fine grain
 const POST_LOOK: Record<string, any> = {
   garden: {
     lift: [0.012, 0.008, 0],
@@ -62,7 +66,9 @@ export function makePost(): any {
     B: THREE.WebGLRenderTarget = rt(false),
     vs: string = 'varying vec2 vUv; void main(){ vUv=uv; gl_Position=vec4(position.xy,0.,1.); }';
   const common: string =
-    '#include <packing>\nuniform sampler2D tC,tD; uniform vec2 res; uniform float near,far; varying vec2 vUv;\nfloat vz(vec2 uv){ return perspectiveDepthToViewZ(texture2D(tD,uv).x,near,far); }\n';
+    '#include <packing>\nuniform sampler2D tC,tD; uniform vec2 res; uniform float near,far; '
+  + 'varying vec2 vUv;\nfloat vz(vec2 uv){ return '
+  + 'perspectiveDepthToViewZ(texture2D(tD,uv).x,near,far); }\n';
   const ao: THREE.ShaderMaterial = new THREE.ShaderMaterial({
     extensions: { derivatives: true },
     depthTest: false,
