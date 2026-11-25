@@ -601,10 +601,10 @@ const GARDEN_PLANTS = [
 const GARDEN_GROUPS = ['Vegetables','Fruit','Herbs','Flowers'];
 
 const CLIMATES = {
- cool:{name:'Cool temperate',spring:11,peak:22,frostFree:20,rainMul:1.2,humidity:.6,blurb:'Short season, mild summers, early autumn frost.'},
- temperate:{name:'Temperate',spring:14,peak:27,frostFree:27,rainMul:1,humidity:.55,blurb:'Six warm months and a real summer.'},
- humid:{name:'Warm humid',spring:18,peak:32,frostFree:52,rainMul:1.4,humidity:.8,blurb:'No frost, sticky air, fungal disease pressure.'},
- arid:{name:'Hot arid',spring:18,peak:37,frostFree:52,rainMul:0.3,humidity:.25,blurb:'Scorching, dry, and merciless without irrigation.'},
+ cool:{name:'Cool temperate',spring:11,peak:22,frostFree:20,rain:24,humidity:.6,blurb:'Short season, mild summers, early autumn frost.'},
+ temperate:{name:'Temperate',spring:14,peak:27,frostFree:27,rain:20,humidity:.55,blurb:'Six warm months and a real summer.'},
+ humid:{name:'Warm humid',spring:18,peak:32,frostFree:52,rain:28,humidity:.8,blurb:'No frost, sticky air, fungal disease pressure.'},
+ arid:{name:'Hot arid',spring:18,peak:37,frostFree:52,rain:6,humidity:.25,blurb:'Scorching, dry, and merciless without irrigation.'},
 };
 const SOILS = { sandy:{name:'Sandy',cap:60,drain:0.95,leach:1.6,blurb:'Drains fast, holds little water or nitrogen.'}, loam:{name:'Loam',cap:120,drain:0.8,leach:1,blurb:'The gardener\'s dream: holds water, drains excess.'}, clay:{name:'Clay',cap:160,drain:0.4,leach:0.6,blurb:'Holds water and nutrients, waterlogs easily, forks root crops.'} };
 
@@ -628,7 +628,7 @@ const AQ_CONDITIONS = [
 ];
 const GARDEN_CONDITIONS = [
  {id:'area',label:'Bed area',min:1,max:40,step:1,def:8,unit:'m²',hint:'Plants that outgrow the bed shade and starve each other.'},
- {id:'climate',label:'Climate',type:'select',opts:Object.entries(CLIMATES).map(([k,v])=>[k,v.name]),def:'temperate',hint:'Sets the temperature curve, frost dates, humidity and natural rain.'},
+ {id:'climate',label:'Climate',type:'select',opts:Object.entries(CLIMATES).map(([k,v])=>[k,v.name]),def:'temperate',hint:'Sets the temperature curve, frost dates and humidity, and moves the rainfall slider to what is typical there.'},
  {id:'rain',label:'Rainfall',min:0,max:60,step:2,def:20,unit:'mm/week',hint:'Average weekly rain. Real weeks vary a lot around it.'},
  {id:'tempShift',label:'Temperature vs normal',min:-5,max:5,step:0.5,def:0,unit:'°C',hint:'A warm or cool year. Shifts the whole season up or down.'},
  {id:'humidity',label:'Air humidity',type:'seg',opts:[['dry','Dry'],['normal','Normal'],['humid','Humid']],def:'normal',hint:'Humid air slows evaporation but feeds mildew and blight.'},
@@ -693,7 +693,7 @@ const GARDEN_PRESETS = [
 const NOTES = {
  aquarium:[
   ['The nitrogen cycle','Fish waste and uneaten food become ammonia. One group of bacteria turns ammonia into nitrite, another turns nitrite into nitrate. Both are toxic; nitrate is only mildly so. A new tank has almost no bacteria, so ammonia then nitrite spike for weeks: "new tank syndrome". Cycle first or stock slowly.'],
-  ['pH and ammonia toxicity','Ammonia exists as toxic NH₃ and harmless NH₄⁺. At pH 7 about 1% is toxic; at pH 8.4 about 15% is. The same reading can be harmless in one tank and lethal in another.'],
+  ['pH and ammonia toxicity','Ammonia exists as toxic NH₃ and harmless NH₄⁺. At 25 °C and pH 7 about 0.6% is toxic; at pH 8.4 about 12% is. The same reading can be harmless in one tank and lethal in another.'],
   ['Stocking is about waste, not inches','The "inch per gallon" rule treats a goldfish like six neons. Waste scales with body mass, so a 20 cm fish produces something like fifteen tetras\' worth. Match waste to filter capacity and water volume.'],
   ['Schooling is a need, not a preference','Fish that school in the wild are chronically stressed in ones and twos. Stress suppresses immunity, and disease follows.'],
   ['Temperature trades off oxygen','Warm water holds less oxygen while fish need more of it. Heavily stocked warm tanks suffocate first.'],
@@ -746,6 +746,7 @@ function pKaNH3(T){ return 0.09018+2729.92/(T+273.15); }
 function freeAmmonia(total,ph,T){ return total/(1+Math.pow(10,pKaNH3(T)-ph)); }
 
 // ---------- AQUARIUM ----------
+const ROOM_C=21; // room temperature, also used for the heating bill
 function simulateAquarium(cond, stock, plants, weeks, seed){
   const rng=mulberry32(seed||1);
   const V=cond.volume, T0=cond.temp, f0=FILTER[cond.filter], feedF0=FEED[cond.feed]; const sc=cond.scenario||'none', treat=cond.tapTreat||'conditioner', tapNO3=cond.tapNO3==null?0:cond.tapNO3; let Tcur=T0;
@@ -759,7 +760,7 @@ function simulateAquarium(cond, stock, plants, weeks, seed){
   const S={nh3:0,no2:0,no3:5,bactA:cond.cycled?Math.max(TB0*1.2,0.5):0.05,bactB:cond.cycled?Math.max(TB0*1.2,0.5):0.03,algae:cond.cycled?6:2,o2:95,ph:cond.ph,dis:3,kh:KH0,acid:0,ich:0,imm:0};
   // ich arrives on roughly a third of unquarantined shop batches; quarantine catches it outside the display
   const ichCarried=groups.some(g=>!has(g.sp,'invert'))&&(cond.ichSeed?true:irng()<0.35); let ichSeen=false, ichCleared=false, appetiteRef=0, fedSum=0, eatenSum=0;
-  const K=Math.max(capUnits*2,0.6);
+  const K=Math.max(capUnits*2,0.6); const NO2_PER_NH3=2.7, NO3_PER_NO2=1.35, NO3_PER_NH3=3.65; // molecular weights: NH3 17, NO2 46, NO3 62
   const series={day:[],nh3:[],fnh3:[],no2:[],no3:[],o2:[],algae:[],ph:[],bact:[],disease:[],kh:[],ich:[],eaten:[],temp:[],feed:[],pop:{},health:{},plantB:{}};
   groups.forEach(g=>{series.pop[g.sp.id]=[];series.health[g.sp.id]=[];});
   stands.forEach(s=>{series.plantB[s.sp.id]=[];});
@@ -772,7 +773,7 @@ function simulateAquarium(cond, stock, plants, weeks, seed){
   for(let d=0; d<=days; d++){
     // the bad week: power, heat, holidays, accidents
     const powerOff=sc==='powercut'&&d>=42&&d<45, away=(sc==='holiday'||sc==='holidayfast')&&d>=63&&d<77, hot=sc==='heatwave'&&d>=70&&d<80;
-    const room=hot?31:20; const Tset=powerOff?Math.min(T0,room):hot?Math.max(T0,room-1):T0; Tcur+=(Tset-Tcur)*(powerOff?0.35:hot?0.4:0.6); const T=Tcur; const tempQ=Math.pow(1.07,T-25);
+    const room=hot?31:ROOM_C; const Tset=powerOff?Math.min(T0,room):hot?Math.max(T0,room-1):T0; Tcur+=(Tset-Tcur)*(powerOff?0.35:hot?0.4:0.6); const T=Tcur; const tempQ=Math.pow(1.07,T-25);
     const f=powerOff?{cap:f0.cap,aer:0}:f0; const feedF=away?(sc==='holiday'?feedF0*3:0):feedF0;
     if(powerOff){ S.bactA*=0.85; S.bactB*=0.85; if(d===42) ev(d,'bad',`Power cut: no filter flow, no heater. The tank drifts toward room temperature and the filter bacteria start to starve of oxygen`,{fx:'power'}); }
     if(sc==='powercut'&&d===45){ S.nh3+=S.bactA*0.05/V+0.15; ev(d,'warn','Power back: the stagnant filter flushes a slug of dirty water into the tank'); }
@@ -783,7 +784,7 @@ function simulateAquarium(cond, stock, plants, weeks, seed){
     if(hot&&d===70) ev(d,'warn','Heatwave: the room hits 31 °C and the tank follows. Warm water holds less oxygen');
     // growth
     groups.forEach(g=>{ g.size=g.sp.cm*(0.4+0.6*(1-Math.exp(-d/g.sp.tau))); });
-    const appetite=groups.reduce((s,g)=>s+bioloadOf(g),0); appetiteRef=Math.max(appetite,appetiteRef*0.995); // keepers go on feeding the same pinch after fish die
+    const appetite=groups.reduce((s,g)=>s+bioloadOf(g),0); appetiteRef=Math.max(appetite,appetiteRef*0.93); // keepers take a couple of weeks to cut the pinch back after fish die
     const feedIn=feedF*appetiteRef, eaten=Math.min(feedIn,appetite*1.05), uneaten=feedIn-eaten; fedSum+=feedIn; eatenSum+=eaten;
     const TB=(eaten+uneaten*1.4)*tempQ; // uneaten food rots to ammonia without any of it going into fish
     const plantMass=stands.reduce((s,st)=>s+st.count*st.B,0);
@@ -793,13 +794,15 @@ function simulateAquarium(cond, stock, plants, weeks, seed){
     // ammonia in
     S.nh3+=TB*1.0/V;
     // plant uptake (ammonia first)
-    let u=plantUptakeCap; const ua=Math.min(S.nh3*0.3,u*0.5); S.nh3-=ua; u-=ua; const un=Math.min(S.no3,u); S.no3-=un;
+    let u=plantUptakeCap; const ua=Math.min(S.nh3*0.3,u*0.5); S.nh3-=ua; u-=ua; const un=Math.min(S.no3,u*NO3_PER_NH3); S.no3-=un;
     // bacteria A
     const phBact=S.ph<6.2?0.3:1;
-    const fnPre=freeAmmonia(S.nh3,S.ph,T); const procA=S.bactA*1.1*tempQ*phBact/V; const ra=Math.min(S.nh3,procA*S.nh3/(S.nh3+0.25)); S.nh3-=ra; S.no2+=ra;
-    const sA=S.nh3/(S.nh3+0.3); S.bactA+=S.bactA*(0.7*sA*tempQ*phBact*(1-S.bactA/K)-0.02*(1-sA)); S.bactA=Math.max(S.bactA,0.02);
-    const procB=S.bactB*1.1*tempQ*phBact/V; const rb=Math.min(S.no2,procB*S.no2/(S.no2+0.25)); S.no2-=rb; S.no3+=rb*1.3;
-    const sB=S.no2/(S.no2+0.3)/(1+fnPre/0.15); S.bactB+=S.bactB*(0.55*sB*tempQ*phBact*(1-S.bactB/K)-0.02*(1-sB)); S.bactB=Math.max(S.bactB,0.02); // free ammonia holds back the nitrite-eaters
+    const fnPre=freeAmmonia(S.nh3,S.ph,T); const procA=S.bactA*1.1*tempQ*phBact/V; const uA=S.nh3/(S.nh3+0.08), ra=Math.min(S.nh3,procA*uA); S.nh3-=ra; S.no2+=ra*NO2_PER_NH3;
+    // bacteria live on what they process: they grow while more than 40% busy and starve back when less, so a filter carries a modest reserve and no more
+    const colony=(busy,rate)=>busy>0.4?rate*(busy-0.4)/0.6:0.06*(busy-0.4)/0.4;
+    S.bactA+=S.bactA*colony(uA,0.46)*tempQ*phBact*(uA>0.4?1-S.bactA/K:1); S.bactA=Math.max(S.bactA,0.02);
+    const procB=S.bactB*1.1*tempQ*phBact/V; const uB=S.no2/(S.no2+0.12), rb=Math.min(S.no2,procB*NO2_PER_NH3*uB); S.no2-=rb; S.no3+=rb*NO3_PER_NO2;
+S.bactB+=S.bactB*colony(uB,0.36)*(uB>0.4?(1-S.bactB/K)/(1+fnPre/0.15):1)*tempQ*phBact; S.bactB=Math.max(S.bactB,0.02); // free ammonia holds back the nitrite-eaters
     if(!flags.cycled && S.bactA>TB && S.bactB>TB*0.9 && d>7 && !(sc==='rinsed'&&d>56)){ flags.cycled=true; ev(d,'info','Nitrogen cycle established: bacteria now keep pace with the waste'); }
     // pH drift from nitrification in soft water, restored by water changes
     const khUse=ra*0.33; if(S.kh>khUse) S.kh-=khUse; else { S.acid+=khUse-S.kh; S.kh=0; }
@@ -842,7 +845,7 @@ function simulateAquarium(cond, stock, plants, weeks, seed){
     const tankLen=10*Math.cbrt(V)*1.7;
     groups.forEach(g=>{ const sp=g.sp; const st={};
       st.ammonia=clamp((fnh3-0.005)/0.05,0,1)*(has(sp,'sensitive')?1.3:1)*(has(sp,'invert')?1.4:1);
-      st.nitrite=clamp((S.no2-0.2)/2,0,1);
+      st.nitrite=clamp((S.no2-0.4)/3.2,0,1.2)*(has(sp,'sensitive')?1.3:1);
       st.nitrate=clamp((S.no3-40)/150,0,0.6)*(has(sp,'sensitive')||has(sp,'invert')?1.5:1);
       st.temperature=clamp(rangeGap(sp.temp,T)*0.12,0,0.8);
       st.pH=clamp(rangeGap(sp.ph,S.ph)*0.2,0,0.6)+(has(sp,'snail')&&cond.gh<6?0.2:0);
@@ -883,7 +886,7 @@ function simulateAquarium(cond, stock, plants, weeks, seed){
       g.stress=total; g.stressMap=st;
       let top='',tv=0.05; for(const [k,v] of Object.entries(st)) if(v>tv){tv=v;top=k;} g.top=top;
       g.h=clamp(g.h+0.04*(1-g.h)-0.05*total,0,1);
-      let p=g.h<0.45?Math.pow((0.45-g.h)/0.45,2)*0.15:0; if(fnh3>0.3||S.no2>5) p+=0.1; if(S.dis>50&&!has(sp,'invert')) p+=0.007*(S.dis-50)/50*(has(sp,'sensitive')?1.6:1); if(S.ich>40&&!has(sp,'invert')) p+=0.012*(S.ich-40)/60*(has(sp,'sensitive')?1.5:1);
+      let p=g.h<0.45?Math.pow((0.45-g.h)/0.45,2)*0.15:0; if(fnh3>0.3||S.no2>10) p+=0.1; if(S.dis>50&&!has(sp,'invert')) p+=0.007*(S.dis-50)/50*(has(sp,'sensitive')?1.6:1); if(S.ich>40&&!has(sp,'invert')) p+=0.012*(S.ich-40)/60*(has(sp,'sensitive')?1.5:1);
       const dead=binom(g.n,p,rng); if(dead>0){ S.nh3+=dead*sp.bl*Math.pow(g.size/sp.cm,1.5)*5/V; g.n-=dead; weekly.deaths[sp.id]=(weekly.deaths[sp.id]||0)+dead; g.deaths[top||'stress']=(g.deaths[top||'stress']||0)+dead; }
     });
     // disease: stressed fish shed and catch parasites and bacteria; stable, lightly stocked tanks shake them off
@@ -924,13 +927,13 @@ function simulateAquarium(cond, stock, plants, weeks, seed){
   // metrics
   const n0=groups.reduce((s,g)=>s+g.n0,0);
   const pooled=n0?groups.reduce((s,g)=>s+Math.min(g.n,g.n0),0)/n0:1; const perSp=groups.length?groups.reduce((s,g)=>s+Math.min(g.n,g.n0)/g.n0,0)/groups.length:1; const survival=0.5*pooled+0.5*perSp; const extinct=groups.filter(g=>g.n===0).map(g=>g.sp.name);
-  const healthW=groups.reduce((s,g)=>s+g.h*g.n,0)/Math.max(1,groups.reduce((s,g)=>s+g.n,0));
+  const meanOf=a=>a.reduce((x,y)=>x+y,0)/a.length; const healthW=groups.length?meanOf(groups.map(g=>meanOf(series.health[g.sp.id]))):0; // over the whole run, so a bad month is not forgotten by the end
   const dn=days+1; const stability=(okDays.amm+okDays.nit+okDays.no3+okDays.o2+okDays.algae+okDays.disease)/(6*dn);
   const roles={ 'Nitrate sink (fast plants)':stands.reduce((s,st)=>s+st.count*st.sp.uptake,0)>=2, 'Algae grazer':groups.some(g=>(has(g.sp,'algae')||has(g.sp,'algaeStrong'))&&g.n>0), 'Clean-up crew':groups.some(g=>(has(g.sp,'bottom')||has(g.sp,'invert'))&&g.n>0), 'Filtration':cond.filter!=='none', 'Regular water changes':cond.wc>=15, 'Stocking within filter capacity':TB0/Math.max(capUnits,0.5)<=1, 'KH buffer for the pH':KH0>=3||cond.wc>=30||!groups.length, 'Quarantine for new fish':cond.quarantine!==false||!groups.some(g=>!has(g.sp,'invert')), 'Tap water treated':treat==='conditioner' };
   const roleScore=Object.values(roles).filter(Boolean).length/Object.keys(roles).length;
   const thriving=groups.length?groups.filter(g=>g.n>0&&g.h>0.7).length/groups.length:1;
-  const score=Math.round(100*(0.3*survival+0.15*healthW+0.1*thriving+0.25*stability+0.2*roleScore)*(extinct.length?0.65:1));
-  return {mode:'aquarium',series,events,groups,stands,metrics:{extinct,survival,health:healthW,stability,roles,roleScore,thriving,score,okDays,days:dn,peak:{nh3:Math.max(...series.nh3),no2:Math.max(...series.no2),no3:Math.max(...series.no3),algae:Math.max(...series.algae),disease:Math.max(...series.disease),ich:Math.max(...series.ich),ph:Math.min(...series.ph)},end:{nh3:S.nh3,no2:S.no2,no3:S.no3,o2:S.o2,algae:S.algae,ph:S.ph,disease:S.dis,kh:S.kh},capUnits,TB0,ichCarried,eatenFrac:fedSum>0?eatenSum/fedSum:1,peakDay:{nh3:series.nh3.indexOf(Math.max(...series.nh3)),no2:series.no2.indexOf(Math.max(...series.no2))}}};
+  const empty=!groups.length; const score=empty?0:Math.round(100*(0.35*survival+0.25*healthW+0.1*thriving+0.3*stability)*(extinct.length?0.65:1));
+  return {mode:'aquarium',series,events,groups,stands,metrics:{empty,extinct,survival,health:healthW,stability,roles,roleScore,thriving,score,okDays,days:dn,peak:{nh3:Math.max(...series.nh3),no2:Math.max(...series.no2),no3:Math.max(...series.no3),algae:Math.max(...series.algae),disease:Math.max(...series.disease),ich:Math.max(...series.ich),ph:Math.min(...series.ph)},end:{nh3:S.nh3,no2:S.no2,no3:S.no3,o2:S.o2,algae:S.algae,ph:S.ph,disease:S.dis,kh:S.kh},capUnits,TB0,ichCarried,eatenFrac:fedSum>0?eatenSum/fedSum:1,peakDay:{nh3:series.nh3.indexOf(Math.max(...series.nh3)),no2:series.no2.indexOf(Math.max(...series.no2))}}};
 }
 function plural(name,n){ if(n===1) return name; const base=name.replace(/\s*\(.*\)\s*$/,''); return base.endsWith('s')?base:base.endsWith('sh')||base.endsWith('ch')?base+'es':base+'s'; } // 'Weaner pig (to finish)' → 'Weaner pigs'
 
@@ -949,7 +952,7 @@ function simulateGarden(cond, stock, weeks, seed){
   const flags={}; const once=(k,w,type,text)=>{ if(!flags[k]){flags[k]=true;ev(w,type,text);} };
   const okWeeks={moisture:0,aphids:0,fungal:0,nitrogen:0,slugs:0,pollinators:0,weeds:0}; const needBees=plants.some(p=>p.sp.poll>=0.5);
   let seasonOver=false, aliveAtSeasonEnd=null, prevM=0.75, swing=0;
-  for(let w=0; w<=weeks; w++){
+  for(let w=0; w<weeks; w++){
     // weather
     let T=w<=L?cl.spring+(cl.peak-cl.spring)*Math.sin(Math.PI*w/L):cl.spring-(w-L)*1.2; T+=(wrng()-0.5)*5+(cond.tempShift||0)-(1-cloudF)*3; let rainMul=1, sunEff=cond.sun*cloudF;
     if(sc==='drought'&&w>=8&&w<=18){ rainMul=0.05; T+=3; once('sc',w,'warn','Dry spell: weeks without rain'); } if(sc==='wet'&&w>=8&&w<=20){ rainMul=2.5; sunEff*=0.7; once('sc',w,'warn','Wet summer: rain most days'); } if(sc==='heatwave'&&w>=11&&w<=14){ T+=10; once('sc',w,'warn','Heatwave'); } if(sc==='coldspring'&&w<=6){ T-=4; once('sc',w,'warn','Cold spring: slow starts'); }
@@ -1032,7 +1035,7 @@ function simulateGarden(cond, stock, weeks, seed){
       let crowdF=ratio>1?Math.pow(1/ratio,sp.tags.includes('invasive')?0.3:0.8):1;
       let climbF=1; if(sp.tags.includes('climber')&&sp.id!=='cucumber'){ climbF=supports>=climbers*0.6?1:supports>0?0.85:0.72; }
       if(sp.id==='carrot'&&cond.soil==='clay') crowdF*=0.8;
-      const weedF=1-S.W/100*0.35*(sp.h<0.5?1.2:0.8); const G=wf*tf*lightF*nf*phF*allelo*crowdF*climbF*weedF;
+      const weedF=1-S.W/100*0.65*(sp.h<0.5?1.15:0.85); const G=wf*tf*lightF*nf*phF*allelo*crowdF*climbF*weedF;
       const r=6/sp.mat; p.B=clamp(p.B+r*p.B*(1-p.B)*G,0.02,1);
       if(sp.n>0) nUse+=sp.n*p.n*p.B*0.5*nf/bed; else nFix+=-sp.n*p.n*p.B*0.5/bed*(sp.tags.includes('groundcover')?0.6:0.15); // grain legumes keep most of it until their residue rots
       // damage
@@ -1044,7 +1047,7 @@ function simulateGarden(cond, stock, weeks, seed){
       const factors={water:wf,temperature:tf,light:lightF,nitrogen:nf,'soil pH':phF,'neighbour chemistry':allelo,crowding:crowdF,support:climbF,weeds:weedF};
       let top='',tv=1; for(const [k,v] of Object.entries(factors)) if(v<tv){tv=v;top=k;}
       const dmg={aphids:aphidDmg,slugs:slugDmg,disease:fungDmg-wiltDmg-scorchDmg,drought:wiltDmg,heat:scorchDmg}; for(const [k,v] of Object.entries(dmg)) if(1-v*3<tv){tv=1-v*3;top=k;}
-      p.H=clamp(p.H+0.3*(Math.min(wf,tf,Math.max(nf,0.35),phF,allelo,crowdF+0.1,climbF+0.1)-p.H)-aphidDmg-slugDmg-fungDmg,0,1); p.top=top;
+      p.H=clamp(p.H+0.3*(Math.min(wf,tf,Math.max(nf,0.35),phF,allelo,crowdF+0.1,climbF+0.1,weedF+0.2)-p.H)-aphidDmg-slugDmg-fungDmg,0,1); p.top=top;
       if(sp.tags.includes('bolts')&&T>26&&!shaded&&p.B>0.5&&!p.bolted){ p.bolted=true; ev(w,'warn',`${sp.name} bolted in the heat`,{fx:'bolt',sp:sp.id}); }
       // frost
       if(Tmin<sp.frost){ const kill=clamp((sp.frost-Tmin)/4,0.15,1); const k=binom(p.n,kill,rng); if(k>0){ p.n-=k; p.lost.frost=(p.lost.frost||0)+k; ev(w,'death',`Frost killed ${k} ${plural(sp.name,k)}`,{fx:'frost',sp:sp.id,n:k}); } }
@@ -1053,10 +1056,10 @@ function simulateGarden(cond, stock, weeks, seed){
       let pf=1-sp.poll*(1-clamp(S.P/70,0,1)*(mesh?0.2:1)); if(mesh&&sp.poll>=0.5&&p.B>0.5) once('meshbees',w,'warn',`Mesh is keeping the bees off the ${sp.name.toLowerCase()} flowers`); if(sp.tags.includes('windPollinated')) pf=clamp(p.n/12,0.3,1);
       const fs=FRUITSET[sp.id]; let setF=1; if(fs){ const Tday=T+5; const lowN=Tmin<fs[0]?clamp(1-(fs[0]-Tmin)/6,0.2,1):1, hotD=Tday>fs[1]?clamp(1-(Tday-fs[1])/5,0,1):1, hotN=Tmin>fs[2]?clamp(1-(Tmin-fs[2])/4,0,1):1; setF=lowN*hotD*hotN; if(setF<0.6&&p.B>0.55&&p.n>0&&w<=L&&(p.hw||0)<sp.mat*0.6) once('set'+sp.id+Math.floor(w/6),w,'warn',`${sp.name} dropping flowers: ${hotD<1?`days near ${Math.round(Tday)} °C`:hotN<1?`nights above ${fs[2]} °C`:`nights below ${fs[0]} °C`} stop fruit setting`); }
       let berF=0; if(BER_CROPS.includes(sp.id)) berF=clamp((swing-0.07)*3,0,0.45)+(S.M<0.3?0.12:0);
-      const window_=sp.mat*0.6*p.pf2; const Y0=p.Y; if(sp.yieldKg>0&&p.B>0.55&&!p.bolted&&T>sp.tOpt[0]-5&&p.n>0&&(p.hw||0)<window_){ p.hw=(p.hw||0)+1; const inc=sp.yieldKg*p.n*p.B*p.H*pf*setF/(sp.mat*0.6); if(berF>0.08){ p.ber=(p.ber||0)+inc*berF; once('ber'+sp.id,w,'bad',`Blossom-end rot on the ${sp.name.toLowerCase()}: soil swinging between dry and wet`); } p.Y=Math.min(p.Y+inc*(1-berF),sp.yieldKg*p.n0*p.pf2); if(!p.harvestLogged){p.harvestLogged=true;ev(w,'good',`${sp.name} harvest begins`,{fx:'harvest',sp:sp.id});} }
+      const window_=sp.mat*0.6*p.pf2; const Y0=p.Y; if(sp.yieldKg>0&&p.B>0.55&&!p.bolted&&T>sp.tOpt[0]-5&&p.n>0&&(p.hw||0)<window_){ p.hw=(p.hw||0)+1; const inc=sp.yieldKg*p.n*p.B*p.H*pf*setF*weedF/(sp.mat*0.6); if(berF>0.08){ p.ber=(p.ber||0)+inc*berF; once('ber'+sp.id,w,'bad',`Blossom-end rot on the ${sp.name.toLowerCase()}: soil swinging between dry and wet`); } p.Y=Math.min(p.Y+inc*(1-berF),sp.yieldKg*p.n0*p.pf2); if(!p.harvestLogged){p.harvestLogged=true;ev(w,'good',`${sp.name} harvest begins`,{fx:'harvest',sp:sp.id});} }
     });
     S.N=clamp(S.N-nUse+nFix+1.2-S.W/100*1.5,0,120);
-    if(aliveAtSeasonEnd===null&&(w===Math.min(L,weeks)||(w>L&&Tmin<0))){ aliveAtSeasonEnd=plants.reduce((s,p)=>s+p.n,0); }
+    if(aliveAtSeasonEnd===null&&(w===Math.min(L,weeks-1)||(w>L&&Tmin<0))){ aliveAtSeasonEnd=plants.reduce((s,p)=>s+p.n,0); }
     if(!seasonOver&&w>L&&Tmin<0&&cl.frostFree<40){ seasonOver=true; ev(w,'info','Season over: frost takes the tender crops'); }
     series.week.push(w); series.yield.push(plants.reduce((s,p)=>s+p.Y,0)); series.temp.push(T); series.tmin.push(Tmin); series.rain.push(rain+irr); series.moisture.push(S.M); series.swing.push(swing); series.soilT.push(S.Ts); series.caterpillars.push(S.C); series.fleabeetles.push(S.FB); series.water.push((series.water.length?series.water[series.water.length-1]:0)+irr*bed); series.nitrogen.push(S.N); series.pollinators.push(S.P); series.beneficials.push(S.Bn); series.aphids.push(S.A); series.slugs.push(S.Sl); series.fungal.push(S.F); series.weeds.push(S.W);
     plants.forEach(p=>{series.harvest[p.sp.id].push(p.Y-(p.lastY||0)); p.lastY=p.Y; series.health[p.sp.id].push(p.n>0?p.H:0);series.biomass[p.sp.id].push(p.n>0?p.B:0);series.alive[p.sp.id].push(p.n);});
@@ -1068,13 +1071,13 @@ function simulateGarden(cond, stock, weeks, seed){
   const potential=plants.reduce((s,p)=>s+p.sp.yieldKg*p.n0*(1+0.35*(p.pf2-1)),0); // succession raises the bar, but not by the full extra harvest
   const yieldTotal=plants.reduce((s,p)=>s+p.Y,0);
   const yieldFrac=potential>0?clamp(yieldTotal/potential,0,1):1;
-  const wn=weeks+1; const stability=(okWeeks.moisture+okWeeks.aphids+okWeeks.fungal+okWeeks.nitrogen+okWeeks.slugs+okWeeks.pollinators+okWeeks.weeds)/(7*wn);
+  const wn=weeks; const stability=(okWeeks.moisture+okWeeks.aphids+okWeeks.fungal+okWeeks.nitrogen+okWeeks.slugs+okWeeks.pollinators+okWeeks.weeds)/(7*wn);
   const beeCrops=plants.some(p=>p.sp.poll>=0.5);
   const roles={ 'Nitrogen supply':cond.compost!=='none'||plants.some(p=>p.sp.n<0&&p.sp.tags.includes('groundcover'))||plants.reduce((s,p)=>s+Math.max(0,p.sp.n)*p.n0*p.sp.area,0)/bed<0.6, 'Pollinator flowers':!beeCrops||plants.some(p=>(p.sp.attractPoll||0)>=0.5), 'Predator habitat (umbels, marigold)':plants.some(p=>(p.sp.attractBen||0)>=0.5), 'Soil cover (mulch or groundcover)':cond.mulch||plants.some(p=>p.sp.tags.includes('groundcover')), 'No broad-spectrum spray':cond.pest!=='spray', 'Bed not overplanted':plants.reduce((s,p)=>s+p.n0*p.sp.area,0)<=bed*1.1, 'Fenced where rabbits or deer visit':wild==='low'||fence, 'Sown when the soil is warm enough':plan!=='once'||!plants.some(p=>p.sp.frost>=0||p.germ>=12) };
   const roleScore=Object.values(roles).filter(Boolean).length/Object.keys(roles).length;
   const healthW=plants.reduce((s,p)=>s+p.H*p.n,0)/Math.max(1,plants.reduce((s,p)=>s+p.n,0));
-  const score=Math.round(100*(0.25*survival+0.3*yieldFrac+0.25*stability+0.2*roleScore)*(extinct.length?0.7:1));
-  return {mode:'garden',series,events,plants,metrics:{plan,extinct,survival,yieldFrac,yieldTotal,potential,stability,roles,roleScore,health:healthW,score,okWeeks,weeks:wn,end:{...S}}};
+  const empty=!plants.length, noCrops=!empty&&potential<=0; let score=empty?0:Math.round(100*(noCrops?0.5*survival+0.5*stability:0.3*survival+0.4*yieldFrac+0.3*stability)*(extinct.length?0.7:1)); if(noCrops) score=Math.min(score,79);
+  return {mode:'garden',series,events,plants,metrics:{empty,noCrops,plan,extinct,survival,yieldFrac,yieldTotal,potential,stability,roles,roleScore,health:healthW,score,okWeeks,weeks:wn,end:{...S}}};
 }
 
 // ---------- COMPATIBILITY ----------
@@ -1254,7 +1257,7 @@ const PASTURE_ANIMALS = [
  {id:'mule',grp:'Equines',name:'Mule (guard)',au:1,dm:7,social:1,cold:-15,heat:32,vuln:[0,0.05,0.3],guard:[0.1,0.55,0.05],lone:true,tags:['grazer','equine','guardian','dogHater'],note:'Bigger and bolder than a donkey. Same rule: one, not two, and not with a guardian dog.'},
  {id:'pig',grp:'Pigs',name:'Pig (sow)',au:0.4,dm:2,social:2,cold:-5,heat:27,shelter:true,vuln:[0.05,0.1,0.3],tags:['rooter','omnivore','eatsChicks'],note:'Roots the pasture into mud, needs shade and a wallow in heat, and will eat chicks, eggs and anything else it catches.'},
  {id:'weaner',grp:'Pigs',name:'Weaner pig (to finish)',au:0.15,dm:0.6,social:2,cold:-5,heat:27,shelter:true,vuln:[0.05,0.2,0.3],tags:['rooter','omnivore','eatsChicks','grainFed','batch'],prod:{meat:3.5},note:'Bought at eight weeks and finished at about 100 kg some twenty weeks later. Mostly grain-fed; on pasture they root it up. The usual way small farms keep pigs.'},
- {id:'hen',grp:'Poultry',name:'Hen',au:0.01,dm:0.05,social:3,cold:-10,heat:32,coop:true,vuln:[1,0.7,0.5],tags:['poultry','layer'],prod:{eggs:5},note:'Lays five eggs a week in summer, far fewer in winter. Needs a locked coop at night or the raccoons collect.'},
+ {id:'hen',grp:'Poultry',name:'Hen',au:0.01,dm:0.05,social:3,cold:-10,heat:32,coop:true,vuln:[1,0.7,0.5],tags:['poultry','layer'],prod:{eggs:5.2},note:'Lays five eggs a week in summer, far fewer in winter. Needs a locked coop at night or the raccoons collect.'},
  {id:'rooster',grp:'Poultry',name:'Rooster',au:0.01,dm:0.05,social:1,cold:-10,heat:32,coop:true,vuln:[0.8,0.7,0.5],guard:[0.2,0,0],alarm:'poultry',tags:['poultry','male','breeds'],note:'Watches the sky and calls the alarm. One per ten hens; more than that and they fight and overwork the hens.'},
  {id:'broiler',grp:'Poultry',name:'Broiler (meat chicken)',au:0.01,dm:0.02,social:3,cold:0,heat:27,coop:true,vuln:[1,0.7,0.5],tags:['poultry','grainFed','batch'],prod:{meat:0.22},note:'Cornish Cross grows to slaughter weight in eight weeks on bought feed, and pants in anything over 27 °C. Raised in batches.'},
  {id:'quail',grp:'Poultry',name:'Quail',au:0.002,dm:0.01,social:4,cold:-5,heat:32,coop:true,vuln:[1,0.5,0.4],tags:['poultry','hutch','grainFed'],prod:{eggs:5.5},note:'Coturnix quail lay almost an egg a day from six weeks old, in a cage the size of a rabbit hutch. Four or five of their eggs make one hen egg.'},
@@ -1264,13 +1267,13 @@ const PASTURE_ANIMALS = [
  {id:'guinea',grp:'Poultry',name:'Guinea fowl',au:0.01,dm:0.05,social:4,cold:-10,heat:35,coop:true,vuln:[0.6,0.5,0.4],guard:[0.2,0,0],alarm:'poultry',tags:['poultry','alarm','tickControl'],note:'Loud alarm bird that eats ticks by the thousand. Roosts in trees unless trained to a coop.'},
  {id:'petrabbit',grp:'Small stock',name:'Pet rabbit (neutered)',au:0.01,dm:0.1,social:2,cold:-10,heat:27,coop:true,vuln:[0.6,0.3,0.2],tags:['hutch'],note:'The usual pet setup: two neutered rabbits for company. No kits, and they still die in heat.'},
  {id:'rabbit',grp:'Small stock',name:'Rabbit (unneutered)',au:0.01,dm:0.1,social:1,cold:-10,heat:27,coop:true,vuln:[0.6,0.3,0.2],tags:['hutch','breeds'],note:'Dies in heat, breeds in anything. Two become forty in a season.'},
- {id:'hive',grp:'Small stock',name:'Honey bee hive',au:0,dm:0,social:1,cold:-30,heat:45,vuln:[0.1,0,0.4],tags:['bees','pollinator'],prod:{honey:0.6},note:'Pollinates the clover that feeds the pasture. Bears and skunks raid it; a strong hive gives 15 kg a year.'},
+ {id:'hive',grp:'Small stock',name:'Honey bee hive',au:0,dm:0,social:1,cold:-30,heat:45,vuln:[0.1,0,0.4],tags:['bees','pollinator'],prod:{honey:1.25},note:'Pollinates the clover that feeds the pasture. Bears and skunks raid it; a strong hive gives 15 kg a year.'},
  {id:'lgd',grp:'Guardians & helpers',name:'Livestock guardian dog',au:0.05,dm:0,social:1,cold:-25,heat:32,vuln:[0,0,0.15],guard:[0.8,0.95,0.6],tags:['dog','guardian'],note:'Great Pyrenees, Anatolian, Maremma: bred to live with the flock and face down anything. Wolves need two dogs. Donkeys and llamas attack them.'},
  {id:'barncat',grp:'Guardians & helpers',name:'Barn cat',au:0.01,dm:0,social:1,cold:-15,heat:35,vuln:[0.06,0.12,0.1],tags:['cat','rodentControl'],note:'Keeps a clean barn clear of rats and mice, so less feed, fewer eggs and fewer chicks go missing. Struggles once a big colony is dug in. Wants a dry barn and a daily meal, and may take a chick or a quail but leaves grown hens alone.'},
 ];
 const PASTURE_CONDITIONS = [
  {id:'area',label:'Pasture area',min:0.2,max:20,step:0.2,def:2,unit:'ha',hint:'Carrying capacity scales with grass, not goodwill. About two cow-equivalents per hectare on good temperate pasture, less than half that in dry country.'},
- {id:'climate',label:'Climate',type:'select',opts:Object.entries(CLIMATES).map(([k,v])=>[k,v.name]),def:'temperate',hint:'Sets grass growth, winter length, heat stress and how wet the ground gets.'},
+ {id:'climate',label:'Climate',type:'select',opts:Object.entries(CLIMATES).map(([k,v])=>[k,v.name]),def:'temperate',hint:'Sets grass growth, winter length and heat stress, and moves the rainfall slider to what is typical there.'},
  {id:'rain',label:'Rainfall',min:0,max:60,step:2,def:22,unit:'mm/week',hint:'Grass needs it. Too much makes mud, foot rot and parasites.'},
  {id:'tempShift',label:'Temperature vs normal',min:-5,max:5,step:0.5,def:0,unit:'°C',hint:'A warm or cool year.'},
  {id:'humidity',label:'Air humidity',type:'seg',opts:[['dry','Dry'],['normal','Normal'],['humid','Humid']],def:'normal',hint:'Wet air means foot rot, flystrike and worms.'},
@@ -1290,6 +1293,7 @@ const PASTURE_CONDITIONS = [
  {id:'haycut',label:'Cut surplus paddocks for hay',type:'toggle',def:false,hint:'When a rested paddock runs past the fast phase, mow it and bale it. The hay feeds the stock in winter and the paddock restarts in phase 2.'},
  {id:'browse',label:'Hedges and scrub to browse',type:'toggle',def:false,hint:'Goats take most of their diet from brambles and hedges if they can, and pick up far fewer worms up there than on short grass.'},
  {id:'birthing',label:'Birthing season',type:'seg',opts:[['spring','Spring'],['winter','Late winter'],['autumn','Autumn'],['none','No breeding']],def:'spring',hint:'Ewes need a ram; cows and does are assumed bred by a borrowed male or AI. Spring births meet the grass flush. Late winter births need a barn and hay. No breeding means no milk once the current lactation ends.'},
+ {id:'surplus',label:'Surplus young birds and rabbits',type:'seg',opts:[['sell','Sell or eat'],['keep','Keep them all']],def:'sell',hint:'Kept rabbits breed in turn, and the hutch fills fast. Lambs, kids, calves and piglets are always sold at weaning.'},
  {id:'clover',label:'Clover in the sward',type:'seg',opts:[['none','None'],['some','Some'],['lots','Lots']],def:'some',hint:'Clover fixes nitrogen for the grass and feeds the bees. A sward more than about half clover can froth up in a rumen: bloat kills cattle and sheep in hours.'},
  {id:'coopSpace',label:'Poultry space',type:'seg',opts:[['roomy','Roomy'],['standard','Standard'],['cramped','Cramped']],def:'standard',hint:'Guides ask for about 0.4 m² of coop and 1 m² of run per hen. Crowded birds peck each other, lay less and get sick.'},
  {id:'vet',label:'Worming and vet care',type:'seg',opts:[['minimal','Minimal'],['blanket','Blanket worming'],['targeted','Targeted (egg counts)']],def:'targeted',hint:'Blanket worming every eight weeks breeds resistant worms within a few years. Treating only the animals that need it keeps the drug working.'},
@@ -1307,7 +1311,7 @@ const PASTURE_PRESETS = [
  {name:'Pigs with the chickens (1 ha)',blurb:'Four sows free-ranging with a dozen hens and a rooster.',cond:{area:1,climate:'temperate',rain:22,fence:'basic',shelter:'shed',feed:'always',water:'trough',predators:'low',paddocks:'1',stay:7,vet:'blanket'},stock:{pig:4,hen:12,rooster:1}},
  {name:'Alpacas in a hot summer (2 ha)',blurb:'Six alpacas and a pair of llamas with no shade in an arid climate.',cond:{area:2,climate:'arid',rain:6,fence:'electric',shelter:'none',feed:'always',water:'trough',predators:'med',paddocks:'4',stay:7,vet:'targeted'},stock:{alpaca:6,llama:2}},
  {name:'Turkeys with the hens (0.5 ha)',blurb:'Six turkeys sharing a run with the chickens.',cond:{area:0.5,climate:'temperate',rain:20,fence:'proof',shelter:'barn',feed:'always',water:'trough',predators:'low',paddocks:'1',stay:7,vet:'minimal'},stock:{turkey:6,hen:10,rooster:1}},
- {name:'Two rabbits (0.2 ha)',blurb:'Two rabbits in a hutch in spring. Count them in autumn.',cond:{area:0.2,climate:'temperate',rain:20,fence:'basic',shelter:'shed',feed:'always',water:'trough',predators:'low',paddocks:'1',stay:7,vet:'minimal'},stock:{rabbit:2,hen:4}},
+ {name:'Two rabbits (0.2 ha)',blurb:'Two rabbits in a hutch in spring. Count them in autumn.',cond:{surplus:'keep',area:0.2,climate:'temperate',rain:20,fence:'basic',shelter:'shed',feed:'always',water:'trough',predators:'low',paddocks:'1',stay:7,vet:'minimal'},stock:{rabbit:2,hen:4}},
  {name:'Set-stocked sheep versus rotation (3 ha)',blurb:'Twenty ewes on one paddock all year, blanket-wormed. Then try eight paddocks at four days each and targeted worming.',cond:{area:3,climate:'temperate',rain:24,fence:'electric',shelter:'shed',feed:'winter',water:'trough',predators:'low',paddocks:'1',stay:7,browse:false,vet:'blanket'},stock:{sheep:20,ram:1}},
  {name:'Mob grazing cattle (4 ha)',blurb:'Six cows on sixteen paddocks, two days each: high density, long rest. Then try four paddocks at eight days: much the same grass and condition for a quarter of the moves.',cond:{area:4,climate:'temperate',rain:24,fence:'electric',shelter:'shed',feed:'winter',water:'trough',predators:'low',haycut:true,paddocks:'16',stay:2,browse:false,vet:'targeted'},stock:{cow:6}},
  {name:'Leader-follower (5 ha)',blurb:'Cattle lead and sheep follow through eight paddocks. The cattle hoover up sheep worm larvae; the sheep tidy what cattle leave.',cond:{area:5,climate:'temperate',rain:24,fence:'electric',shelter:'shed',feed:'winter',water:'trough',predators:'med',haycut:true,paddocks:'8',stay:4,browse:false,vet:'targeted'},stock:{cow:4,sheep:15,lgd:1}},
@@ -1336,7 +1340,7 @@ const PASTURE_NOTES=[
  ['Worming without breeding super-worms','Treating every animal on a calendar selects for the worms that survive the drug; within years the drug stops working. Treating only animals with high egg counts or pale eyelids leaves untreated worms "in refugia" to dilute the resistant ones.'],
 ];
 const PA=byId(PASTURE_ANIMALS);
-const PASTURE_GRAIN={hen:0.11,rooster:0.11,duck:0.15,goose:0.08,turkey:0.25,guinea:0.07,quail:0.025,broiler:0.12,weaner:2.4,pig:2.2,rabbit:0.12,petrabbit:0.12,lgd:0.6,barncat:0.06}; // kg bought feed per head per day
+const PASTURE_GRAIN={hen:0.11,rooster:0.11,duck:0.15,goose:0.08,turkey:0.25,guinea:0.07,quail:0.025,broiler:0.12,weaner:2.4,pig:2.2,rabbit:0.12,petrabbit:0.12,lgd:0.6,barncat:0.06,dairycow:4,dairygoat:0.5}; // kg bought feed per head per day
 const FENCE={none:[0,0,0],basic:[0.2,0.3,0.1],electric:[0.35,0.7,0.4],proof:[0.8,0.9,0.7]};
 const PRED={low:[0.25,0.04,0],med:[0.5,0.4,0.1],high:[0.6,0.7,0.4]};
 const PRED_NAMES=['fox, hawk or raccoon','coyote or loose dog','wolf, cougar or bear'];
@@ -1355,22 +1359,22 @@ function simulatePasture(cond, stock, weeks, seed){
   const NP=Number(cond.paddocks)||1, stay=Math.max(1,Number(cond.stay)||7), browse=!!cond.browse, vet=cond.vet==='routine'?'blanket':(cond.vet||'minimal');
   const groups=Object.entries(stock).filter(([id,n])=>n>0&&PA[id]).map(([id,n])=>({sp:PA[id],n,n0:n,h:0.9,lost:{},born:0,top:'',prod:{}}));
   const layout=NP>1?(cond.layout||'lane'):'lane'; const K0=GRASS.stub+3500*(cond.climate==='arid'?0.35:cond.climate==='humid'?1.15:1); const Kfloor=GRASS.stub+(K0-GRASS.stub)*0.3; const Ap=A*(layout==='lane'&&NP>1?0.92:1)/NP;
-  const G=Array.from({length:NP},()=>2500), Kp=Array.from({length:NP},()=>K0), Lv=Array.from({length:NP},()=>6), rest=Array.from({length:NP},()=>0);
+  const Eg=Array.from({length:NP},()=>0), G=Array.from({length:NP},()=>2500), Kp=Array.from({length:NP},()=>K0), Lv=Array.from({length:NP},()=>6), rest=Array.from({length:NP},()=>0);
   const BW={spring:4,winter:49,autumn:30}[cond.birthing||'spring']; const cloverF={none:0,some:0.5,lots:1}[cond.clover||'some']; const space=cond.coopSpace||'standard';
   const GRAIN=PASTURE_GRAIN;
   const lactCurve=s=>s<0||s>44?0:Math.pow(Math.max(s,0.5)/7,0.25)*Math.exp(0.25*(1-s/7)); // Wood-style: peak about week 7, dry after week 44
   groups.forEach(g=>{ g.young=0; g.bcs=3; g.lastBirth=ptag(g.sp,'dairy')?(BW===undefined?-20:BW-52):null; });
   const S={M:0.7,P:12,D:8,fert:40,R:0.05,Ro:cond.ratStart==='dug'?75:12}; let cur=0, dayIn=0, moves=0, restSum=0, hayStore=0, hayCuts=0;
-  const series={week:[],temp:[],tmin:[],rain:[],grass:[],paddocks:[],occupied:[],larvae:[],larvaeFarm:[],moisture:[],parasites:[],disease:[],efficacy:[],growth:[],quality:[],alive:{},health:{},eggs:[],milk:[],wool:[],honey:[],losses:[],attack:[],util:[],moves:[],meat:[],hay:[],grain:[],cost:[],bcs:{},sold:{},batches:{},doses:[],rodents:[],ratFeed:[],caught:[]};
+  const series={week:[],temp:[],tmin:[],rain:[],grass:[],paddocks:[],occupied:[],larvae:[],larvaeFarm:[],moisture:[],parasites:[],disease:[],efficacy:[],growth:[],quality:[],alive:{},health:{},eggs:[],milk:[],wool:[],honey:[],losses:[],attack:[],util:[],moves:[],meat:[],hay:[],grain:[],pet:[],hayMade:[],hayStore:[],eggsBy:[],bcs:{},sold:{},batches:{},doses:[],rodents:[],ratFeed:[],caught:[]};
   groups.forEach(g=>{series.alive[g.sp.id]=[];series.health[g.sp.id]=[];series.bcs[g.sp.id]=[];series.sold[g.sp.id]=[];series.batches[g.sp.id]=[];});
   const events=[]; const ev=(w,type,text,fx)=>events.push({week:w+1,type,text,fx}); const flags={}; const once=(k,w,type,text)=>{ if(!flags[k]){flags[k]=true;ev(w,type,text);} };
-  const okWeeks={grass:0,parasites:0,disease:0,fed:0,phase2:0,rodents:0}; const totals={eggs:0,milk:0,wool:0,honey:0,meat:0,predLoss:0,escapes:0,phase3:0,belowResidual:0,eaten:0,removed:0,hay:0,grain:0,potMilk:0,bloat:0,ratFeed:0,ratEggs:0,ratChicks:0,caught:0,poisoned:0,catChicks:0}; const lossBy={};
+  const okWeeks={grass:0,parasites:0,disease:0,fed:0,phase2:0,rodents:0}; const totals={eggsBy:{},hayMade:0,pet:0,eggs:0,milk:0,wool:0,honey:0,meat:0,predLoss:0,escapes:0,phase3:0,belowResidual:0,eaten:0,removed:0,hay:0,grain:0,potMilk:0,bloat:0,ratFeed:0,ratEggs:0,ratChicks:0,caught:0,poisoned:0,catChicks:0}; const lossBy={};
   const mid=(cl.peak+WINTER[cond.climate])/2, amp=(cl.peak-WINTER[cond.climate])/2;
   const nOf=id=>{ const g=groups.find(x=>x.sp.id===id); return g?g.n:0; };
   const cnt=f=>groups.filter(g=>g.n>0&&f(g.sp)).reduce((s,g)=>s+g.n,0);
   const growthRate=pastureGrowth; // the s-curve
   const quality=g=>g>GRASS.p3?clamp(1-(g-GRASS.p3)/2200,0.7,1):g<GRASS.bare?0.85:1;
-  for(let w=0; w<=weeks; w++){
+  for(let w=0; w<weeks; w++){
     let T=mid+amp*Math.sin(2*Math.PI*(w-3)/52)+(wrng()-0.5)*5+(cond.tempShift||0)-(1-cloudF)*3; let rainMul=1; const yw=w%52;
     if(sc==='drought'&&yw>=14&&yw<=24){ rainMul=0.1; T+=2; once('sc',w,'warn','Summer drought: the grass stops'); } if(sc==='wet'&&yw>=10&&yw<=22){ rainMul=2.2; once('sc',w,'warn','Wet summer: mud and worms'); } if(sc==='heatwave'&&yw>=16&&yw<=18){ T+=8; once('sc',w,'warn','Heatwave'); } if(sc==='hardwinter'&&yw>=38&&yw<=48){ T-=6; once('sc',w,'warn','Hard winter: deep cold and no grazing'); }
     const Tmin=T-6+(wrng()-0.5)*3;
@@ -1387,7 +1391,7 @@ function simulatePasture(cond, stock, weeks, seed){
     const otherD=groups.filter(g=>g.n>0&&!ptag(g.sp,'cattle')&&!ptag(g.sp,'equine')&&!ptag(g.sp,'smallrum')&&!ptag(g.sp,'camelid')).reduce((s,g)=>s+g.n*g.sp.dm,0);
     let feedCover=cond.feed==='always'?0.6:(cond.feed==='winter'&&(cold||G.reduce((a,b)=>a+b,0)/NP<GRASS.p2-100))?0.9:0; const needHay=(cold||G.reduce((a,b)=>a+b,0)/NP<GRASS.p2-100); if(needHay&&hayStore>0){ const dailyNeed=(cattleD+smallD+otherD); const canCover=clamp(hayStore/(dailyNeed*7||1),0,1); feedCover=Math.max(feedCover,0.9*canCover); hayStore=Math.max(0,hayStore-dailyNeed*7*canCover); var fromStore=dailyNeed*7*canCover; }
     { const need=(cattleD+smallD+otherD)*7*feedCover; totals.hay+=Math.max(0,need-(typeof fromStore==='number'?fromStore:0)); fromStore=0;
-      const grainWk=groups.reduce((s,g)=>s+(g.n>0&&GRAIN[g.sp.id]?g.n*GRAIN[g.sp.id]*7*(cond.feed==='none'&&!ptag(g.sp,'grainFed')&&!ptag(g.sp,'dog')&&!ptag(g.sp,'cat')?0.3:1):0),0); ratSpoil=grainWk*0.3*S.Ro/100*(openFeed?1:0.35); totals.grain+=grainWk+ratSpoil; totals.ratFeed+=ratSpoil; grainDay=grainWk/7; }
+      const grainWk=groups.reduce((s,g)=>s+(g.n>0&&GRAIN[g.sp.id]?(g.n-(['pig','dairycow','dairygoat'].includes(g.sp.id)?0.8*Math.min(g.young,g.n):0))*GRAIN[g.sp.id]*7*(cond.feed==='none'&&!ptag(g.sp,'grainFed')&&!ptag(g.sp,'dog')&&!ptag(g.sp,'cat')?0.3:1):0),0); totals.pet+=groups.reduce((s,g)=>s+(ptag(g.sp,'dog')||ptag(g.sp,'cat')?g.n*GRAIN[g.sp.id]*7:0),0); ratSpoil=grainWk*0.3*S.Ro/100*(openFeed?1:0.35); totals.grain+=grainWk+ratSpoil; totals.ratFeed+=ratSpoil; grainDay=groups.reduce((s,g)=>s+(g.n>0&&!ptag(g.sp,'dog')&&!ptag(g.sp,'cat')?g.n*(GRAIN[g.sp.id]||0):0),0)*(grainWk>0?1:0); }
     let fedSum=0, qSum=0, grazedSum=0, growthSum=0;
     const residual=cattleD>0&&smallD===0?GRASS.cattle+200:GRASS.p2;
     for(let d=0;d<7;d++){
@@ -1397,7 +1401,7 @@ function simulatePasture(cond, stock, weeks, seed){
       const avail2=Math.max(0,G[cur]-eat1/util/Ap-GRASS.sheep)*Ap*util, want2=(smallD+otherD)*(1-feedCover); const eat2=Math.min(avail2,want2);
       const fed=(want1+want2)>0?(eat1+eat2+feedCover*(cattleD+smallD+otherD))/(cattleD+smallD+otherD||1):1; fedSum+=clamp(fed,0,1)/7; qSum+=quality(G[cur])/7; grazedSum+=(eat1+eat2);
       G[cur]=Math.max(GRASS.stub+100,G[cur]-(eat1+eat2)/util/Ap); totals.eaten+=eat1+eat2; totals.removed+=(eat1+eat2)/util; // set-stocked animals trample, foul and leave more than they eat
-      if(cond.haycut){ for(let i=0;i<NP;i++){ if(i!==cur&&G[i]>GRASS.p3+400&&env>0.4&&NP>1){ hayStore+=(G[i]-GRASS.p2-500)*Ap*0.75; G[i]=GRASS.p2+500; hayCuts++; } } }
+      if(cond.haycut){ for(let i=0;i<NP;i++){ if(i!==cur&&G[i]>GRASS.p3+400&&env>0.4&&NP>1){ hayStore+=(G[i]-GRASS.p2-500)*Ap*0.75; totals.hayMade+=(G[i]-GRASS.p2-500)*Ap*0.75; G[i]=GRASS.p2+500; hayCuts++; } } }
       // trampling and rooting damage to the occupied paddock's capacity
       const density=groups.reduce((s,g)=>s+g.n*g.sp.au,0)/Ap; if(nOf('pig')>0) Kp[cur]=Math.max(Kfloor,Kp[cur]-(K0-GRASS.stub)*0.0017*nOf('pig')/Ap); if(wet&&density>4) Kp[cur]=Math.max(GRASS.stub+(K0-GRASS.stub)*0.5,Kp[cur]-(K0-GRASS.stub)*0.0013); if(G[cur]<GRASS.bare) Kp[cur]=Math.max(Kfloor,Kp[cur]-(K0-GRASS.stub)*0.002);
       // growth everywhere (s-curve), recovery of capacity on rested paddocks
@@ -1405,7 +1409,8 @@ function simulatePasture(cond, stock, weeks, seed){
       // larvae: deposited by small ruminants where they stand, die with time, heat, drought and frost, hoovered up by cattle and horses
       const smallN=cnt(sp=>ptag(sp,'smallrum')); const deadEnd=cattleD>0;
       for(let i=0;i<NP;i++){ let decay=0.012+0.0022*Math.max(0,T-5)+(T>28?0.02:0)+(dry&&T>15?0.03:0)-(wet&&T<26?0.006:0); decay=Math.max(0.008,decay); if(i===cur&&deadEnd) decay+=0.05; Lv[i]=clamp(Lv[i]*(1-decay),0.5,100); }
-      if(smallN>0) Lv[cur]=clamp(Lv[cur]+smallN/Ap*(0.25+S.P/100)*0.6*(T>8?1:0.15)*(S.M<0.25?0.4:1),0.5,100);
+      for(let i=0;i<NP;i++){ const hatch=Eg[i]*clamp((T-6)/90,0,0.18); Eg[i]=Math.max(0,Eg[i]*0.97-hatch); Lv[i]=clamp(Lv[i]+hatch,0.5,100); } // dung eggs take a week or so of warmth to become infective, so a short stay leaves before they do
+      if(smallN>0) Eg[cur]=Math.min(200,Eg[cur]+smallN/Ap*(0.25+S.P/100)*0.6*(T>8?1:0.15)*(S.M<0.25?0.4:1));
       // move?
       dayIn++; if(NP>1&&(dayIn>=stay||(G[cur]<residual&&dayIn>=1))){ let best=cur; for(let i=0;i<NP;i++) if(G[i]>G[best]) best=i; if(best!==cur){ restSum+=rest[best]; rest[best]=0; cur=best; moves++; dayIn=0; } else dayIn=Math.min(dayIn,stay-1); }
     }
@@ -1469,31 +1474,35 @@ function simulatePasture(cond, stock, weeks, seed){
       if(ptag(sp,'poultry')&&nOf('pig')>0&&rng()<0.06){ const k=Math.min(g.n,1); g.n-=k; g.lost['being eaten by pigs']=(g.lost['being eaten by pigs']||0)+k; }
     });
     groups.forEach(g=>{ const sp=g.sp; if(g.n<=0||g.h<0.5) return; let births=0;
-      const dam=sp.id==='sheep'?nOf('ram')>0:['goat','dairygoat','cow','dairycow'].includes(sp.id);
-      if(dam&&BW!==undefined&&yw===BW){ const litter={sheep:1.5,goat:1.6,dairygoat:1.7,cow:0.92,dairycow:0.92}[sp.id]*clamp(0.55+0.25*(g.bcs-2),0.45,1.2); births=Math.round(g.n*litter*g.h); g.lastBirth=w;
-        const harsh=Tmin<2||wet; const lossF=harsh?({none:0.3,shed:0.1,barn:0.03}[shelterFor(sp)]*(sp.au>=1?0.5:1)):0.02; if(births>0&&lossF>0.025){ const lost=Math.round(births*lossF); births-=lost; g.lost['born into bad weather']=(g.lost['born into bad weather']||0)+lost; if(lost>0) ev(w,'death',`${lost} newborn ${sp.id==='sheep'?'lambs':sp.au>=1?'calves':'kids'} lost to cold and wet${shelterFor(sp)==='none'?' with no shelter':''}`); } if(g.bcs<2.2) once('thin'+sp.id+w,w,'warn',`${sp.name}s went into birthing thin (condition ${g.bcs.toFixed(1)} of 5): fewer twins`); } if(sp.id==='hen'&&nOf('rooster')>0&&w%26===14&&T>12) births=Math.round(g.n*0.3*g.h); if(sp.id==='rabbit'&&g.n>=2&&w%6===5&&T>0&&T<28) births=Math.round(g.n*1.2*g.h);
-      if(births>0){ births=Math.min(births,300-g.n); g.n+=births; if(sp.id==='hen') g.hatch=w; g.born+=births; if(sp.id!=='hen'&&sp.id!=='rabbit') g.young+=births; ev(w,'birth',`${births} ${sp.id==='sheep'?'lambs':sp.id==='hen'?'chicks':sp.id==='rabbit'?'kits':sp.au>=1?'calves':'kids'} born`,{fx:'birth',sp:sp.id,n:births}); } });
-    groups.forEach(g=>{ const sp=g.sp; if(g.lastBirth==null&&!['sheep','goat','cow'].includes(sp.id)) return; if(!['sheep','goat','dairygoat','cow','dairycow'].includes(sp.id)) return; const age=w-(g.lastBirth??-99); const wean=ptag(sp,'dairy')?(sp.au>=1?1:10):sp.au>=1?26:16; if(age===wean) g.young=0; if(age===wean&&g.n>g.n0){ const sold=g.n-g.n0; g.n=g.n0; g.sold=(g.sold||0)+sold; ev(w,'good',`${sold} ${sp.id==='sheep'?'lambs':sp.au>=1?'calves':'kids'} sold${sp.au>=1&&ptag(sp,'dairy')?' as week-old calves':' at weaning'}`,{fx:'sold',sp:sp.id,n:sold}); } });
+      const dam=sp.id==='sheep'?nOf('ram')>0:['goat','dairygoat','cow','dairycow','pig'].includes(sp.id);
+      if(dam&&BW!==undefined&&(yw===BW||(sp.id==='pig'&&yw===(BW+26)%52))){ const litter={sheep:1.5,goat:1.6,dairygoat:1.7,cow:0.92,dairycow:0.92,pig:8}[sp.id]*clamp(0.55+0.25*(g.bcs-2),0.45,1.2); births=Math.round(Math.max(0,g.n-g.young)*litter*g.h); g.lastBirth=w;
+        const harsh=Tmin<2||wet; const lossF=harsh?({none:0.3,shed:0.1,barn:0.03}[shelterFor(sp)]*(sp.au>=1?0.5:1)):0.02; if(births>0&&lossF>0.025){ const lost=Math.round(births*lossF); births-=lost; g.lost['born into bad weather']=(g.lost['born into bad weather']||0)+lost; if(lost>0) ev(w,'death',`${lost} newborn ${sp.id==='sheep'?'lambs':sp.id==='pig'?'piglets':sp.au>=1?'calves':'kids'} lost to cold and wet${shelterFor(sp)==='none'?' with no shelter':''}`); } if(g.bcs<2.2) once('thin'+sp.id+w,w,'warn',`${sp.name}s went into birthing thin (condition ${g.bcs.toFixed(1)} of 5): fewer twins`); } if(sp.id==='hen'&&nOf('rooster')>0&&w%26===14&&T>12) births=Math.round(g.n*0.3*g.h); if(sp.id==='rabbit'&&g.n>=2&&w%6===5&&T>0&&T<28) births=Math.round(((cond.surplus||'sell')==='sell'?Math.min(g.n,g.n0):g.n)*1.2*g.h);
+      if(births>0){ births=Math.min(births,300-g.n); g.n+=births; if(sp.id==='hen'){ g.hatch=w; g.chicks=births; } if(sp.id==='rabbit') (g.litters=g.litters||[]).push([w,births]); g.born+=births; if(sp.id!=='hen'&&sp.id!=='rabbit') g.young+=births; ev(w,'birth',`${births} ${sp.id==='sheep'?'lambs':sp.id==='hen'?'chicks':sp.id==='rabbit'?'kits':sp.id==='pig'?'piglets':sp.au>=1?'calves':'kids'} born`,{fx:'birth',sp:sp.id,n:births}); } });
+    groups.forEach(g=>{ const sp=g.sp; if(g.lastBirth==null&&!['sheep','goat','cow'].includes(sp.id)) return; if(!['sheep','goat','dairygoat','cow','dairycow','pig'].includes(sp.id)) return; const age=w-(g.lastBirth??-99); const wean=sp.id==='pig'?8:ptag(sp,'dairy')?(sp.au>=1?1:10):sp.au>=1?26:16; if(age===wean) g.young=0; if(age===wean&&g.n>g.n0){ const sold=g.n-g.n0; g.n=g.n0; g.sold=(g.sold||0)+sold; ev(w,'good',`${sold} ${sp.id==='sheep'?'lambs':sp.id==='pig'?'piglets':sp.au>=1?'calves':'kids'} sold${sp.au>=1&&ptag(sp,'dairy')?' as week-old calves':' at weaning'}`,{fx:'sold',sp:sp.id,n:sold}); } });
     groups.forEach(g=>{ const sp=g.sp; if(!ptag(sp,'batch')) return; const len=sp.id==='broiler'?8:20; if(w>0&&w%len===0){ const done=g.n; const kg=done*sp.prod.meat*len; g.batches=(g.batches||0)+1; if(done>0) ev(w,'good',`${done} ${plural(sp.name,done)} finished (about ${Math.round(kg)} kg of meat); a new batch bought in`,{fx:'sold',sp:sp.id,n:done}); g.n=g.n0; } });
-    if(yw===40){ groups.forEach(g=>{ if(g.sp.id==='hen'&&g.n>Math.round(g.n0*1.3)){ const sold=g.n-Math.round(g.n0*1.3); g.n-=sold; g.sold=(g.sold||0)+sold; ev(w,'good',`${sold} surplus young birds sold`,{fx:'sold',sp:g.sp.id,n:sold}); } }); }
-    const day=0.55+0.45*Math.sin(2*Math.PI*(w-3)/52); let eggs=0,milk=0,wool=0,honey=0,meat=0; const forage=0.35+0.5*cloverF+(browse?0.15:0);
-    groups.forEach(g=>{ const sp=g.sp; if(g.n<=0||!sp.prod) return; const f=g.h*(1-hunger*0.8)*(sp.prod.milk?q:1); if(sp.prod.eggs) eggs+=sp.prod.eggs*g.n*f*clamp(day,0.2,1); if(sp.prod.milk){ const lc=lactCurve(w-g.lastBirth); milk+=sp.prod.milk*Math.min(g.n,g.n0)*f*lc; totals.potMilk+=sp.prod.milk*g.n0*lc; } if(sp.prod.wool) wool+=sp.prod.wool*g.n*f; if(sp.prod.meat) meat+=sp.prod.meat*g.n*f; if(sp.prod.honey&&T>14) honey+=sp.prod.honey*g.n*g.h*forage; });
-    { const taken=eggs*0.2*S.Ro/100*(cond.shelter==='barn'?0.7:1); eggs-=taken; totals.ratEggs+=taken; }
+    if((cond.surplus||'sell')==='sell') groups.forEach(g=>{ const sp=g.sp; // cockerels go at 16 weeks, rabbits at 10
+      if(sp.id==='hen'&&g.hatch!=null&&w-g.hatch===16){ const k=Math.min(Math.floor((g.chicks||0)/2),Math.max(0,g.n-g.n0)); if(k>0){ g.n-=k; g.chicks-=k; g.sold=(g.sold||0)+k; ev(w,'good',`${k} young cockerel${k>1?'s':''} sold or eaten`,{fx:'sold',sp:sp.id,n:k}); } }
+      if(sp.id==='rabbit'&&g.litters&&g.litters.length&&w-g.litters[0][0]>=10){ const k=Math.min(g.litters.shift()[1],Math.max(0,g.n-g.n0)); if(k>0){ g.n-=k; g.sold=(g.sold||0)+k; ev(w,'good',`${k} grown rabbits sold or eaten`,{fx:'sold',sp:sp.id,n:k}); } } });
+    if(yw===40&&(cond.surplus||'sell')==='sell'){ groups.forEach(g=>{ if(g.sp.id==='hen'&&g.n>Math.round(g.n0*1.3)){ const sold=g.n-Math.round(g.n0*1.3); g.n-=sold; g.sold=(g.sold||0)+sold; ev(w,'good',`${sold} surplus young birds sold`,{fx:'sold',sp:g.sp.id,n:sold}); } }); }
+    const day=0.78+0.24*Math.sin(2*Math.PI*(w-3)/52); let eggs=0,milk=0,wool=0,honey=0,meat=0; const eggsNow={}; const forage=0.35+0.5*cloverF+(browse?0.15:0);
+    groups.forEach(g=>{ const sp=g.sp; if(g.n<=0||!sp.prod) return; const f=g.h*(1-hunger*0.8)*(sp.prod.milk?q:1); if(sp.prod.eggs){ const chicks=sp.id==='hen'&&g.hatch!=null&&w-g.hatch<20?Math.min(g.n,g.chicks||0):0; const e=sp.prod.eggs*(g.n-chicks)*f*clamp(day,0.2,1); eggs+=e; eggsNow[sp.id]=e; } if(sp.prod.milk){ const lc=lactCurve(w-g.lastBirth); milk+=sp.prod.milk*Math.min(g.n,g.n0)*f*lc; totals.potMilk+=sp.prod.milk*g.n0*lc; } if(sp.prod.wool) wool+=sp.prod.wool*Math.max(0,g.n-g.young)*f; if(sp.prod.meat) meat+=sp.prod.meat*g.n*f; if(sp.prod.honey&&T>14) honey+=sp.prod.honey*g.n*g.h*forage; });
+    { const taken=eggs*0.2*S.Ro/100*(cond.shelter==='barn'?0.7:1); const keep=eggs>0?1-taken/eggs:1; eggs-=taken; totals.ratEggs+=taken; for(const id in eggsNow) totals.eggsBy[id]=(totals.eggsBy[id]||0)+eggsNow[id]*keep; }
     totals.eggs+=eggs; totals.milk+=milk; totals.wool+=wool; totals.honey+=honey; totals.meat+=meat;
-    series.week.push(w); series.temp.push(T); series.tmin.push(Tmin); series.rain.push(rain); series.grass.push(farmG); series.paddocks.push(G.slice()); series.occupied.push(cur); series.larvae.push(Lv[cur]); series.larvaeFarm.push(Lv.reduce((a,b)=>a+b,0)/NP); series.moisture.push(S.M); series.parasites.push(S.P); series.disease.push(S.D); series.efficacy.push(90*(1-S.R)); series.growth.push(growthSum); series.quality.push(q); series.eggs.push(totals.eggs); series.milk.push(totals.milk); series.wool.push(totals.wool); series.honey.push(totals.honey); series.losses.push(totals.predLoss); series.attack.push(attackClass); series.util.push(totals.removed>0?totals.eaten/totals.removed:UTIL[NP]||0.6); series.moves.push(moves); series.meat.push(totals.meat); series.hay.push(totals.hay); series.grain.push(totals.grain); series.cost.push(totals.hay*0.25+totals.grain*0.45); series.doses.push(totals.doses||0); series.rodents.push(S.Ro); series.ratFeed.push(totals.ratFeed); series.caught.push(totals.caught);
+    series.week.push(w); series.temp.push(T); series.tmin.push(Tmin); series.rain.push(rain); series.grass.push(farmG); series.paddocks.push(G.slice()); series.occupied.push(cur); series.larvae.push(Lv[cur]); series.larvaeFarm.push(Lv.reduce((a,b)=>a+b,0)/NP); series.moisture.push(S.M); series.parasites.push(S.P); series.disease.push(S.D); series.efficacy.push(90*(1-S.R)); series.growth.push(growthSum); series.quality.push(q); series.eggs.push(totals.eggs); series.milk.push(totals.milk); series.wool.push(totals.wool); series.honey.push(totals.honey); series.losses.push(totals.predLoss); series.attack.push(attackClass); series.util.push(totals.removed>0?totals.eaten/totals.removed:UTIL[NP]||0.6); series.moves.push(moves); series.meat.push(totals.meat); series.hay.push(totals.hay); series.grain.push(totals.grain); series.pet.push(totals.pet); series.hayMade.push(totals.hayMade); series.hayStore.push(hayStore); series.eggsBy.push({...totals.eggsBy}); series.doses.push(totals.doses||0); series.rodents.push(S.Ro); series.ratFeed.push(totals.ratFeed); series.caught.push(totals.caught);
     groups.forEach(g=>{ series.alive[g.sp.id].push(g.n); series.health[g.sp.id].push(g.n>0?g.h:0); series.bcs[g.sp.id].push(g.n>0?g.bcs:0); series.sold[g.sp.id].push(g.sold||0); series.batches[g.sp.id].push(g.batches||0); if(g.n===0&&!g.gone){ g.gone=true; g.goneWeek=w; ev(w,'death',`${g.sp.name}: none left`); } });
   }
   const n0=groups.reduce((s,g)=>s+g.n0,0); const pooled=n0?groups.reduce((s,g)=>s+Math.min(g.n,g.n0),0)/n0:1; const perSp=groups.length?groups.reduce((s,g)=>s+Math.min(g.n,g.n0)/g.n0,0)/groups.length:1; const survival=0.5*pooled+0.5*perSp; const extinct=groups.filter(g=>g.n===0).map(g=>g.sp.name);
-  const healthW=groups.reduce((s,g)=>s+g.h*g.n,0)/Math.max(1,groups.reduce((s,g)=>s+g.n,0)); const wn=weeks+1;
-  const pastureHealth=(okWeeks.grass+okWeeks.fed+okWeeks.phase2)/(3*wn); const stability=(okWeeks.parasites+okWeeks.disease)/(2*wn);
-  const potential={eggs:0,milk:0,wool:0,honey:0,meat:0}; groups.forEach(g=>{ const p=g.sp.prod||{}; if(p.eggs) potential.eggs+=p.eggs*g.n0*wn*0.75; if(p.meat) potential.meat+=p.meat*g.n0*wn*0.9; if(p.wool) potential.wool+=p.wool*g.n0*wn; if(p.honey) potential.honey+=p.honey*g.n0*wn*0.45; }); potential.milk=Math.max(totals.potMilk*0.9,groups.some(g=>g.sp.prod&&g.sp.prod.milk)?groups.reduce((s,g)=>s+(g.sp.prod&&g.sp.prod.milk?g.sp.prod.milk*g.n0*wn*0.6:0),0):0); // a herd that never calves is measured against what it could have given
+  const healthW=groups.reduce((s,g)=>s+g.h*g.n,0)/Math.max(1,groups.reduce((s,g)=>s+g.n,0)); const wn=weeks;
+  const grazers=groups.some(g=>g.sp.dm>=1); const ownFeed=grazers?totals.eaten/Math.max(1,totals.eaten+totals.hay):1; const pastureHealth=(okWeeks.grass+okWeeks.fed+okWeeks.phase2)/(3*wn)*clamp(ownFeed/0.6,0,1); // land that feeds its stock mostly on bought hay is not in balance
+   const stability=(okWeeks.parasites+okWeeks.disease)/(2*wn);
+  const potential={eggs:0,milk:0,wool:0,honey:0,meat:0}; groups.forEach(g=>{ const p=g.sp.prod||{}; if(p.eggs) potential.eggs+=p.eggs*g.n0*wn*0.78; if(p.meat) potential.meat+=p.meat*g.n0*wn*0.9; if(p.wool) potential.wool+=p.wool*g.n0*wn; if(p.honey) potential.honey+=p.honey*g.n0*wn*0.45; }); potential.milk=Math.max(totals.potMilk*0.9,groups.some(g=>g.sp.prod&&g.sp.prod.milk)?groups.reduce((s,g)=>s+(g.sp.prod&&g.sp.prod.milk?g.sp.prod.milk*g.n0*wn*0.6:0),0):0); // a herd that never calves is measured against what it could have given
   const prodKeys=Object.keys(potential).filter(k=>potential[k]>0); const output=prodKeys.length?prodKeys.reduce((s,k)=>s+clamp(totals[k]/potential[k],0,1),0)/prodKeys.length:1;
   const AU0=groups.reduce((s,g)=>s+g.n0*g.sp.au,0); const vulnerable=groups.some(g=>g.sp.vuln[1]>=0.4&&g.n0>0); const anyGuard=groups.some(g=>g.sp.guard&&!g.sp.alarm&&g.n0>0); const hasSmall=groups.some(g=>ptag(g.sp,'smallrum')&&g.n0>0);
   const roles={ 'Guardian for vulnerable stock':!vulnerable||cond.predators==='low'||anyGuard, 'Fencing suits the stock':cond.fence!=='none'&&!(cond.fence==='basic'&&groups.some(g=>ptag(g.sp,'escapes')||ptag(g.sp,'rooter'))), 'Shelter and coop':cond.shelter!=='none'&&!(cond.shelter==='shed'&&groups.some(g=>g.sp.coop))&&(NP===1||layout==='lane'||!groups.some(g=>g.sp.shelter||g.sp.heat<=28||g.sp.rainHater)), 'Water reachable from every paddock':cond.water!=='none'&&(NP===1||layout!=='corner'), 'Stocking within capacity':AU0/(A*CAPACITY[cond.climate])<=1.1, 'Paddocks rested (rotation)':NP>1&&(NP-1)*stay>=21||!groups.some(g=>g.sp.dm>=1), 'Parasite cycle broken':!hasSmall||(NP>1&&(NP-1)*stay>=28)||groups.some(g=>(ptag(g.sp,'cattle')||ptag(g.sp,'equine'))&&!ptag(g.sp,'camelid')&&g.n0>0), 'Companionship met':groups.every(g=>g.n0>=g.sp.social||(ptag(g.sp,'camelid')&&groups.filter(x=>ptag(x.sp,'camelid')).reduce((s,x)=>s+x.n0,0)>=2)||(g.sp.id==='horse'&&groups.some(x=>x!==g&&ptag(x.sp,'equine')))), 'Worming that keeps working':vet==='targeted'||!hasSmall, 'Feed kept from rats':!groups.some(g=>GRAIN[g.sp.id]>=0.02&&g.n0>0&&!ptag(g.sp,'dog')&&!ptag(g.sp,'cat'))||!openFeed||groups.some(g=>ptag(g.sp,'rodentControl')&&g.n0>0)||ratCtl!=='none', 'Birthing matched to grass and shelter':BW===undefined?!groups.some(g=>ptag(g.sp,'dairy')&&g.n0>0):!groups.some(g=>(['goat','dairygoat','cow','dairycow'].includes(g.sp.id)||(g.sp.id==='sheep'&&groups.some(x=>x.sp.id==='ram')))&&g.n0>0)||cond.birthing==='spring'||(cond.birthing==='winter'&&cond.shelter==='barn')||cond.birthing==='autumn'&&cond.climate!=='cool' };
   const roleScore=Object.values(roles).filter(Boolean).length/Object.keys(roles).length;
   const lostAll=groups.reduce((s,g)=>s+Object.values(g.lost).reduce((a,b)=>a+b,0),0); const lossFrac=clamp(lostAll/Math.max(1,n0+groups.reduce((s,g)=>s+g.born,0)),0,1);
-  let score=Math.round(100*(0.25*survival+0.25*healthW+0.2*pastureHealth+0.1*output+0.2*roleScore)*(extinct.length?0.65:1)*(1-0.6*lossFrac)); if(healthW<0.6) score=Math.min(score,59); else if(healthW<0.75) score=Math.min(score,74);
-  return {mode:'pasture',series,events,groups,metrics:{extinct,survival,health:healthW,pastureHealth,stability,output,totals,potential,lossBy,lossFrac,roles,roleScore,score,weeks:wn,layout,end:{...S,G:series.grass[series.grass.length-1]},stockingRatio:AU0/(A*CAPACITY[cond.climate]),paddocks:NP,stay,moves,avgRest:moves?restSum/moves:0,phase2Weeks:okWeeks.phase2,hayCuts,hayStore,K0,BW,bcs:Object.fromEntries(groups.map(g=>[g.sp.id,g.bcs])),utilisation:totals.removed>0?totals.eaten/totals.removed:0}};
+  const empty=!groups.length; let score=empty?0:Math.round(100*(0.3*survival+0.3*healthW+0.28*pastureHealth+0.12*output)*(extinct.length?0.65:1)*(1-0.6*lossFrac)); if(healthW<0.6) score=Math.min(score,59); else if(healthW<0.75) score=Math.min(score,74);
+  return {mode:'pasture',series,events,groups,metrics:{empty,extinct,survival,health:healthW,pastureHealth,stability,output,totals,potential,lossBy,lossFrac,roles,roleScore,score,weeks:wn,layout,end:{...S,G:series.grass[series.grass.length-1]},stockingRatio:AU0/(A*CAPACITY[cond.climate]),paddocks:NP,stay,moves,avgRest:moves?restSum/moves:0,ownFeed,phase2Weeks:okWeeks.phase2,hayCuts,hayStore,K0,BW,bcs:Object.fromEntries(groups.map(g=>[g.sp.id,g.bcs])),utilisation:totals.removed>0?totals.eaten/totals.removed:0}};
 }
 function compatPasture(a,b,cond){ const A=PA[a],B=PA[b]; const L=[]; if(!A||!B) return {cls:'n',why:''};
   if(a===b){ if(ptag(A,'male')&&A.id!=='rooster') L.push(['b','Two males fight.']); else if(A.id==='rooster') L.push(['w','More than one rooster per ten hens means fights and battered hens.']); else if(A.lone) L.push(['b','Two guardians of this kind bond with each other and ignore the flock.']); else if(A.id==='lgd') L.push(['g','Two dogs can face a wolf; one cannot.']); else if(ptag(A,'cat')) L.push(['g','Several neutered cats cover the buildings better than one.']); else if(A.social>1) L.push(['g','Herd and flock animals need their own kind.']); else if(A.id==='rabbit') L.push(['w','Two rabbits are forty by autumn.']); return worst(L.length?L:[['n','']]); }
@@ -1558,6 +1567,91 @@ function findingsPastureStatic(cond,stock){ const F=[]; const add=(sev,text,less
 </script>
 
 <script>
+// ===================== MONEY (pure, no DOM) =====================
+// Every price is a default that scales with one anchor, the shelf price of a 50 lb bag of layer feed. It is easy to look up and it moves with
+// farm costs, so it stands in for local prices and inflation when nothing else is set. Any price can also be set on its own.
+// src: a link where the default was checked (November 2026); 'estimate' means a rough US figure nobody has checked.
+const ANCHOR={def:24.49,label:'50 lb bag of layer feed',src:'https://www.tractorsupply.com/tsc/brand/Purina/poultry-feed'};
+const CROP_PRICE={tomato:5,pepper:7,eggplant:5,cucumber:3,zucchini:3,squash:2.5,pumpkin:1.5,melon:3,watermelon:1.2,lettuce:9,spinach:11,arugula:20,kale:10,chard:8,cabbage:2.5,broccoli:6,brussels:7,kohlrabi:5,turnip:3,radish:6,carrot:3,beet:4,onion:2.5,garlic:12,leek:5,potato:2,bean:9,bushbean:9,pea:10,corn:4,strawberry:11,blueberry:18,raspberry:20,basil:30,parsley:25,cilantro:25,dill:25,chives:30,mint:25,rosemary:30,thyme:40,sage:30,oregano:35,lavender:30};
+const ANIMAL_PRICE={cow:3000,dairycow:3000,bull:4500,sheep:300,ram:500,goat:300,dairygoat:450,alpaca:1000,llama:1000,horse:3000,donkey:800,mule:1800,pig:400,weaner:110,hen:30,rooster:15,broiler:4,quail:6,duck:20,goose:45,turkey:45,guinea:20,petrabbit:40,rabbit:35,hive:450,lgd:1500,barncat:0};
+const YOUNG_PRICE={sheep:200,goat:170,dairygoat:120,cow:1930,dairycow:400,hen:10,rabbit:15,pig:100};
+const CULL_PRICE={cow:1600,dairycow:1600,bull:2200,sheep:110,ram:130,goat:120,dairygoat:120,pig:150}, WORK_YEARS={cow:8,dairycow:5,bull:4,sheep:6,ram:4,goat:7,dairygoat:7,pig:4,hen:3,rooster:3,duck:4,goose:10,quail:1.5,horse:18,donkey:20,mule:20,llama:12,alpaca:12,lgd:8,hive:4,rabbit:3};
+const TRANSPLANT=['tomato','pepper','eggplant','cabbage','kale','broccoli','brussels','kohlrabi','basil','rosemary','thyme','sage','oregano','lavender','mint','chives','strawberry','blueberry','raspberry','leek'];
+const fishBase=sp=>({discus:65,betta:15,axolotl:45,koi:40,angel:12,crs:8,amano:4,cherry:3,oto:5,cory:6,sterbai:9,pleco:25,bristlenose:12})[sp.id]??(sp.kind!=='fish'?4:sp.cm<4?3:sp.cm<8?5:sp.cm<15?12:35);
+const KG_PER_BAG=22.68;
+const PRICES=[
+  ['Feed',[['feed','Grain and pellets','kg',ANCHOR.def/KG_PER_BAG,ANCHOR.src],['hay','Hay, bought in small bales','kg',0.25,'estimate'],['petfood','Dog and cat food','kg',2.4,'estimate'],['fishfood','Fish food','g',0.0044*10,'estimate']]],
+  ['Farm costs',[['baling','Mowing and baling your own hay','kg',0.08,'estimate'],['haysold','Spare hay, sold','kg',0.143,'https://farmingaround.com/markets/hay-prices/'],['vet','Worming and vet, per grazing animal','year',5,'estimate'],['dose','Dewormer dose','dose',3,'estimate'],['eggcount','Egg-count test','test',25,'estimate'],['minerals','Minerals, per grazing animal','year',8,'estimate'],['bedding','Bedding, per cow-sized animal','year',60,'estimate'],['farrier','Farrier, per horse','year',320,'estimate'],['dogcare','Guardian dog care','year',150,'estimate'],['catcare','Barn cat care','year',60,'estimate'],['hivecare','Hive treatments and sugar','year',60,'estimate'],['birdkill','Processing, per meat chicken','bird',5,'estimate'],['pigkill','Processing, per pig','pig',220,'estimate'],['traps','Rat traps','year',40,'estimate'],['bait','Rat bait','year',60,'estimate']]],
+  ['House and garden',[['kwh','Electricity','kWh',0.18,'https://www.utilitydive.com/news/customers-should-not-expect-electric-bill-relief-in-2026-the-cake-is-bake/810450/'],['water','Water','1,000 L',4,'estimate'],['seed','Seed packet','packet',3.5,'estimate'],['transplant','Transplant','plant',3.5,'estimate'],['perennial','Perennial plant','plant',8,'estimate'],['compost','Compost (light dressing)','m²',4,'estimate'],['mulch','Mulch','m²',2.5,'estimate'],['build','Building and equipment, all of it','× list',1,'estimate']]],
+  ['What you produce',[['eggs','Eggs, free-range','dozen',4,'estimate; plain Grade A averaged $2.27 in September 2026, https://nowflation.com/eggs'],['quaileggs','Quail eggs','dozen',1.2,'estimate'],['milk','Milk','L',1.2,'estimate'],['meat','Chicken and pork','kg',9,'estimate'],['wool','Wool and fibre','kg',2,'estimate'],['honey','Honey','kg',13,'estimate'],['fishyoung','Young fish traded in','fish',0.5,'estimate']]],
+  ['Livestock to buy',Object.entries(ANIMAL_PRICE).map(([k,v])=>['buy.'+k,k,'head',v,k==='cow'?'https://www.farmkeep.com/farm-guides/livestock/how-much-does-a-cow-cost-beef-dairy-price-guide':'estimate'])],
+  ['Young stock to sell',Object.entries(YOUNG_PRICE).map(([k,v])=>['young.'+k,k,'head',v,k==='cow'?'https://farmingaround.com/markets/feeder-cattle-prices/':'estimate'])],
+  ['Produce in the shop',Object.entries(CROP_PRICE).map(([k,v])=>['crop.'+k,k,'kg',v,'estimate'])],
+];
+const PRICE_DEF=Object.fromEntries(PRICES.flatMap(([,rows])=>rows.map(r=>[r[0],r[3]])));
+const MONEY_DEFAULTS={anchor:ANCHOR.def,inflation:0,over:{},value:'home',people:4,wage:0,rent:0,wear:false};
+// scale: how far general prices sit from the defaults. A price the user typed is used as typed.
+function priceBook(m){ const set={...MONEY_DEFAULTS,...m}; const scale=set.anchor/ANCHOR.def*(1+set.inflation/100);
+  const p=k=>set.over[k]!=null?set.over[k]:k==='feed'?set.anchor/KG_PER_BAG*(1+set.inflation/100):(PRICE_DEF[k]??0)*scale; return {...set,scale,p}; }
+// What a household uses in a year, per person; the rest is worth only what it would sell for (a share of the shop price).
+const HOME_USE={eggs:21,quaileggs:5,milk:110,meat:60,honey:2,wool:1,veg:110,fruit:50,herbs:1}, SELL_SHARE={eggs:0.8,quaileggs:0.8,milk:0.35,meat:0.65,honey:0.8,wool:1,veg:0.5,fruit:0.6,herbs:0.3};
+const usd=n=>{ const a=Math.abs(n); return (n<0?'−':'')+'$'+(a<10?a.toFixed(2):Math.round(a).toLocaleString('en-US')); };
+function ledger(res,c,book){
+  const p=book.p, S=res.series, L={mode:res.mode,setup:[],unit:[],lost:0,note:''}; const sum=(a,f)=>a.reduce((s,x)=>s+f(x),0);
+  const setup=(label,v,years)=>{ if(v>0.005) L.setup.push([label,v,years]); };
+  // worth(kind, quantity, shop price): shop value, sale value, or home use first and sales after
+  const worth=(kind,q,price)=>{ if(book.value==='shop') return q*price; if(book.value==='sell') return q*price*SELL_SHARE[kind]; return q*price*SELL_SHARE[kind]; };
+  // goods that share one appetite are sorted by price, best used at home first
+  const valueGoods=goods=>{ const room={}; return goods.slice().sort((a,b)=>b.price-a.price).map(g=>{ if(book.value!=='home') return [g.label,worth(g.kind,g.q,g.price)]; room[g.kind]=room[g.kind]??HOME_USE[g.kind]*book.people*years; const home=Math.min(g.q,room[g.kind]); room[g.kind]-=home; return [g.label,home*g.price+worth(g.kind,g.q-home,g.price)]; }); };
+  let n, years, runAt, goodsAt, otherAt=()=>[], hours=0;
+  if(res.mode==='aquarium'){ const V=c.volume, b=p('build'); n=S.day.length; years=n/365; const fp=sp=>fishBase(sp)*book.scale, kwh=p('kwh');
+    setup('Tank, lid and stand',(40+V*1.2)*b,12); setup('Filter',{none:0,sponge:25,hob:40,canister:160}[c.filter]*b,8); if(c.temp>ROOM_C) setup('Heater',(25+V*0.1)*b,4); setup('Light',(30+V*0.4)*b,6); setup('Substrate and decor',(15+V*0.4)*b,12); if(c.co2) setup('CO₂ kit',150*b,8); if(c.airstone) setup('Air pump and stone',20*b,4); if(c.quarantine!==false) setup('Quarantine tank',60*b,12); setup('Test kit',35*b,2);
+    setup('Fish and invertebrates',sum(res.groups,g=>g.n0*fp(g.sp)),4); setup('Plants',sum(res.stands||[],st=>st.count*7*book.scale),5);
+    const U=6*Math.pow(V/1000,2/3)*6; const heatW=S.temp.map(T=>Math.max(0,T-ROOM_C)*U); const pumpW={none:0,sponge:3,hob:6,canister:15}[c.filter]+(c.airstone?3:0), lightW=V*0.18; // watts lost per °C through glass and surface
+    const elec=S.temp.map((T,i)=>(heatW[i]*24+pumpW*24+lightW*c.light)/1000*kwh), cum=a=>{ let t=0; return a.map(v=>t+=v); }; const cE=cum(elec), cF=cum(S.feed.map(f=>f*p('fishfood')/10)); const day=book.scale/30, media={none:0,sponge:5,hob:25,canister:30}[c.filter]*book.scale/365, change=V*c.wc/100/7;
+    runAt=i=>[['Electricity (heater, filter, light)',cE[i]],['Food',cF[i]],['Water',change*(i+1)/1000*p('water')],['Water conditioner',(c.tapTreat||'conditioner')==='conditioner'?change*0.002*book.scale*(i+1):0],['CO₂ refills',c.co2?5*day*(i+1):0],['Test strips',3*day*(i+1)],['Filter media',media*(i+1)]];
+    goodsAt=()=>[]; otherAt=i=>[['Young traded to the shop',sum(res.groups.filter(g=>g.sp.kind==='fish'),g=>Math.max(0,S.pop[g.sp.id][i]-g.n0))*p('fishyoung')]];
+    L.lost=sum(res.groups,g=>Math.min(g.n0,sum(Object.values(g.deaths),x=>x)+(g.eaten||0))*fp(g.sp)); hours=0.3+(c.wc>0?0.2+V*c.wc/100/120:0);
+    L.unit.push(c.temp>ROOM_C?`The heater is ${Math.round(cE[n-1]>0?sum(heatW,w=>w*24/1000*kwh)/cE[n-1]*100:0)}% of the power bill: every degree above the ${ROOM_C} °C room costs about ${usd(U*24/1000*kwh*30.4)} a month.`:'No heater needed at this temperature, which keeps the power bill small.');
+    L.note=`Electricity at $${kwh.toFixed(2)}/kWh with the room at ${ROOM_C} °C.`; }
+  else if(res.mode==='garden'){ const A=c.area, bed=c.bed||'ground', w=Math.sqrt(2*A), per=3*w+3.6, plants=res.plants, b=p('build'); n=S.week.length; years=1;
+    setup({ground:'Digging and edging',raised:'Raised bed frame and soil',container:'Pots and potting mix'}[bed],A*{ground:5,raised:45,container:30}[bed]*b,{ground:15,raised:10,container:5}[bed]); if(c.irrigation==='drip') setup('Drip line and timer',(25+A*4)*b,6); if(c.irrigation==='sprinkler') setup('Sprinkler and hose',35*b,6);
+    const cover=c.cover||'none'; if(cover==='mesh'||cover==='both') setup('Insect mesh and hoops',(A*3+10)*b,5); if(cover==='fence'||cover==='both') setup(c.wildlife==='deer'?'Deer fence':'Rabbit fence',per*(c.wildlife==='deer'?14:6)*b,12); setup('Tools and hose',40*b,10);
+    setup('Perennial plants',sum(plants.filter(q=>q.sp.tags.includes('perennial')),q=>q.n0)*p('perennial'),8);
+    const seeds=sum(plants.filter(q=>!q.sp.tags.includes('perennial')),q=>TRANSPLANT.includes(q.sp.id)?q.n0*p('transplant'):p('seed')*(q.succ>1?2:1));
+    runAt=i=>[['Seeds and transplants',seeds],['Compost',A*{none:0,some:1,lots:2}[c.compost]*p('compost')],['Mulch',c.mulch?A*p('mulch'):0],['Irrigation water',S.water[i]/1000*p('water')],['Pest control',{none:0,organic:20,spray:25}[c.pest]*book.scale],['Slow-release feed',bed==='container'?A*3*book.scale:0]];
+    const price=id=>CROP_PRICE[id]!=null?p('crop.'+id):(GP[id].grp==='Herbs'?25:GP[id].grp==='Fruit'?6:4)*book.scale; const picked={}; plants.forEach(q=>{ let t=0; picked[q.sp.id]=S.harvest[q.sp.id].map(v=>t+=v); });
+    goodsAt=i=>plants.filter(q=>picked[q.sp.id][i]>0.01).map(q=>({label:i===n-1?`${q.sp.name} (${picked[q.sp.id][i].toFixed(1)} kg)`:q.sp.name,kind:q.sp.grp==='Herbs'?'herbs':q.sp.grp==='Fruit'?'fruit':'veg',q:picked[q.sp.id][i],price:price(q.sp.id)}));
+    const kg=sum(plants,q=>q.Y); hours=0.3+A*(0.04+{none:0,monthly:0.01,weekly:0.04}[c.weeding||'monthly'])+kg*0.06/Math.max(1,n); L.kg=kg;
+    L.note='Perennial plants are counted once, under setup.'; }
+  else { const A=c.area, NP=Number(c.paddocks)||1, side=Math.sqrt(A*10000), per=4*side+(NP>1?(Math.ceil(Math.sqrt(NP))-1)*side:0)+((c.layout||'lane')==='lane'&&NP>1?side:0), b=p('build'), groups=res.groups, m=res.metrics; n=S.week.length; years=n/52;
+    setup(`Fencing (${Math.round(per)} m)`,(per*{none:0,basic:4,electric:2.5,proof:14}[c.fence]+(c.fence==='electric'?300:0))*b,20); setup({shed:'Open shed',barn:'Barn and coop'}[c.shelter]||'Shelter',{none:0,shed:2500,barn:12000}[c.shelter]*b,30); setup('Water',(c.water==='trough'?300+((c.layout==='portable'&&NP>1)?NP*150:0):0)*b,12);
+    const eaters=sum(groups,g=>g.n0*(PASTURE_GRAIN[g.sp.id]||0)); if((c.storage||'open')==='bins'&&eaters>0) setup('Lidded metal feed bins',Math.ceil(eaters*30/60)*40*b,15);
+    groups.forEach(g=>setup(g.sp.name,g.n0*p('buy.'+g.sp.id),null));
+    const head=f=>sum(groups.filter(g=>f(g.sp)),g=>g.n0), grazers=head(s=>s.dm>=1), tested=(c.vet||'minimal')==='targeted'&&groups.some(g=>g.sp.tags.includes('smallrum')), au=sum(groups,g=>g.n0*g.sp.au), horses=head(s=>s.tags.includes('equine'));
+    const done=(id,i)=>{ const g=groups.find(x=>x.sp.id===id); return g&&S.batches[id]?S.batches[id][i]*g.n0:0; };
+    runAt=i=>{ const y=(i+1)/52; return [[`Hay bought${i===n-1?` (${(S.hay[i]/1000).toFixed(1)} t)`:''}`,S.hay[i]*p('hay')],[`Grain and pellets${i===n-1?` (${((S.grain[i]-S.pet[i])/1000).toFixed(1)} t)`:''}`,(S.grain[i]-S.pet[i])*p('feed')],['Dog and cat food',S.pet[i]*p('petfood')],['Mowing and baling your hay',S.hayMade[i]*p('baling')],
+      ['Worming and vet',grazers*p('vet')*y+(S.doses[i]||0)*p('dose')+(tested?p('eggcount')*6*y:0)],['Minerals',grazers*p('minerals')*y],['Bedding',c.shelter==='none'?0:(au+head(s=>s.tags.includes('poultry'))*0.04)*p('bedding')*y],['Farrier',horses*p('farrier')*y],['Dog and cat care',(head(s=>s.id==='lgd')*p('dogcare')+head(s=>s.id==='barncat')*p('catcare'))*y],['Hive care',head(s=>s.id==='hive')*p('hivecare')*y],
+      ['Rat control',(c.rodents==='traps'?p('traps'):c.rodents==='bait'?p('bait'):0)*y],['Fence energiser power',c.fence==='electric'?28*p('kwh')*12*y:0],['New batches of broilers or weaners',sum(groups,g=>(S.batches[g.sp.id]?S.batches[g.sp.id][i]:0)*g.n0*p('buy.'+g.sp.id))],['Butchering',done('broiler',i)*p('birdkill')+done('weaner',i)*p('pigkill')]]; };
+    const egg=i=>S.eggsBy[i]||{}; goodsAt=i=>{ const e=egg(i), hen=sum(Object.keys(e).filter(k=>k!=='quail'),k=>e[k])/12, q=(e.quail||0)/12, tag=(l,v,u)=>i===n-1?`${l} (${Math.round(v).toLocaleString('en-US')} ${u})`:l; return [{label:tag('Eggs',hen,'dozen'),kind:'eggs',q:hen,price:p('eggs')},{label:tag('Quail eggs',q,'dozen'),kind:'quaileggs',q,price:p('quaileggs')},{label:tag('Milk',S.milk[i],'L'),kind:'milk',q:S.milk[i],price:p('milk')},{label:tag('Meat',S.meat[i],'kg'),kind:'meat',q:S.meat[i],price:p('meat')},{label:tag('Wool and fibre',S.wool[i],'kg'),kind:'wool',q:S.wool[i],price:p('wool')},{label:tag('Honey',S.honey[i],'kg'),kind:'honey',q:S.honey[i],price:p('honey')}]; };
+    otherAt=i=>[['Young stock sold',sum(groups,g=>(S.sold[g.sp.id]?S.sold[g.sp.id][i]:0)*p('young.'+g.sp.id))],['Spare hay in the barn',(S.hayStore[i]||0)*p('haysold')]];
+    L.lost=sum(groups,g=>{ const k=sum(Object.entries(g.lost),([w,v])=>w.startsWith('born into')?0:v), grown=Math.min(k,g.n0*Math.ceil(years)); return grown*p('buy.'+g.sp.id)+(k-grown)*p('young.'+g.sp.id); });
+    const dairy=f=>head(f); hours=0.5+(head(s=>s.tags.includes('poultry'))?1.2:0)+(grazers?1.2+grazers*0.03:0)+(dairy(s=>s.id==='dairycow')?6+1.5*dairy(s=>s.id==='dairycow'):0)+(dairy(s=>s.id==='dairygoat')?4+0.7*dairy(s=>s.id==='dairygoat'):0)+horses*2+head(s=>s.tags.includes('rooter'))*0.5+m.moves/Math.max(1,n)*0.3;
+    // break-even feed price for eggs
+    const dozens=sum(Object.keys(egg(n-1)).filter(k=>k!=='quail'),k=>egg(n-1)[k])/12; if(dozens>1){ const layers=groups.filter(g=>(g.sp.prod&&g.sp.prod.eggs&&g.sp.id!=='quail')||g.sp.id==='rooster'); const kg=sum(layers,g=>sum(S.alive[g.sp.id],x=>x)*(PASTURE_GRAIN[g.sp.id]||0)*7); if(kg>0){ L.eggCost=kg*p('feed')/dozens; L.eggEven=dozens*p('eggs')/kg*KG_PER_BAG; L.unit.push(`Your eggs cost ${usd(L.eggCost)} a dozen in feed, against ${usd(p('eggs'))} at the shop. They break even on feed when a 50 lb bag costs less than ${usd(L.eggEven)}.`); } }
+    if(m.totals.milk>10){ const mk=groups.filter(g=>g.sp.prod&&g.sp.prod.milk), share=sum(mk,g=>g.n0*g.sp.dm)/Math.max(1,sum(groups,g=>g.n0*g.sp.dm)); L.milkCost=(S.hay[n-1]*share*p('hay')+sum(mk,g=>g.n0*(PASTURE_GRAIN[g.sp.id]||0)*7*n)*p('feed'))/m.totals.milk; L.unit.push(`Milk cost about ${usd(L.milkCost)} a litre in hay and grain, against ${usd(p('milk'))} at the shop.`); }
+    if(m.totals.meat>5){ const mg=groups.filter(g=>g.sp.prod&&g.sp.prod.meat); const cost=sum(mg,g=>sum(S.alive[g.sp.id],x=>x)*(PASTURE_GRAIN[g.sp.id]||0)*7*p('feed')+((S.batches[g.sp.id]?S.batches[g.sp.id][n-1]:0)+1)*g.n0*p('buy.'+g.sp.id))+done('broiler',n-1)*p('birdkill')+done('weaner',n-1)*p('pigkill'); L.meatCost=cost/m.totals.meat; L.unit.push(`Meat cost ${usd(L.meatCost)} a kg in stock, feed and butchering, against ${usd(p('meat'))} at the shop.`); } }
+  L.months=res.mode==='aquarium'?n/30.4:n/4.35; L.years=years; L.hours=hours;
+  const weeksAt=i=>res.mode==='aquarium'?(i+1)/7:i+1; const ownAt=i=>[['Your labor',book.wage*hours*weeksAt(i)],['Land rent',res.mode==='pasture'?book.rent*c.area*weeksAt(i)/52:0]];
+  const wearYear=sum(L.setup.filter(r=>r[2]),r=>r[1]/r[2])+(res.mode==='pasture'?sum(res.groups.filter(g=>WORK_YEARS[g.sp.id]),g=>g.n0*Math.max(0,p('buy.'+g.sp.id)-(CULL_PRICE[g.sp.id]||0)*book.scale)/WORK_YEARS[g.sp.id]):0); L.wearYear=wearYear;
+  const costRows=i=>[...runAt(i),...ownAt(i),['Wear, aging stock and replacements',book.wear?wearYear*weeksAt(i)/52:0]], incomeRows=i=>[...valueGoods(goodsAt(i)),...otherAt(i)]; const real=rows=>rows.filter(r=>r[1]>0.005), tot=rows=>sum(rows,r=>r[1]);
+  L.run=real(costRows(n-1)); L.income=real(incomeRows(n-1)); if(res.mode==='garden'&&L.income.length>7){ const s=L.income.sort((a,b)=>b[1]-a[1]); L.income=[...s.slice(0,6),['Other crops',tot(s.slice(6))]]; }
+  L.spent=Array.from({length:n},(_,i)=>tot(costRows(i))); L.earned=Array.from({length:n},(_,i)=>tot(incomeRows(i)));
+  L.setupTotal=tot(L.setup); L.runTotal=tot(L.run); L.incomeTotal=tot(L.income); L.net=L.incomeTotal-L.runTotal-L.lost; L.payback=L.net>0?L.setupTotal/(L.net/Math.max(years,0.1)):null;
+  if(res.mode==='garden'&&L.kg>0.1) L.unit.unshift(`Your harvest cost ${usd(L.runTotal/L.kg)} a kg to grow this season, and is worth ${usd(L.incomeTotal/L.kg)} a kg to you.`);
+  if(res.mode==='aquarium'){ const alive=sum(res.groups,g=>g.sp.kind==='fish'?g.n:0); L.unit.unshift(`About ${usd(L.runTotal/L.months)} a month to run${alive?`, or ${usd(L.runTotal/L.months/alive)} per fish`:''}.`); }
+  return L; }
+
 // ===================== UI =====================
 (function(){
 const $=s=>document.querySelector(s);
@@ -1591,7 +1685,7 @@ function renderConditions(){ const box=$('#conditions'); box.replaceChildren(); 
   defs.forEach(d=>{ const f=el('div',{class:'field'}); const id='c-'+d.id;
     if(d.type==='seg'){ f.append(el('label',{text:d.label,for:id}),el('span',{class:'val'})); const seg=el('div',{class:'seg',role:'group','aria-label':d.label,id}); d.opts.forEach(([v,l])=>seg.append(el('button',{type:'button',text:l,'aria-pressed':String(c[d.id]===v),onclick:()=>{c[d.id]=v;[...seg.children].forEach(b=>b.setAttribute('aria-pressed',String(b.textContent===l)));afterChange();}}))); f.append(seg); }
     else if(d.type==='toggle'){ const lab=el('label',{class:'toggle',for:id},d.label); const inp=el('input',{type:'checkbox',id}); inp.checked=!!c[d.id]; inp.addEventListener('change',()=>{c[d.id]=inp.checked;afterChange();}); lab.append(inp); lab.style.gridColumn='1/-1'; f.append(lab); }
-    else if(d.type==='select'){ f.append(el('label',{text:d.label,for:id}),el('span',{class:'val'})); const sel=el('select',{id}); d.opts.forEach(([v,l])=>sel.append(el('option',{value:v,text:l}))); sel.value=c[d.id]; sel.addEventListener('change',()=>{c[d.id]=sel.value;afterChange();}); f.append(sel); }
+    else if(d.type==='select'){ f.append(el('label',{text:d.label,for:id}),el('span',{class:'val'})); const sel=el('select',{id}); d.opts.forEach(([v,l])=>sel.append(el('option',{value:v,text:l}))); sel.value=c[d.id]; sel.addEventListener('change',()=>{c[d.id]=sel.value; if(d.id==='climate'){ c.rain=CLIMATES[c.climate].rain; renderConditions(); $('#c-climate').focus(); } afterChange();}); f.append(sel); }
     else { const val=el('span',{class:'val',text:fmtCond(d,c[d.id])}); const inp=el('input',{type:'range',id,min:d.min,max:d.max,step:d.step,value:c[d.id]}); inp.addEventListener('input',()=>{c[d.id]=Number(inp.value);val.textContent=fmtCond(d,c[d.id]);afterChange();}); f.append(el('label',{text:d.label,for:id}),val,inp); }
     if(d.hint) f.append(el('div',{class:'hint',text:d.hint})); box.append(f); }); }
 const fmtCond=(d,v)=>`${v}${d.unit?' '+d.unit:''}`;
@@ -1777,60 +1871,7 @@ function renderTable(){ const res=state.result, box=$('#table-view'); box.replac
 
 // ---------- verdict ----------
 // ---------- money: setup, running costs and the value of what comes out, at rough 2026 US prices ----------
-const KWH=0.17; // $ per kWh
-const CROP_PRICE={tomato:5,pepper:7,eggplant:5,cucumber:3,zucchini:3,squash:2.5,pumpkin:1.5,melon:3,watermelon:1.2,lettuce:9,spinach:11,arugula:20,kale:10,chard:8,cabbage:2.5,broccoli:6,brussels:7,kohlrabi:5,turnip:3,radish:6,carrot:3,beet:4,onion:2.5,garlic:12,leek:5,potato:2,bean:9,bushbean:9,pea:10,corn:4,strawberry:11,blueberry:18,raspberry:20,basil:30,parsley:25,cilantro:25,dill:25,chives:30,mint:25,rosemary:30,thyme:40,sage:30,oregano:35,lavender:30};
-const TRANSPLANT=['tomato','pepper','eggplant','cabbage','kale','broccoli','brussels','kohlrabi','basil','rosemary','thyme','sage','oregano','lavender','mint','chives','strawberry','blueberry','raspberry','melon','watermelon','squash','zucchini','cucumber','pumpkin','leek'];
-const ANIMAL_PRICE={cow:1500,dairycow:2000,bull:2500,sheep:250,ram:500,goat:250,dairygoat:450,alpaca:1000,llama:1000,horse:3000,donkey:600,mule:1500,pig:350,weaner:100,hen:25,rooster:15,broiler:3,quail:5,duck:20,goose:40,turkey:40,guinea:20,petrabbit:40,rabbit:30,hive:450,lgd:1500,barncat:0};
-const YOUNG_PRICE={sheep:150,goat:120,dairygoat:120,cow:850,dairycow:60,hen:8};
-const fishPrice=sp=>({discus:65,betta:15,axolotl:45,koi:40,angel:12,crs:8,amano:4,cherry:3,oto:5,cory:6,sterbai:9,pleco:25,bristlenose:12})[sp.id]??(sp.kind!=='fish'?4:sp.cm<4?3:sp.cm<8?5:sp.cm<15?12:35);
-const money=n=>{ const a=Math.abs(n); return (n<0?'−':'')+'$'+(a<10?a.toFixed(2):fmt(a,0)); };
-function ledger(res){ const c=cur(), S=res.series, L={setup:[],run:[],income:[],unit:[],lost:0,note:''}; const add=(arr,label,v)=>{ if(v>0.005) arr.push([label,v]); };
-  if(res.mode==='aquarium'){ const V=c.volume, n=S.day.length, days=n; const lights=c.light; const room=21;
-    add(L.setup,'Tank, lid and stand',40+V*1.2); add(L.setup,'Filter',{none:0,sponge:25,hob:40,canister:160}[c.filter]); if(c.temp>room) add(L.setup,'Heater',25+V*0.1); add(L.setup,'Light',30+V*0.4); add(L.setup,'Substrate and decor',15+V*0.4); if(c.co2) add(L.setup,'CO₂ kit',150); if(c.airstone) add(L.setup,'Air pump and stone',20); if(c.quarantine!==false) add(L.setup,'Quarantine tank',60); add(L.setup,'Test kit',35);
-    add(L.setup,'Fish and invertebrates',res.groups.reduce((s,g)=>s+g.n0*fishPrice(g.sp),0)); add(L.setup,'Plants',(res.stands||[]).reduce((s,st)=>s+st.count*7,0));
-    const area=6*Math.pow(V/1000,2/3), U=area*6; // W per °C lost through glass and surface
-    const heatW=S.temp.map(T=>Math.max(0,T-room)*U*(c.lid===false?1.3:1)); const pumpW={none:0,sponge:3,hob:6,canister:15}[c.filter]+(c.airstone?3:0), lightW=V*0.18;
-    const elec=S.temp.map((T,i)=>(heatW[i]*24+pumpW*24+lightW*lights)/1000*KWH); const food=S.feed.map(f=>f*0.0044); const cond=c.tapTreat==='conditioner'?V*c.wc/100*0.002/7:0; const co2=c.co2?5/30:0, tests=3/30;
-    const cum=a=>{ let t=0; return a.map(v=>t+=v); }; const cE=cum(elec), cF=cum(food);
-    add(L.run,'Electricity (heater, filter, light)',cE[n-1]); add(L.run,'Food',cF[n-1]); add(L.run,'Water conditioner',cond*days); add(L.run,'CO₂ refills',co2*days); add(L.run,'Test strips',tests*days);
-    const lost=res.groups.reduce((s,g)=>s+Object.values(g.deaths).reduce((a,b)=>a+b,0)*fishPrice(g.sp)+(g.eaten||0)*fishPrice(g.sp),0); L.lost=lost;
-    const born=res.groups.reduce((s,g)=>s+g.born,0); add(L.income,'Young traded to the shop',born*0.4);
-    L.spent=S.day.map((_,i)=>cE[i]+cF[i]+(cond+co2+tests)*(i+1)); L.earned=S.day.map(()=>0); L.months=days/30.4;
-    const alive=res.groups.reduce((s,g)=>s+(g.sp.kind==='fish'?g.n:0),0); const runTotal=L.run.reduce((s,r)=>s+r[1],0);
-    L.unit.push(`About ${money(runTotal/L.months)} a month to run${alive?`, or ${money(runTotal/L.months/alive)} per fish`:''}. ${c.temp>room?`The heater is ${fmt(cE[n-1]>0?elec.reduce((a,_,i)=>a+heatW[i]*24/1000*KWH,0)/cE[n-1]*100:0,0)}% of the power bill: every degree above the ${room} °C room costs about ${money(U*24/1000*KWH*30.4)} a month.`:'No heater needed at this temperature, which keeps the power bill small.'}`);
-    L.note='Fish and plants at typical shop prices. Electricity at $0.17/kWh with the room at 21 °C.'; }
-  else if(res.mode==='garden'){ const A=c.area, bed=c.bed||'ground', w=Math.sqrt(2*A), d=w/2, per=2*(w+d)+3.6; const plants=res.plants;
-    add(L.setup,{ground:'Digging and edging',raised:'Raised bed frame and soil',container:'Pots and potting mix'}[bed],A*{ground:5,raised:45,container:30}[bed]); if(c.irrigation==='drip') add(L.setup,'Drip line and timer',25+A*4); if(c.irrigation==='sprinkler') add(L.setup,'Sprinkler and hose',35);
-    const cover=c.cover||'none'; if(cover==='mesh'||cover==='both') add(L.setup,'Insect mesh and hoops',A*3+10); if(cover==='fence'||cover==='both') add(L.setup,(c.wildlife==='deer'?'Deer fence':'Rabbit fence'),per*(c.wildlife==='deer'?14:6));
-    add(L.setup,'Tools and hose',40);
-    const seedCost=plants.reduce((s,p)=>s+(TRANSPLANT.includes(p.sp.id)?p.n0*(p.sp.tags.includes('perennial')?8:3.5):3.5*(p.succ>1?2:1)),0); add(L.run,'Seeds and transplants',seedCost);
-    add(L.run,'Compost',A*{none:0,some:4,lots:8}[c.compost]); if(c.mulch) add(L.run,'Mulch',A*2.5); const water=S.water[S.water.length-1]; add(L.run,`Irrigation water (${fmt(water,0)} L)`,water*0.004);
-    add(L.run,'Pest control',{none:0,organic:20,spray:25}[c.pest]); if(bed==='container') add(L.run,'Slow-release feed',A*3);
-    const val=id=>(CROP_PRICE[id]??(GP[id].grp==='Herbs'?25:GP[id].grp==='Fruit'?6:4)); const crops=plants.filter(p=>p.Y>0.01).sort((a,b)=>b.Y*val(b.sp.id)-a.Y*val(a.sp.id));
-    crops.slice(0,6).forEach(p=>add(L.income,`${p.sp.name} (${fmt(p.Y,1)} kg)`,p.Y*val(p.sp.id))); if(crops.length>6) add(L.income,'Other crops',crops.slice(6).reduce((s,p)=>s+p.Y*val(p.sp.id),0));
-    const runTotal=L.run.reduce((s,r)=>s+r[1],0); const fixed=runTotal-water*0.004; L.spent=S.week.map((_,i)=>fixed*(i===0?1:1)+S.water[i]*0.004); 
-    L.earned=S.week.map((_,i)=>plants.reduce((s,p)=>s+(S.harvest[p.sp.id]||[]).slice(0,i+1).reduce((a,b)=>a+b,0)*val(p.sp.id),0)); L.months=S.week.length/4.35;
-    const kg=plants.reduce((s,p)=>s+p.Y,0); if(kg>0.1){ const shop=L.income.reduce((s,r)=>s+r[1],0)/kg; L.unit.push(`Your harvest cost ${money(runTotal/kg)} a kg to grow this season, against about ${money(shop)} a kg for the same mix at the shop.${L.setup.length?` Setup comes on top once, and pays back over the years.`:''}`); }
-    L.note='Seed packets about $3.50, transplants $3.50, shop prices for produce. Water at $4 per 1,000 L.'; }
-  else { const A=c.area, NP=Number(c.paddocks)||1, side=Math.sqrt(A*10000), per=4*side+(NP>1?(Math.ceil(Math.sqrt(NP))-1)*2*side*0.5:0)+((c.layout||'lane')==='lane'&&NP>1?side:0); const wk=S.week.length, m=res.metrics;
-    const fenceM={none:0,basic:4,electric:2.5,proof:14}[c.fence]; add(L.setup,`Fencing (${fmt(per,0)} m)`,per*fenceM+(c.fence==='electric'?300:0)); add(L.setup,{none:'',shed:'Open shed',barn:'Barn and coop'}[c.shelter]||'Shelter',{none:0,shed:2500,barn:12000}[c.shelter]);
-    add(L.setup,'Water',c.water==='trough'?300+((c.layout==='portable'&&NP>1)?NP*150:0):0); add(L.setup,'Livestock',res.groups.reduce((s,g)=>s+g.n0*(ANIMAL_PRICE[g.sp.id]??100),0));
-    const hay=S.hay[wk-1]*0.25, grain=S.grain[wk-1]*0.45; add(L.run,`Hay (${fmt(S.hay[wk-1]/1000,1)} t)`,hay); add(L.run,`Grain and pellets (${fmt(S.grain[wk-1]/1000,1)} t)`,grain);
-    const ruminants=res.groups.filter(g=>g.sp.dm>=1).reduce((s,g)=>s+g.n0,0); const doses=S.doses[wk-1]||0; const vet=c.vet||'minimal';
-    add(L.run,'Worming and vet',ruminants*5*wk/52+doses*3+(vet==='targeted'&&res.groups.some(g=>g.sp.tags.includes('smallrum'))?25*wk/4.35/2:0)); add(L.run,'Minerals',ruminants*8*wk/52); if(c.fence==='electric') add(L.run,'Fence energiser power',5*wk/4.35);
-    const batchCost=res.groups.reduce((s,g)=>s+(S.batches[g.sp.id]?S.batches[g.sp.id][wk-1]:0)*g.n0*(ANIMAL_PRICE[g.sp.id]??0),0); add(L.run,'New batches of broilers or weaners',batchCost);
-    const lost=res.groups.reduce((s,g)=>s+Object.entries(g.lost).reduce((a,[k,v])=>a+(k.startsWith('born into')?0:v),0)*(ANIMAL_PRICE[g.sp.id]??50),0); L.lost=lost;
-    const P={eggs:4/12,milk:1.2,wool:3,honey:12,meat:9}; const T=m.totals; add(L.income,`Eggs (${fmt(T.eggs/12,0)} dozen)`,T.eggs*P.eggs); add(L.income,`Milk (${fmt(T.milk,0)} L)`,T.milk*P.milk); add(L.income,`Wool and fibre (${fmt(T.wool,1)} kg)`,T.wool*P.wool); add(L.income,`Honey (${fmt(T.honey,1)} kg)`,T.honey*P.honey); add(L.income,`Meat (${fmt(T.meat,0)} kg)`,T.meat*P.meat);
-    const youngSold=res.groups.reduce((s,g)=>s+(S.sold[g.sp.id]?S.sold[g.sp.id][wk-1]:0)*(YOUNG_PRICE[g.sp.id]??0),0); add(L.income,'Young stock sold',youngSold); add(L.income,'Spare hay in the barn',(m.hayStore||0)*0.2);
-    const fixedWk=(L.run.filter(r=>/Worming|Minerals|energiser/.test(r[0])).reduce((s,r)=>s+r[1],0))/wk;
-    L.spent=S.week.map((_,i)=>S.cost[i]+fixedWk*(i+1)+res.groups.reduce((s,g)=>s+(S.batches[g.sp.id]?S.batches[g.sp.id][i]:0)*g.n0*(ANIMAL_PRICE[g.sp.id]??0),0));
-    L.earned=S.week.map((_,i)=>S.eggs[i]*P.eggs+S.milk[i]*P.milk+S.wool[i]*P.wool+S.honey[i]*P.honey+S.meat[i]*P.meat+res.groups.reduce((s,g)=>s+(S.sold[g.sp.id]?S.sold[g.sp.id][i]:0)*(YOUNG_PRICE[g.sp.id]??0),0)); L.months=wk/4.35;
-    // what a dozen eggs, a litre of milk, a kg of meat cost to produce, against the shop
-    const layers=res.groups.filter(g=>g.sp.prod&&g.sp.prod.eggs); if(T.eggs>12){ const gr=layers.concat(res.groups.filter(g=>g.sp.id==='rooster')).reduce((s,g)=>s+S.alive[g.sp.id].reduce((a,b)=>a+b,0)*(PASTURE_GRAIN[g.sp.id]||0)*7*0.45,0); L.unit.push(`Your eggs cost ${money(gr/(T.eggs/12))} a dozen in feed, against about $4 at the shop.`); }
-    if(T.milk>10){ const dShare=res.groups.filter(g=>g.sp.prod&&g.sp.prod.milk).reduce((s,g)=>s+g.n0*g.sp.dm,0)/Math.max(1,res.groups.reduce((s,g)=>s+g.n0*g.sp.dm,0)); L.unit.push(`Milk cost about ${money(hay*dShare/T.milk)} a litre in bought hay, against about $1.20 at the shop.`); }
-    if(T.meat>5){ const mg=res.groups.filter(g=>g.sp.prod&&g.sp.prod.meat); const c2=mg.reduce((s,g)=>s+S.alive[g.sp.id].reduce((a,b)=>a+b,0)*(PASTURE_GRAIN[g.sp.id]||0)*7*0.45+(S.batches[g.sp.id]?S.batches[g.sp.id][wk-1]+1:1)*g.n0*(ANIMAL_PRICE[g.sp.id]??0),0); L.unit.push(`Meat cost ${money(c2/T.meat)} a kg in stock and feed, against about $9 for good meat at the shop.`); }
-    L.note='Rough US prices: hay $0.25/kg, grain $0.45/kg, livestock at typical sale-barn prices. Labour is not counted.'; }
-  L.setupTotal=L.setup.reduce((s,r)=>s+r[1],0); L.runTotal=L.run.reduce((s,r)=>s+r[1],0); L.incomeTotal=L.income.reduce((s,r)=>s+r[1],0); L.net=L.incomeTotal-L.runTotal-L.lost; return L; }
+const money=usd;
 function renderMoney(){ const box=$('#money'); const res=state.result; if(!res){ $('#money-strip').hidden=true; box.replaceChildren(el('div',{class:'empty',text:'Run the simulation to see the bill.'})); return; } const L=state.ledger=ledger(res);
   const span=res.mode==='aquarium'?`${fmt(L.months,0)} months`:`${res.series.week.length} weeks`;
   const head=el('div',{class:'money-head'},el('div',{class:'mh'},el('div',{class:'l',text:'Running costs'}),el('div',{class:'v',text:money(L.runTotal)}),el('div',{class:'s',text:`${money(L.runTotal/Math.max(L.months,0.25))} a month · ${span}`})),
