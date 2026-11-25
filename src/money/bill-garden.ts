@@ -9,12 +9,12 @@ export function billGarden(res: GardenResult, c: GardenCond, book: PriceBook): B
   const p: (key: string) => number = book.p;
   const S: GardenSeries = res.series;
   const bill: Bill = emptyBill();
-  const A = c.area,
-    bed = c.bed || 'ground',
-    w = Math.sqrt(2 * A),
-    per = 3 * w + 3.6,
-    plants = res.plants,
-    b = p('build');
+  const A: number = c.area,
+    bed: string = c.bed || 'ground',
+    w: number = Math.sqrt(2 * A),
+    per: number = 3 * w + 3.6,
+    plants: GardenStand[] = res.plants,
+    b: number = p('build');
   const n: number = S.week.length;
   const years: number = 1;
   addSetup(
@@ -29,11 +29,11 @@ export function billGarden(res: GardenResult, c: GardenCond, book: PriceBook): B
   );
   if (c.irrigation === 'drip') addSetup(bill, 'Drip line and timer', (25 + A * 4) * b, 6);
   if (c.irrigation === 'sprinkler') addSetup(bill, 'Sprinkler and hose', 35 * b, 6);
-  const cover = c.cover || 'none';
+  const cover: string = c.cover || 'none';
   if (cover === 'mesh' || cover === 'both') addSetup(bill, 'Insect mesh and hoops', (A * 3 + 10) * b, 5);
   if (cover === 'fence' || cover === 'both')
     addSetup(
-    bill,
+      bill,
       c.wildlife === 'deer' ? 'Deer fence' : 'Rabbit fence',
       per * (c.wildlife === 'deer' ? 14 : 6) * b,
       12,
@@ -48,7 +48,7 @@ export function billGarden(res: GardenResult, c: GardenCond, book: PriceBook): B
     ) * p('perennial'),
     8,
   );
-  const seeds = sum(
+  const seeds: number = sum(
     plants.filter((q: GardenStand) => !q.sp.tags.includes('perennial')),
     (q: GardenStand) =>
       TRANSPLANT.includes(q.sp.id) ? q.n0 * p('transplant') : p('seed') * (q.succ > 1 ? 2 : 1),
@@ -67,7 +67,7 @@ export function billGarden(res: GardenResult, c: GardenCond, book: PriceBook): B
       : (GP[id].grp === 'Herbs' ? 25 : GP[id].grp === 'Fruit' ? 6 : 4) * book.scale;
   const picked: Record<string, number[]> = {};
   plants.forEach((q: GardenStand) => {
-    let t = 0;
+    let t: number = 0;
     picked[q.sp.id] = S.harvest[q.sp.id].map((v: number) => (t += v));
   });
   bill.goodsAt = (i: number): Goods[] =>
@@ -79,7 +79,7 @@ export function billGarden(res: GardenResult, c: GardenCond, book: PriceBook): B
         q: picked[q.sp.id][i],
         price: price(q.sp.id),
       }));
-  const kg = sum(plants, (q: GardenStand) => q.Y);
+  const kg: number = sum(plants, (q: GardenStand) => q.Y);
   bill.hours =
     0.3 +
     A * (0.04 + ({ none: 0, monthly: 0.01, weekly: 0.04 } as Record<string, number>)[c.weeding || 'monthly']) +

@@ -3,77 +3,27 @@ import * as THREE from 'three';
 import { GEO, col } from './stage';
 import { clamp } from '../sim/util';
 
-// scene units per metre for animals (symbolic scale: the paddock is drawn at a fixed size)
-function legGeo(len: number, r: number, hoofC: string, c: string, o: any, hind: any) {
-  const key =
-    'leg' + len.toFixed(3) + r.toFixed(3) + hoofC + c + ((o && o.coat) || '') + (hind ? 'h' : '');
-  if (GEO[key]) return GEO[key];
-  const hc = hoofC || '#2a2420';
-  const fl = o && o.wool ? 0.7 : 1;
-  const st = hind
-    ? [
-        [0, r * 1.6, r * 3.4 * fl, r * 2.0 * fl],
-        [r * 0.2, r * 0.2, r * 3.0 * fl, r * 1.8 * fl],
-        [r * 0.6, -len * 0.16, r * 2.1, r * 1.6],
-        [r * 0.9, -len * 0.36, r * 1.3, r * 1.1],
-        [-len * 0.06, -len * 0.5, r * 1.0, r * 0.95],
-        [-len * 0.13, -len * 0.58, r * 1.05, r * 0.95],
-        [-len * 0.12, -len * 0.7, r * 0.78, r * 0.76],
-        [-len * 0.1, -len * 0.86, r * 0.92, r * 0.9],
-        [-len * 0.07, -len * 0.93, r * 0.82, r * 0.8],
-        [-len * 0.06, -len * 0.96, r * 1.0, r * 1.0],
-        [-len * 0.05, -len, r * 1.1, r * 1.1],
-      ]
-    : [
-        [0, r * 1.6, r * 3.0 * fl, r * 1.9 * fl],
-        [0, r * 0.2, r * 2.6 * fl, r * 1.7 * fl],
-        [0, -len * 0.14, r * 1.7, r * 1.45],
-        [0, -len * 0.42, r * 1.05, r * 1.0],
-        [0, -len * 0.5, r * 1.15, r * 1.1],
-        [0, -len * 0.6, r * 0.82, r * 0.8],
-        [0, -len * 0.8, r * 0.78, r * 0.76],
-        [0, -len * 0.86, r * 0.95, r * 0.92],
-        [0, -len * 0.92, r * 0.82, r * 0.8],
-        [0, -len * 0.95, r * 1.0, r * 1.0],
-        [0, -len, r * 1.12, r * 1.1],
-      ];
-  const g = loft(st, {
-    seg: 14,
-    sub: 3,
-    sq: 2,
-    ao: 0.25,
-    paint: (x: any, y: number, z: any) =>
-      y < -len * 0.93
-        ? hc
-        : o && o.coat
-          ? coat(o, 'leg', x, y, z, { len, yb: 0, hx: 0, hy: 0 }) || c
-          : c,
-    color: c,
-  });
-  return (GEO[key] = g);
-}
-
-// ---------- smooth swept bodies ----------
+// smooth swept bodies
 // loft: sweep a superellipse cross-section along a 2D path in the XY plane. stations: [x,y,ry,rz] (ry across the path in XY, rz sideways).
 // paint(x,y,z) gives each vertex a coat colour; bump(x,y,z) roughens the surface (wool).
-export const snoise = (x: number, y: number, z: number) =>
+export const snoise = (x: number, y: number, z: number): number =>
   Math.sin(x * 1.7 + Math.sin(z * 1.3)) * Math.cos(y * 2.1 + x * 0.7) +
   0.5 * Math.sin(z * 2.9 - y * 1.1 + Math.cos(x * 2.3)) +
   0.25 * Math.sin(x * 5.1 + y * 4.3 + z * 3.7);
 export function loft(
   st: any,
   { seg = 18, sub = 4, sq = 2.2, paint = null, bump = null, color = '#888888', ao = 0 }: any = {},
-) {
+): THREE.BufferGeometry {
   const P: any[] = [];
-  for (let i = 0; i < st.length - 1; i++) {
-    const a = st[Math.max(0, i - 1)],
-      b = st[i],
-      c = st[i + 1],
-      d = st[Math.min(st.length - 1, i + 2)];
-    for (let k = 0; k < sub; k++) {
-      const t = k / sub,
-        t2 = t * t,
-        t3 = t2 * t;
+  for (let i: number = 0; i < st.length - 1; i++) {
+    const a: any = st[Math.max(0, i - 1)],
+      b: any = st[i],
+      c: any = st[i + 1],
+      d: any = st[Math.min(st.length - 1, i + 2)];
+    for (let k: number = 0; k < sub; k++) {
+      const t: number = k / sub,
+        t2: number = t * t,
+        t3: number = t2 * t;
       P.push(
         b.map(
           (_: any, j: any) =>
@@ -89,47 +39,47 @@ export function loft(
   P.push(st[st.length - 1].slice());
   const pos: any[] = [],
     cl: any[] = [],
-    idx = [];
-  const base = col(color);
-  const e = 2 / sq;
-  const pw = (v: any) => Math.sign(v) * Math.pow(Math.abs(v), e);
+    idx: any[] = [];
+  const base: THREE.Color = col(color);
+  const e: number = 2 / sq;
+  const pw = (v: any): number => Math.sign(v) * Math.pow(Math.abs(v), e);
   P.forEach((p, i) => {
-    const q = P[Math.min(P.length - 1, i + 1)],
-      o = P[Math.max(0, i - 1)];
-    let tx = q[0] - o[0],
-      ty = q[1] - o[1];
-    const tl = Math.hypot(tx, ty) || 1;
+    const q: any = P[Math.min(P.length - 1, i + 1)],
+      o: any = P[Math.max(0, i - 1)];
+    let tx: number = q[0] - o[0],
+      ty: number = q[1] - o[1];
+    const tl: number = Math.hypot(tx, ty) || 1;
     tx /= tl;
     ty /= tl;
-    const nx = -ty,
-      ny = tx;
-    for (let j = 0; j <= seg; j++) {
-      const th = (j / seg) * Math.PI * 2,
-        cu = pw(Math.cos(th)),
-        sv = pw(Math.sin(th));
-      let x = p[0] + nx * p[2] * cu,
-        y = p[1] + ny * p[2] * cu,
-        z = p[3] * sv;
+    const nx: number = -ty,
+      ny: number = tx;
+    for (let j: number = 0; j <= seg; j++) {
+      const th: number = (j / seg) * Math.PI * 2,
+        cu: number = pw(Math.cos(th)),
+        sv: number = pw(Math.sin(th));
+      let x: any = p[0] + nx * p[2] * cu,
+        y: any = p[1] + ny * p[2] * cu,
+        z: number = p[3] * sv;
       if (bump) {
-        const f = 1 + bump(x, y, z);
+        const f: any = 1 + bump(x, y, z);
         x = p[0] + (x - p[0]) * f;
         y = p[1] + (y - p[1]) * f;
         z *= f;
       }
       pos.push(x, y, z);
-      const cc = paint ? col(paint(x, y, z, i / (P.length - 1)) || color) : base.clone();
+      const cc: THREE.Color = paint ? col(paint(x, y, z, i / (P.length - 1)) || color) : base.clone();
       if (ao) {
-        const vy = ny * cu;
-        const f = 1 - ao + ao * clamp(0.5 + 0.6 * vy, 0, 1);
+        const vy: number = ny * cu;
+        const f: number = 1 - ao + ao * clamp(0.5 + 0.6 * vy, 0, 1);
         cc.multiplyScalar(f);
       }
       cl.push(cc.r, cc.g, cc.b);
     }
   });
-  for (let i = 0; i < P.length - 1; i++)
-    for (let j = 0; j < seg; j++) {
-      const a = i * (seg + 1) + j,
-        b = a + seg + 1;
+  for (let i: number = 0; i < P.length - 1; i++)
+    for (let j: number = 0; j < seg; j++) {
+      const a: number = i * (seg + 1) + j,
+        b: any = a + seg + 1;
       idx.push(a, b, a + 1, a + 1, b, b + 1);
     }
   // close both ends with a fan to the end centres
@@ -137,17 +87,17 @@ export function loft(
     [0, P[0]],
     [P.length - 1, P[P.length - 1]],
   ].forEach(([ri, p], end) => {
-    const ci = pos.length / 3;
+    const ci: number = pos.length / 3;
     pos.push(p[0], p[1], 0);
-    const cc = paint ? col(paint(p[0], p[1], 0, end) || color) : base;
+    const cc: THREE.Color = paint ? col(paint(p[0], p[1], 0, end) || color) : base;
     cl.push(cc.r, cc.g, cc.b);
-    for (let j = 0; j < seg; j++) {
-      const a = ri * (seg + 1) + j;
+    for (let j: number = 0; j < seg; j++) {
+      const a: number = ri * (seg + 1) + j;
       if (end) idx.push(a, a + 1, ci);
       else idx.push(a + 1, a, ci);
     }
   });
-  const g = new THREE.BufferGeometry();
+  const g: THREE.BufferGeometry = new THREE.BufferGeometry();
   g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
   g.setAttribute('color', new THREE.Float32BufferAttribute(cl, 3));
   g.setAttribute(
@@ -245,18 +195,18 @@ export const TORSO: Record<string, any> = {
   ],
 };
 // coat colours by region; part is 'body', 'neck', 'head' or 'leg'; h is the head/limb context
-export function coat(o: any, part: string, x: number, y: number, z: number, h: any) {
-  const c = o.coat,
-    base = o.c,
-    n = snoise(x * 2.4, y * 2.4, z * 2.4);
-  const belly = part === 'body' && y < h.yb - o.H * 0.3,
-    low = part === 'leg' && y < -h.len * 0.55;
+export function coat(o: any, part: string, x: number, y: number, z: number, h: any): any {
+  const c: any = o.coat,
+    base: any = o.c,
+    n: number = snoise(x * 2.4, y * 2.4, z * 2.4);
+  const belly: boolean = part === 'body' && y < h.yb - o.H * 0.3,
+    low: boolean = part === 'leg' && y < -h.len * 0.55;
   switch (c) {
     case 'hereford':
       if (part === 'head')
         return Math.abs(z) < o.headW * 0.33 || x > h.hx + o.headL * 0.55 || y > h.hy + o.headH * 0.2
-          ? '#f2ebe0'
-          : '#7a2e1c';
+              ? '#f2ebe0'
+              : '#7a2e1c';
       if (part === 'neck') return y < h.hy * 0.35 && x > h.hx * 0.2 ? '#efe7da' : '#7a2e1c';
       if (belly) return '#ece3d4';
       if (low) return '#e8dfd0';
@@ -264,10 +214,10 @@ export function coat(o: any, part: string, x: number, y: number, z: number, h: a
     case 'holstein':
       if (part === 'head')
         return Math.abs(z) < o.headW * 0.14 && y > h.hy - o.headH * 0.1
-          ? '#f4f1ea'
-          : x > h.hx + o.headL * 0.78
-            ? '#3a2e2e'
-            : '#161414';
+              ? '#f4f1ea'
+              : x > h.hx + o.headL * 0.78
+              ? '#3a2e2e'
+              : '#161414';
       if (low) return '#f4f1ea';
       return n > 0.25 ? '#161414' : '#f4f1ea';
     case 'angus':
@@ -291,17 +241,17 @@ export function coat(o: any, part: string, x: number, y: number, z: number, h: a
     case 'bay':
       if (part === 'head')
         return Math.abs(z) < o.headW * 0.12 && y > h.hy - o.headH * 0.15
-          ? '#f0e8e0'
-          : x > h.hx + o.headL * 0.85
-            ? '#2a1a12'
-            : '#7a3f1f';
+              ? '#f0e8e0'
+              : x > h.hx + o.headL * 0.85
+              ? '#2a1a12'
+              : '#7a3f1f';
       if (low) return '#1e140e';
       return '#7a3f1f';
     case 'donkey':
       if (part === 'head')
         return x > h.hx + o.headL * 0.7 || (Math.abs(z) < o.headW * 0.1 && y < h.hy)
-          ? '#e8e4dc'
-          : '#8e8a84';
+              ? '#e8e4dc'
+              : '#8e8a84';
       if (belly) return '#e2ded6';
       if (part === 'body' && y > h.yb + o.H * 0.45 && Math.abs(z) < o.W * 0.06) return '#4a4642';
       return '#8e8a84';
@@ -317,16 +267,16 @@ export function coat(o: any, part: string, x: number, y: number, z: number, h: a
       return n > 0.45 ? '#f2ece0' : '#9a7a58';
     case 'cream':
       return part === 'head' && x > h.hx + o.headL * 0.85
-        ? '#3a3430'
-        : n > 0.8
-          ? '#e4dccb'
-          : '#efe9dc';
+            ? '#3a3430'
+            : n > 0.8
+            ? '#e4dccb'
+            : '#efe9dc';
     case 'tabby':
     case 'greytabby': {
-      const og = c === 'tabby',
-        base2 = og ? '#d98f45' : '#8c8478',
-        dark = og ? '#b0622a' : '#4a443c',
-        pale = og ? '#f6ead8' : '#d8d0c4';
+      const og: boolean = c === 'tabby',
+        base2: string = og ? '#d98f45' : '#8c8478',
+        dark: string = og ? '#b0622a' : '#4a443c',
+        pale: string = og ? '#f6ead8' : '#d8d0c4';
       if (belly || low) return pale;
       if (part === 'head') {
         if (x > h.hx + o.headL * 0.5 && y < h.hy) return pale;
@@ -350,20 +300,20 @@ export function coat(o: any, part: string, x: number, y: number, z: number, h: a
   }
 }
 // tails: curved, tapering tubes swept along a path from the dock (x back is negative), one shape per kind of animal
-export function tailGeos(T: any, cBase: any) {
-  const len = T.len,
-    r = T.r || 0.03,
-    c = T.c || cBase,
-    hc = T.hairC || c,
+export function tailGeos(T: any, cBase: any): any[] {
+  const len: any = T.len,
+    r: any = T.r || 0.03,
+    c: any = T.c || cBase,
+    hc: any = T.hairC || c,
     out: any[] = [];
-  const tube = (pts: any, col: any, opts = {}) =>
+  const tube = (pts: any, col: any, opts = {}): number =>
     out.push(
       loft(
         pts.map(([x, y, ry, rz]: any) => [x * len, y * len, ry, rz]),
         { seg: 10, sub: 4, color: col, ...opts },
       ),
     );
-  const hair = (x: number, y: number, z: number) => r * 0.18 * Math.sin(z * 260 + y * 40) * Math.cos(x * 90);
+  const hair = (x: number, y: number, z: number): number => r * 0.18 * Math.sin(z * 260 + y * 40) * Math.cos(x * 90);
   switch (T.style || 'hang') {
     case 'horse':
       tube(
@@ -402,10 +352,10 @@ export function tailGeos(T: any, cBase: any) {
       );
       break;
     case 'curl': {
-      const pts = [[0.03, 0, r * 1.2, r * 1.2]];
-      for (let i = 1; i <= 14; i++) {
-        const th = (i / 14) * Math.PI * 2.4,
-          rad = 0.28;
+      const pts: number[][] = [[0.03, 0, r * 1.2, r * 1.2]];
+      for (let i: number = 1; i <= 14; i++) {
+        const th: number = (i / 14) * Math.PI * 2.4,
+          rad: number = 0.28;
         pts.push([
           -0.12 - rad * Math.sin(th) * 0.9 - i * 0.012,
           rad * (1 - Math.cos(th)) * 0.9,
@@ -427,7 +377,7 @@ export function tailGeos(T: any, cBase: any) {
           [-0.12, 0.97, r * 0.3, r * 0.3],
         ],
         c,
-        { bump: (x: number, y: number, z: number) => r * 0.35 * Math.max(0, snoise(x * 60, y * 60, z * 60)) },
+        { bump: (x: number, y: number, z: number): number => r * 0.35 * Math.max(0, snoise(x * 60, y * 60, z * 60)) },
       );
       break;
     case 'cat':
@@ -452,7 +402,7 @@ export function tailGeos(T: any, cBase: any) {
           [-0.62, -0.12, r * 0.4, r * 0.4],
         ],
         c,
-        { bump: (x: number, y: number, z: number) => r * 0.25 * Math.max(0, snoise(x * 90, y * 90, z * 90)) },
+        { bump: (x: number, y: number, z: number): number => r * 0.25 * Math.max(0, snoise(x * 90, y * 90, z * 90)) },
       );
       break;
     default:

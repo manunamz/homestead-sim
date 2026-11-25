@@ -9,11 +9,11 @@ interface Named {
 }
 
 export function mulberry32(seed: number): Rng {
-  let a = seed >>> 0;
-  return function () {
+  let a: number = seed >>> 0;
+  return function (): number {
     a |= 0;
     a = (a + 0x6d2b79f5) | 0;
-    let t = Math.imul(a ^ (a >>> 15), 1 | a);
+    let t: number = Math.imul(a ^ (a >>> 15), 1 | a);
     t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
     return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
   };
@@ -27,21 +27,21 @@ export function binom(n: number, p: number, rng: Rng): number {
   if (n <= 0 || p <= 0) return 0;
   if (p >= 1) return n;
   if (n <= 80) {
-    let k = 0;
-    for (let i = 0; i < n; i++) if (rng() < p) k++;
+    let k: number = 0;
+    for (let i: number = 0; i < n; i++) if (rng() < p) k++;
     return k;
   }
-  const m = n * p,
-    sd = Math.sqrt(n * p * (1 - p));
-  const z = Math.sqrt(-2 * Math.log(rng() + 1e-12)) * Math.cos(2 * Math.PI * rng());
+  const m: number = n * p,
+    sd: number = Math.sqrt(n * p * (1 - p));
+  const z: number = Math.sqrt(-2 * Math.log(rng() + 1e-12)) * Math.cos(2 * Math.PI * rng());
   return clamp(Math.round(m + sd * z), 0, n);
 }
 export function plural(name: string, n: any): string {
   if (n === 1) return name;
-  const base = name.replace(/\s*\(.*\)\s*$/, '');
+  const base: string = name.replace(/\s*\(.*\)\s*$/, '');
   return base.endsWith('s')
-    ? base
-    : base.endsWith('sh') || base.endsWith('ch')
-      ? base + 'es'
-      : base + 's';
+        ? base
+        : base.endsWith('sh') || base.endsWith('ch')
+        ? base + 'es'
+        : base + 's';
 }

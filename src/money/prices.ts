@@ -1,10 +1,17 @@
 import type { AqAnimal, ByOption } from '../sim/types';
 import type { MoneyChoices, MoneySettings, PriceBook, PriceRow } from './types';
-// ===================== MONEY (pure, no DOM) =====================
+
+interface Anchor {
+  def: number;
+  label: string;
+  src: string;
+}
+
+// MONEY (pure, no DOM)
 // Every price is a default that scales with one anchor, the shelf price of a 50 lb bag of layer feed. It is easy to look up and it moves with
 // farm costs, so it stands in for local prices and inflation when nothing else is set. Any price can also be set on its own.
 // src: a link where the default was checked (November 2026); 'estimate' means a rough US figure nobody has checked.
-const ANCHOR: any = {
+const ANCHOR: Anchor = {
   def: 24.49,
   label: '50 lb bag of layer feed',
   src: 'https://www.tractorsupply.com/tsc/brand/Purina/poultry-feed',
@@ -127,7 +134,7 @@ export const CULL_PRICE: ByOption = {
     hive: 4,
     rabbit: 3,
   };
-export const TRANSPLANT = [
+export const TRANSPLANT: string[] = [
   'tomato',
   'pepper',
   'eggplant',
@@ -165,7 +172,7 @@ export const fishBase = (sp: AqAnimal): number =>
     pleco: 25,
     bristlenose: 12,
   }) as Record<string, number>)[sp.id] ?? (sp.kind !== 'fish' ? 4 : sp.cm < 4 ? 3 : sp.cm < 8 ? 5 : sp.cm < 15 ? 12 : 35);
-export const KG_PER_BAG = 22.68;
+export const KG_PER_BAG: number = 22.68;
 export const PRICES: [string, PriceRow[]][] = [
   [
     'Feed',
@@ -273,9 +280,9 @@ export const MONEY_DEFAULTS: MoneySettings = {
 };
 // scale: how far general prices sit from the defaults. A price the user typed is used as typed.
 export function priceBook(m: MoneyChoices): PriceBook {
-  const set = { ...MONEY_DEFAULTS, ...m };
-  const scale = (set.anchor / ANCHOR.def) * (1 + set.inflation / 100);
-  const p = (k: any) =>
+  const set: MoneySettings = { ...MONEY_DEFAULTS, ...m };
+  const scale: number = (set.anchor / ANCHOR.def) * (1 + set.inflation / 100);
+  const p = (k: string): number =>
     set.over[k] != null
       ? set.over[k]
       : k === 'feed'
@@ -307,6 +314,6 @@ export const HOME_USE: ByOption = {
     herbs: 0.3,
   };
 export const usd = (n: number): string => {
-  const a = Math.abs(n);
+  const a: number = Math.abs(n);
   return (n < 0 ? '−' : '') + '$' + (a < 10 ? a.toFixed(2) : Math.round(a).toLocaleString('en-US'));
 };

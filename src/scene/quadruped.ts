@@ -7,13 +7,13 @@ import { GEO, KA, M, R, col } from './stage';
 import { contactShadow, rimMat } from './texture';
 import { clamp } from '../sim/util';
 
-export function quad(o: any) {
-  const L = o.L,
-    Hh = o.H,
-    W = o.W,
-    lh = o.legH,
-    yb = lh + Hh * 0.45;
-  const shapeK =
+export function quad(o: any): THREE.Group {
+  const L: any = o.L,
+    Hh: any = o.H,
+    W: any = o.W,
+    lh: any = o.legH,
+    yb: any = lh + Hh * 0.45;
+  const shapeK: any =
     o.shape ||
     (o.snout
       ? 'pig'
@@ -28,70 +28,70 @@ export function quad(o: any) {
               : o.mane || L >= 1.6
                 ? 'horse'
                 : 'dog');
-  const a = o.neckAng ?? 0.95,
-    nl = o.neckL ?? Hh * 0.45,
-    hL = o.headL || L * 0.3,
-    hH = o.headH || Hh * 0.5,
-    hW = o.headW || W * 0.7,
-    hx = Math.cos(a) * nl,
-    hy = Math.sin(a) * nl,
-    nr = o.neckR || W * 0.3,
-    lr = o.legR || W * 0.11,
-    legLen = lh + Hh * 0.15;
-  const TP = TORSO[shapeK];
-  const nX = (L / 2) * 0.8,
-    nY = yb + Hh * 0.2,
-    tX = TP[1][0] * L + L * 0.01,
-    tY = yb + (TP[1][1] + TP[1][2] * 0.8) * Hh;
-  const legPos = [
+  const a: any = o.neckAng ?? 0.95,
+    nl: any = o.neckL ?? Hh * 0.45,
+    hL: any = o.headL || L * 0.3,
+    hH: any = o.headH || Hh * 0.5,
+    hW: any = o.headW || W * 0.7,
+    hx: number = Math.cos(a) * nl,
+    hy: number = Math.sin(a) * nl,
+    nr: any = o.neckR || W * 0.3,
+    lr: any = o.legR || W * 0.11,
+    legLen: any = lh + Hh * 0.15;
+  const TP: any = TORSO[shapeK];
+  const nX: number = (L / 2) * 0.8,
+    nY: any = yb + Hh * 0.2,
+    tX: number = TP[1][0] * L + L * 0.01,
+    tY: any = yb + (TP[1][1] + TP[1][2] * 0.8) * Hh;
+  const legPos: number[][] = [
       [L * 0.3, W * 0.28],
       [L * 0.3, -W * 0.28],
       [-L * 0.3, W * 0.28],
       [-L * 0.3, -W * 0.28],
     ],
-    kneeT = [0.5, 0.5, 0.55, 0.55];
+    kneeT: number[] = [0.5, 0.5, 0.55, 0.55];
   // skeleton: root, body, neck, tail, then hip and knee for each leg (front left, front right, hind left, hind right)
   const bones: any[] = [];
-  const bone = (parent: any, x: number, y: number, z: number) => {
-    const b = new THREE.Bone();
+  const bone = (parent: any, x: number, y: number, z: number): THREE.Bone => {
+    const b: THREE.Bone = new THREE.Bone();
     b.position.set(x, y, z);
     if (parent) parent.add(b);
     bones.push(b);
     return b;
   };
-  const root = bone(null, 0, 0, 0),
-    body = bone(root, 0, 0, 0),
-    neck = bone(root, nX, nY, 0),
-    tail = bone(root, tX, tY, 0);
+  const root: THREE.Bone = bone(null, 0, 0, 0),
+    body: THREE.Bone = bone(root, 0, 0, 0),
+    neck: THREE.Bone = bone(root, nX, nY, 0),
+    tail: THREE.Bone = bone(root, tX, tY, 0);
   const hips: any[] = [],
     knees: any[] = [];
   legPos.forEach(([x, z], li) => {
-    const h = bone(root, x, legLen, z);
+    const h: THREE.Bone = bone(root, x, legLen, z);
     hips.push(h);
     knees.push(bone(h, 0, -legLen * kneeT[li], 0));
   });
-  const key = 'SQ' + JSON.stringify(o);
-  let geo = GEO[key];
+  const key: string = 'SQ' + JSON.stringify(o);
+  let geo: any = GEO[key];
   if (!geo) {
     const prims: any[] = [];
-    const E = (c: any, r: any, bone: number, part: string, rz?: any, k?: any) => prims.push({ t: 'e', c, r, bone, part, rz, k });
-    const Cp = (a2: any, b2: any, ra: number, rb: number, bone: number, part: string, k?: any) =>
+    const E = (c: any, r: any, bone: number, part: string, rz?: any, k?: any): number => prims.push({ t: 'e', c, r, bone, part, rz, k });
+    const Cp = (a2: any, b2: any, ra: number, rb: number, bone: number, part: string, k?: any): number =>
       prims.push({ t: 'c', a: a2, b: b2, ra, rb, bone, part, k });
     // torso: ellipsoids sampled along the breed's profile, blended into one barrel
-    const T = TORSO[shapeK];
-    for (let s = 0; s <= 14; s++) {
-      const u = (s / 14) * (T.length - 1),
-        i = Math.min(T.length - 2, Math.floor(u)),
-        f = u - i,
-        A = T[i],
-        B = T[i + 1];
-      const x = (A[0] + (B[0] - A[0]) * f) * L,
-        yo = A[1] + (B[1] - A[1]) * f,
-        ry = Math.max(0.05, A[2] + (B[2] - A[2]) * f),
-        rz = Math.max(0.05, A[3] + (B[3] - A[3]) * f);
-      const x0 = T[0][0] * L,
-        x1 = T[T.length - 1][0] * L;
-      const rx = Math.max(
+    const T: any = TORSO[shapeK];
+    for (let s: number = 0; s <= 14; s++) {
+      const u: number = (s / 14) * (T.length - 1),
+        i: number = Math.min(T.length - 2, Math.floor(u)),
+        f: number = u - i,
+        A: any = T[i],
+        B: any = T[i + 1];
+      const x: number = (A[0] + (B[0] - A[0]) * f) * L,
+        yo: any = A[1] + (B[1] - A[1]) * f,
+        ry: number = Math.max(0.05, A[2] + (B[2] - A[2]) * f),
+        rz: number = Math.max(0.05, A[3] + (B[3] - A[3]) * f);
+      const x0: number = T[0][0] * L,
+        x1: number = T[T.length - 1][0] * L;
+      const rx: number = Math.max(
         L * 0.02,
         Math.min(L * (0.05 + 0.12 * clamp(ry / 0.5, 0, 1)), x - x0 + L * 0.02, x1 - x + L * 0.02),
       );
@@ -106,9 +106,9 @@ export function quad(o: any) {
       2,
       'neck',
     );
-    const dr = o.headDrop ?? 0.32,
-      ax = (t: any) => [nX + hx + hL * t, nY + hy - hH * dr * t, 0],
-      tilt = Math.atan2(hH * dr, hL);
+    const dr: any = o.headDrop ?? 0.32,
+      ax = (t: any): number[] => [nX + hx + hL * t, nY + hy - hH * dr * t, 0],
+      tilt: number = Math.atan2(hH * dr, hL);
     if (o.feline) {
       E(ax(0.3), [hL * 0.42, hH * 0.46, hW * 0.48], 2, 'head', -tilt);
       E(ax(0.72), [hL * 0.17, hH * 0.22, hW * 0.27], 2, 'head', -tilt, hH * 0.06);
@@ -121,12 +121,12 @@ export function quad(o: any) {
     if (o.topknot)
       E([nX + hx + hL * 0.1, nY + hy + hH * 0.42, 0], [hL * 0.24, hH * 0.26, hW * 0.42], 2, 'head');
     // legs: forearm or thigh flaring out of the body, a slim cannon, the fetlock and hoof; hind legs bend at the stifle and hock
-    const fl = o.wool ? 0.75 : 1;
+    const fl: number = o.wool ? 0.75 : 1;
     legPos.forEach(([x, z], li) => {
-      const hind = li >= 2,
-        h = hips.length ? 4 + li * 2 : 0,
-        kn = 5 + li * 2,
-        y0 = legLen;
+      const hind: boolean = li >= 2,
+        h: number = hips.length ? 4 + li * 2 : 0,
+        kn: number = 5 + li * 2,
+        y0: any = legLen;
       if (!hind) {
         Cp([x, y0 + lr * 1.3, z], [x, y0 * 0.5, z], lr * 2.3 * fl, lr * 1.15, h, 'leg', lr * 1.4);
         Cp(
@@ -167,7 +167,7 @@ export function quad(o: any) {
           lr * 0.6,
         );
       }
-      const fx = hind ? x - y0 * 0.08 : x + lr * 0.15;
+      const fx: number = hind ? x - y0 * 0.08 : x + lr * 0.15;
       E([fx, y0 * 0.12, z], [lr * 1.0, lr * 1.05, lr * 0.95], kn, 'leg');
       Cp(
         [fx, y0 * 0.11, z],
@@ -181,9 +181,9 @@ export function quad(o: any) {
     });
     if (o.udder) E([-L * 0.2, lh + Hh * 0.12, 0], [W * 0.28, Hh * 0.16, W * 0.3], 1, 'udder');
     E([tX + L * 0.025, tY - Hh * 0.04, 0], [L * 0.05, Hh * 0.08, W * 0.1], 1, 'body');
-    const hctx = { hx, hy, yb, L, len: lh },
-      lctx = { len: legLen, yb: 0, hx: 0, hy: 0 };
-    const paint = (P: any, x: number, y: number, z: any) => {
+    const hctx: any = { hx, hy, yb, L, len: lh },
+      lctx: any = { len: legLen, yb: 0, hx: 0, hy: 0 };
+    const paint = (P: any, x: number, y: number, z: any): any => {
       switch (P.part) {
         case 'body':
           return coat(o, 'body', x, y, z, { yb, L, len: lh });
@@ -203,17 +203,17 @@ export function quad(o: any) {
           return o.coat ? coat(o, 'leg', x, y - legLen, z, lctx) : o.legC || o.c;
       }
     };
-    const bump = o.wool
-      ? (x: number, y: number, z: number, P: any) =>
-          P.part === 'body' ||
-          (P.part === 'neck' && !o.topknot) ||
-          (P.part === 'leg' && y > legLen * 0.55)
-            ? Hh *
-              (0.05 * Math.max(0, snoise((x / Hh) * 9, (y / Hh) * 9, (z / Hh) * 9)) +
-                0.025 * Math.abs(Math.sin((x / Hh) * 45 + (y / Hh) * 13) * Math.cos((z / Hh) * 41)))
-            : 0
-      : null;
-    const sc = sculptMesh(prims, {
+    const bump: any = o.wool
+                     ? (x: number, y: number, z: number, P: any): number =>
+                         P.part === 'body' ||
+                         (P.part === 'neck' && !o.topknot) ||
+                         (P.part === 'leg' && y > legLen * 0.55)
+                           ? Hh *
+                             (0.05 * Math.max(0, snoise((x / Hh) * 9, (y / Hh) * 9, (z / Hh) * 9)) +
+                               0.025 * Math.abs(Math.sin((x / Hh) * 45 + (y / Hh) * 13) * Math.cos((z / Hh) * 41)))
+                           : 0
+                     : null;
+    const sc: any = sculptMesh(prims, {
       k: Hh * 0.09,
       cell: Hh * 0.05,
       blend: Hh * 0.05,
@@ -223,19 +223,19 @@ export function quad(o: any) {
     });
     // small rigid extras on the head and tail bones: eyes, ears, horns, beard, mane, tail
     const X: any[] = [];
-    const head = (geo: any, c: string, m: any) =>
+    const head = (geo: any, c: string, m: any): number =>
       X.push({
         geo,
         color: c,
         m: new THREE.Matrix4().makeTranslation(nX, nY, 0).multiply(m),
-        w: () => [[2, 1]],
+        w: (): number[][] => [[2, 1]],
       });
-    const tl = (geo: any, c: any, m: any) =>
+    const tl = (geo: any, c: any, m: any): number =>
       X.push({
         geo,
         color: c,
         m: new THREE.Matrix4().makeTranslation(tX, tY, 0).multiply(m),
-        w: () => [[3, 1]],
+        w: (): number[][] => [[3, 1]],
       });
     if (o.feline) {
       head(
@@ -244,7 +244,7 @@ export function quad(o: any) {
         M(hx + hL * 0.9, hy - hH * 0.2, 0, 0, 0, 0, hH * 0.045, hH * 0.04, hH * 0.055),
       );
       [1, -1].forEach(sg => {
-        const ec = coat(o, 'head', hx, hy + hH, 0.3, hctx);
+        const ec: any = coat(o, 'head', hx, hy + hH, 0.3, hctx);
         head(
           unit.cone(),
           o.coat === 'tuxedo' ? '#1c1a1a' : ec,
@@ -313,7 +313,7 @@ export function quad(o: any) {
           '#14100e',
           M(hx + hL * 0.3, hy + hH * 0.1, sg * hW * 0.44, 0, 0, 0, hH * 0.075),
         );
-        const e = o.ears || [hL * 0.35, hL * 0.15];
+        const e: any = o.ears || [hL * 0.35, hL * 0.15];
         head(
           leaf(e[0], e[1], 0.1, 0, 6, 0),
           o.earC || (o.coat ? coat(o, 'head', hx, hy + hH, 0, hctx) : o.c),
@@ -385,7 +385,7 @@ export function quad(o: any) {
           );
       });
     if (o.beard)
-      for (let i = 0; i < 5; i++)
+      for (let i: number = 0; i < 5; i++)
         head(
           unit.cone(),
           '#4a3626',
@@ -402,8 +402,8 @@ export function quad(o: any) {
           ),
         );
     if (o.mane)
-      for (let i = 0; i < 9; i++) {
-        const t = i / 8;
+      for (let i: number = 0; i < 9; i++) {
+        const t: number = i / 8;
         head(
           unit.sph(),
           o.maneC || '#3a2a1a',
@@ -423,13 +423,13 @@ export function quad(o: any) {
     tailGeos(o.tail || { len: 0.3 }, o.c).forEach(gt => tl(gt, null, M()));
     geo = GEO[key] = joinSkinned(sc, mergeSkinned(X));
   }
-  const mat = rimMat(vmat({ roughness: 0.85, skinning: true }), o.wool ? 0.3 : 0.16);
-  const mesh = new THREE.SkinnedMesh(geo, mat);
+  const mat: any = rimMat(vmat({ roughness: 0.85, skinning: true }), o.wool ? 0.3 : 0.16);
+  const mesh: THREE.SkinnedMesh<any, any> = new THREE.SkinnedMesh(geo, mat);
   mesh.add(root);
   mesh.bind(new THREE.Skeleton(bones));
   mesh.castShadow = true;
   mesh.frustumCulled = false;
-  const g = new THREE.Group();
+  const g: THREE.Group = new THREE.Group();
   g.add(mesh);
   g.add(contactShadow(L * 1.15, W * 2.1));
   g.userData = {
@@ -449,38 +449,37 @@ export function quad(o: any) {
   return g;
 }
 // merge parts into one skinned geometry; w(x,y,z) gives [[boneIndex,weight],...] for each vertex in model space
-function mergeSkinned(parts: any) {
+function mergeSkinned(parts: any): THREE.BufferGeometry {
   const pos: any[] = [],
     nor: any[] = [],
     uv: any[] = [],
     cl: any[] = [],
     si: any[] = [],
     sw: any[] = [];
-  const v = new THREE.Vector3(),
-    nm = new THREE.Matrix3();
+  const v: THREE.Vector3 = new THREE.Vector3(),
+    nm: THREE.Matrix3 = new THREE.Matrix3();
   parts.forEach(({ geo, m, color, w, nb }: any) => {
-    const g = geo.index ? geo.toNonIndexed() : geo;
-    const p = g.attributes.position,
-      n = g.attributes.normal,
-      u = g.attributes.uv,
-      vc = color == null ? g.attributes.color : null;
-    const c = color == null ? null : color.isColor ? color : col(color);
+    const g: any = geo.index ? geo.toNonIndexed() : geo;
+    const p: any = g.attributes.position,
+      n: any = g.attributes.normal,
+      u: any = g.attributes.uv,
+      vc: any = color == null ? g.attributes.color : null;
+    const c: any = color == null ? null : color.isColor ? color : col(color);
     nm.getNormalMatrix(m);
-    for (let i = 0; i < p.count; i++) {
+    for (let i: number = 0; i < p.count; i++) {
       v.fromBufferAttribute(p, i).applyMatrix4(m);
       pos.push(v.x, v.y, v.z);
-      const ws = w(v.x, v.y, v.z)
-        .filter((e: any) => e[1] > 0.001)
-        .sort((a2: any, b2: any) => b2[1] - a2[1])
-        .slice(0, 4);
-      const tot = ws.reduce((s2: any, e: any) => s2 + e[1], 0) || 1;
-      for (let k = 0; k < 4; k++) {
+      const ws: any = w(v.x, v.y, v.z).filter((e: any) => e[1] > 0.001)
+                                      .sort((a2: any, b2: any) => b2[1] - a2[1])
+                                      .slice(0, 4);
+      const tot: any = ws.reduce((s2: any, e: any) => s2 + e[1], 0) || 1;
+      for (let k: number = 0; k < 4; k++) {
         si.push(ws[k] ? ws[k][0] : 0);
         sw.push(ws[k] ? ws[k][1] / tot : 0);
       }
-      const px = pos[pos.length - 3],
-        py = pos[pos.length - 2],
-        pz = pos[pos.length - 1];
+      const px: any = pos[pos.length - 3],
+        py: any = pos[pos.length - 2],
+        pz: any = pos[pos.length - 1];
       if (n) {
         v.fromBufferAttribute(n, i).applyMatrix3(nm).normalize();
         if (nb) {
@@ -494,7 +493,7 @@ function mergeSkinned(parts: any) {
       else cl.push(c.r, c.g, c.b);
     }
   });
-  const out = new THREE.BufferGeometry();
+  const out: THREE.BufferGeometry = new THREE.BufferGeometry();
   out.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
   out.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3));
   out.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));

@@ -1,3 +1,4 @@
+import type { PriceBook } from '../money/types';
 import { MONEY_DEFAULTS, PRICES } from '../money/prices';
 import { GP, PA } from '../sim/lookup';
 import { moveNow, renderCharts } from './charts';
@@ -7,13 +8,13 @@ import { renderMoney } from './money';
 import { book, state } from './state';
 import { renderTiles } from './tiles';
 
-const VALUE_AS = [
+const VALUE_AS: string[][] = [
   ['home', 'What we would use, then sell the rest'],
   ['shop', 'Shop price for all of it'],
   ['sell', 'What it would sell for'],
 ];
 let moneyTimer: any = null;
-function moneyChanged() {
+function moneyChanged(): void {
   LS.set('money', state.money);
   clearTimeout(moneyTimer);
   moneyTimer = setTimeout(() => {
@@ -27,8 +28,8 @@ function moneyChanged() {
     renderPriceHints();
   }, 200);
 }
-function numField(id: string, label: string, value: any, opt: any, on: any) {
-  const inp = el('input', {
+function numField(id: string, label: string, value: any, opt: any, on: any): any {
+  const inp: any = el('input', {
     type: 'number',
     id,
     min: opt.min ?? 0,
@@ -38,7 +39,7 @@ function numField(id: string, label: string, value: any, opt: any, on: any) {
     inputmode: 'decimal',
   });
   inp.addEventListener('input', () => {
-    const v = parseFloat(inp.value);
+    const v: number = parseFloat(inp.value);
     if (isFinite(v) && v >= (opt.min ?? 0)) on(v);
   });
   return el(
@@ -49,9 +50,9 @@ function numField(id: string, label: string, value: any, opt: any, on: any) {
     opt.unit ? el('small', { text: opt.unit }) : null,
   );
 }
-function renderPriceHints() {
-  const b = book();
-  const n = $('#price-scale');
+function renderPriceHints(): void {
+  const b: PriceBook = book();
+  const n: any = $('#price-scale');
   if (n)
     n.textContent =
       Math.abs(b.scale - 1) < 0.005
@@ -61,9 +62,9 @@ function renderPriceHints() {
     if (state.money.over[i.dataset.k] == null) i.placeholder = b.p(i.dataset.k).toFixed(2);
   });
 }
-export function renderPrices() {
-  const m = state.money,
-    box = $('#prices');
+export function renderPrices(): void {
+  const m: any = state.money,
+    box: any = $('#prices');
   box.replaceChildren(
     numField(
       'pr-anchor',
@@ -80,8 +81,8 @@ export function renderPrices() {
       text: 'One number to set your local prices. Every price below follows it in proportion, so it stands in for region and inflation. It is an approximation: cattle or power may move differently, and you can set those yourself.',
     }),
     el('p', { class: 'hint', id: 'price-scale' }),
-    (() => {
-      const sel = el('select', { id: 'pr-value' });
+    ((): any => {
+      const sel: any = el('select', { id: 'pr-value' });
       VALUE_AS.forEach(([v, l]) => sel.append(el('option', { value: v, text: l })));
       sel.value = m.value;
       sel.addEventListener('change', () => {
@@ -121,8 +122,8 @@ export function renderPrices() {
         m.rent = v;
         moneyChanged();
       }),
-      (() => {
-        const i = el('input', { type: 'checkbox', id: 'pr-wear' });
+      ((): any => {
+        const i: any = el('input', { type: 'checkbox', id: 'pr-wear' });
         i.checked = m.wear;
         i.addEventListener('change', () => {
           m.wear = i.checked;
@@ -152,7 +153,7 @@ export function renderPrices() {
           ...rows
             .filter(r => r[0] !== 'feed')
             .map(([k, label, unit, , src]) => {
-              const inp = el('input', {
+              const inp: any = el('input', {
                 type: 'number',
                 id: 'pr-' + k.replace('.', '-'),
                 'data-k': k,
@@ -162,14 +163,14 @@ export function renderPrices() {
                 inputmode: 'decimal',
               });
               inp.addEventListener('input', () => {
-                const v = parseFloat(inp.value);
+                const v: number = parseFloat(inp.value);
                 if (inp.value === '' || !isFinite(v) || v < 0) delete m.over[k];
                 else m.over[k] = v;
                 moneyChanged();
               });
-              const id = k.split('.')[1],
-                name = id ? (PA[id] || GP[id] || {}).name || label : label;
-              const url = (src.match(/https?:\S+/) || [])[0];
+              const id: string = k.split('.')[1],
+                name: string = id ? (PA[id] || GP[id] || {}).name || label : label;
+              const url: string | undefined = (src.match(/https?:\S+/) || [])[0];
               return el(
                 'label',
                 { class: 'num', for: 'pr-' + k.replace('.', '-') },
@@ -194,7 +195,7 @@ export function renderPrices() {
       type: 'button',
       id: 'price-reset',
       text: 'Reset all prices',
-      onclick: () => {
+      onclick: (): void => {
         state.money = { ...MONEY_DEFAULTS, over: {} };
         renderPrices();
         moneyChanged();

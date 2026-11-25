@@ -4,11 +4,11 @@ import { paintSky } from './landscape';
 import { col, stage } from './stage';
 import { css } from '../ui/dom';
 
-export const isDark = () =>
+export const isDark = (): boolean =>
   document.documentElement.dataset.theme === 'dark' ||
   (document.documentElement.dataset.theme !== 'light' &&
     matchMedia('(prefers-color-scheme: dark)').matches);
-export function theme() {
+export function theme(): void {
   if (!stage.scene) return;
   if (stage.mode === 'aquarium') {
     stage.scene.background = col(css('--surface-2'));

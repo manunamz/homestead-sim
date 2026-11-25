@@ -3,7 +3,7 @@ import * as THREE from 'three';
 import { stage } from './stage';
 import { clamp } from '../sim/util';
 
-// ---------- living-diorama finish ----------
+// living-diorama finish
 // The scene renders into a target with a depth texture, then two full-screen passes: (1) ambient occlusion from depth and a per-mode colour grade, (2) miniature depth of field focused on the orbit target, FXAA, vignette and fine grain
 const POST_LOOK: Record<string, any> = {
   garden: {
@@ -38,14 +38,14 @@ const POST_LOOK: Record<string, any> = {
   },
 };
 
-export function makePost() {
+export function makePost(): any {
   if (
     !stage.renderer.capabilities.isWebGL2 &&
     !stage.renderer.extensions.get('WEBGL_depth_texture')
   )
     return null;
-  const rt = (depth: boolean) => {
-    const t = new THREE.WebGLRenderTarget(1, 1, {
+  const rt = (depth: boolean): THREE.WebGLRenderTarget => {
+    const t: THREE.WebGLRenderTarget = new THREE.WebGLRenderTarget(1, 1, {
       minFilter: THREE.LinearFilter,
       magFilter: THREE.LinearFilter,
       format: THREE.RGBAFormat,
@@ -58,12 +58,12 @@ export function makePost() {
     }
     return t;
   };
-  const A = rt(true),
-    B = rt(false),
-    vs = 'varying vec2 vUv; void main(){ vUv=uv; gl_Position=vec4(position.xy,0.,1.); }';
-  const common =
+  const A: THREE.WebGLRenderTarget = rt(true),
+    B: THREE.WebGLRenderTarget = rt(false),
+    vs: string = 'varying vec2 vUv; void main(){ vUv=uv; gl_Position=vec4(position.xy,0.,1.); }';
+  const common: string =
     '#include <packing>\nuniform sampler2D tC,tD; uniform vec2 res; uniform float near,far; varying vec2 vUv;\nfloat vz(vec2 uv){ return perspectiveDepthToViewZ(texture2D(tD,uv).x,near,far); }\n';
-  const ao = new THREE.ShaderMaterial({
+  const ao: THREE.ShaderMaterial = new THREE.ShaderMaterial({
     extensions: { derivatives: true },
     depthTest: false,
     depthWrite: false,
@@ -94,7 +94,7 @@ export function makePost() {
           c=max(c*gain+lift*(1.-c),0.); float l=dot(c,vec3(0.2126,0.7152,0.0722)); c=mix(vec3(l),c,sat);
           gl_FragColor=vec4(c,ao); }`,
   });
-  const dof = new THREE.ShaderMaterial({
+  const dof: THREE.ShaderMaterial = new THREE.ShaderMaterial({
     depthTest: false,
     depthWrite: false,
     vertexShader: vs,
@@ -124,25 +124,25 @@ export function makePost() {
           c+=(fract(sin(dot(gl_FragCoord.xy+time,vec2(12.9898,78.233)))*43758.5453)-0.5)*0.014;
           gl_FragColor=vec4(c,1.); }`,
   });
-  const quadScene = new THREE.Scene(),
-    quad = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), ao);
+  const quadScene: THREE.Scene = new THREE.Scene(),
+    quad: THREE.Mesh<THREE.PlaneGeometry, THREE.ShaderMaterial> = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), ao);
   quad.frustumCulled = false;
   quadScene.add(quad);
   return { A, B, ao, dof, quad, quadScene, cam: new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1) };
 }
-export function sizePost() {
+export function sizePost(): void {
   if (!stage.post) return;
-  const v = stage.renderer.getDrawingBufferSize(new THREE.Vector2());
+  const v: any = stage.renderer.getDrawingBufferSize(new THREE.Vector2());
   stage.post.A.setSize(v.x, v.y);
   stage.post.B.setSize(v.x, v.y);
   stage.post.ao.uniforms.res.value.copy(v);
   stage.post.dof.uniforms.res.value.copy(v);
 }
-export function renderPost() {
-  const lk = POST_LOOK[stage.mode] || POST_LOOK.garden,
-    u = stage.post.ao.uniforms,
-    w = stage.post.dof.uniforms,
-    pr = stage.renderer.getPixelRatio();
+export function renderPost(): void {
+  const lk: any = POST_LOOK[stage.mode] || POST_LOOK.garden,
+    u: any = stage.post.ao.uniforms,
+    w: any = stage.post.dof.uniforms,
+    pr: any = stage.renderer.getPixelRatio();
   stage.renderer.setRenderTarget(stage.post.A);
   stage.renderer.render(stage.scene, stage.camera);
   u.near.value = w.near.value = stage.camera.near;
@@ -157,7 +157,7 @@ export function renderPost() {
   stage.post.quad.material = stage.post.ao;
   stage.renderer.setRenderTarget(stage.post.B);
   stage.renderer.render(stage.post.quadScene, stage.post.cam);
-  const fz = stage.camera.position.distanceTo(stage.target);
+  const fz: any = stage.camera.position.distanceTo(stage.target);
   w.focusZ.value = fz;
   w.focusR.value = fz * 0.22 * lk.band;
   w.maxC.value = clamp(w.res.value.y * 0.006, 1.5 * pr, 6 * pr) * lk.blur;

@@ -12,8 +12,8 @@ import { clamp, mulberry32 } from '../sim/util';
 import { el } from '../ui/dom';
 import { state } from '../ui/state';
 
-// ---------- init ----------
-export function init() {
+// init
+export function init(): void {
   if (!stage.hasThree) {
     box.append(
       el('div', {
@@ -90,10 +90,10 @@ export function init() {
   }).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
   if (!reduced) loop();
 }
-function resize() {
+function resize(): void {
   if (!stage.renderer) return;
-  const w = box.clientWidth,
-    h = box.clientHeight;
+  const w: any = box.clientWidth,
+    h: any = box.clientHeight;
   if (!w || !h) return;
   stage.renderer.setSize(w, h, false);
   sizePost();
@@ -101,7 +101,7 @@ function resize() {
   stage.camera.updateProjectionMatrix();
   render();
 }
-function clear() {
+function clear(): void {
   fxReset();
   trees.length = 0;
   stage.horizonMesh = null;
@@ -128,16 +128,16 @@ function clear() {
   for (const k in speciesMat) delete speciesMat[k];
 }
 // The scene is built from the current settings and stock; rebuild whenever either changes, keeping the camera where the viewer left it
-let builtSig = '',
-  builtSize = '';
-const sceneSig = () =>
+let builtSig: string = '',
+  builtSize: string = '';
+const sceneSig = (): string =>
   stage.mode +
   '|' +
   JSON.stringify((state.cond as any)[stage.mode]) +
   '|' +
   JSON.stringify((state.stock as any)[stage.mode]) +
   (stage.mode === 'aquarium' ? '|' + JSON.stringify(state.plants.aquarium) : '');
-const sizeSig = () =>
+const sizeSig = (): string =>
   stage.mode +
   '|' +
   (stage.mode === 'aquarium'
@@ -145,7 +145,7 @@ const sizeSig = () =>
     : stage.mode === 'garden'
       ? state.cond.garden.area
       : state.cond.pasture.area);
-export function setMode(m: any) {
+export function setMode(m: any): void {
   stage.mode = m;
   if (!stage.scene) return;
   clear();
@@ -155,12 +155,12 @@ export function setMode(m: any) {
   builtSize = sizeSig();
   render();
 }
-export function sync() {
+export function sync(): void {
   if (!stage.scene) return;
-  const s = sceneSig();
+  const s: string = sceneSig();
   if (s === builtSig) return;
-  const keep = { theta: stage.theta, phi: stage.phi, dist: stage.dist },
-    sameSize = sizeSig() === builtSize;
+  const keep: any = { theta: stage.theta, phi: stage.phi, dist: stage.dist },
+    sameSize: boolean = sizeSig() === builtSize;
   clear();
   theme();
   build();
@@ -171,7 +171,7 @@ export function sync() {
   builtSize = sizeSig();
   render();
 }
-function build() {
+function build(): void {
   stage.rng = mulberry32(11);
   if (stage.mode === 'aquarium') buildTank();
   else if (stage.mode === 'pasture') buildPasture();

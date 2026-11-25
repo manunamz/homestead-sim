@@ -3,15 +3,15 @@ import { GRASS } from '../sim/pasture-rules';
 import { $, el, fmt } from './dom';
 import { cur, isAq, isPa, state } from './state';
 
-// ---------- tiles ----------
-export const statusOf = (v: number, bands: any) => {
+// tiles
+export const statusOf = (v: number, bands: any): any => {
   for (const [lim, cls] of bands) if (v <= lim) return cls;
   return bands[bands.length - 1][1];
 };
-function spentTile(t: number) {
-  const L = state.ledger;
+function spentTile(t: number): any {
+  const L: any = state.ledger;
   if (!L || L.spent[t] == null) return document.createTextNode('');
-  const e = L.earned[t] || 0;
+  const e: any = L.earned[t] || 0;
   return tile(
     'Spent so far',
     '$' + fmt(L.spent[t], 0),
@@ -20,7 +20,7 @@ function spentTile(t: number) {
     e > 0 ? `produce worth $${fmt(e, 0)}` : '',
   );
 }
-function tile(l: string, v: string, unit: string, cls?: any, note?: any) {
+function tile(l: string, v: string, unit: string, cls?: any, note?: any): any {
   return el(
     'div',
     { class: 'tile' },
@@ -28,28 +28,28 @@ function tile(l: string, v: string, unit: string, cls?: any, note?: any) {
     el('div', { class: 'v' }, v, unit ? el('small', { text: unit }) : null),
     cls
       ? el(
-          'div',
-          { class: 's st-' + cls },
-          el('i', { class: 'dot ' + cls }),
-          note || ({ good: 'fine', warn: 'watch', serious: 'stressful', critical: 'dangerous' } as Record<string, string>)[cls],
-        )
+        'div',
+        { class: 's st-' + cls },
+        el('i', { class: 'dot ' + cls }),
+        note || ({ good: 'fine', warn: 'watch', serious: 'stressful', critical: 'dangerous' } as Record<string, string>)[cls],
+      )
       : null,
   );
 }
-export function renderTiles() {
+export function renderTiles(): void {
   const res: any = state.result,
-    t = state.t,
-    box = $('#tiles');
+    t: any = state.t,
+    box: any = $('#tiles');
   if (!res) {
     box.replaceChildren(el('div', { class: 'empty', text: 'Run the simulation to see readings.' }));
     return;
   }
   if (isPa()) return renderTilesPasture();
-  const S = res.series;
+  const S: any = res.series;
   box.replaceChildren();
   if (isAq()) {
-    const fn = S.fnh3[t] * 1000;
-    const alive = Object.values(S.pop).reduce((s, a: any) => s + a[t], 0);
+    const fn: number = S.fnh3[t] * 1000;
+    const alive: unknown = Object.values(S.pop).reduce((s, a: any) => s + a[t], 0);
     box.append(
       spentTile(t),
       tile(
@@ -175,7 +175,7 @@ export function renderTiles() {
       ),
     );
   } else {
-    const alive = Object.values(S.alive).reduce((s, a: any) => s + a[t], 0);
+    const alive: unknown = Object.values(S.alive).reduce((s, a: any) => s + a[t], 0);
     box.append(
       spentTile(t),
       tile(
@@ -317,16 +317,16 @@ export function renderTiles() {
     );
   }
 }
-function renderTilesPasture() {
-  const res = state.result,
-    t = state.t,
-    box = $('#tiles');
-  const S = res!.series;
+function renderTilesPasture(): void {
+  const res: any = state.result,
+    t: any = state.t,
+    box: any = $('#tiles');
+  const S: any = res!.series;
   box.replaceChildren();
   box.append(spentTile(t));
-  const alive = Object.values(S.alive).reduce((s, a: any) => s + a[t], 0);
-  const gp = S.paddocks[t][S.occupied[t]];
-  const NP = res!.metrics.paddocks;
+  const alive: unknown = Object.values(S.alive).reduce((s, a: any) => s + a[t], 0);
+  const gp: any = S.paddocks[t][S.occupied[t]];
+  const NP: any = res!.metrics.paddocks;
   box.append(
     tile(
       NP > 1 ? `Grass, paddock ${S.occupied[t] + 1} of ${NP}` : 'Grass',
@@ -430,15 +430,15 @@ function renderTilesPasture() {
       ['meat', 'Meat', S.meat[t], 'kg so far', 0],
     ]
       .filter(r => res!.metrics.potential[r[0]] > 0)
-      .map(([k, l, v, u, d]) => tile(l, fmt(v, d), u)),
+      .map(([, l, v, u, d]) => tile(l, fmt(v, d), u)),
     tile('Hay bought', fmt(S.hay[t] / 1000, 1), 't so far'),
     tile('Grain bought', fmt(S.grain[t] / 1000, 2), 't so far'),
-    (() => {
-      const ids = Object.keys(S.bcs || {}).filter(
+    ((): any => {
+      const ids: string[] = Object.keys(S.bcs || {}).filter(
         id => PA[id].dm > 0 && !PA[id].tags.includes('poultry') && S.alive[id][t] > 0,
       );
       if (!ids.length) return document.createTextNode('');
-      const v = ids.reduce((a, id) => a + S.bcs[id][t], 0) / ids.length;
+      const v: number = ids.reduce((a, id) => a + S.bcs[id][t], 0) / ids.length;
       return tile(
         'Body condition',
         fmt(v, 1),

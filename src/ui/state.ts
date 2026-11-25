@@ -1,3 +1,5 @@
+import type { PriceBook } from '../money/types';
+import type { AqAnimal, AqResult, Finding, GardenPlant, GardenResult, PastureAnimal, PastureResult } from '../sim/types';
 import { AQ_CONDITIONS, AQ_PRESETS } from '../data/aquarium';
 import { GARDEN_CONDITIONS, GARDEN_PRESETS } from '../data/garden';
 import { NOTES } from '../data/notes';
@@ -38,10 +40,10 @@ export const MODES: Record<string, any> = {
     conditions: AQ_CONDITIONS,
     presets: AQ_PRESETS,
     notes: NOTES.aquarium,
-    species: (id: any) => AQ_A[id] || AQ_P[id],
+    species: (id: any): AqAnimal => AQ_A[id] || AQ_P[id],
     compat: compatAquarium,
-    findings: (c: any) => findingsAquariumStatic(c, state.stock.aquarium, state.plants.aquarium),
-    simulate: (c: any, w: number) =>
+    findings: (c: any): Finding[] => findingsAquariumStatic(c, state.stock.aquarium, state.plants.aquarium),
+    simulate: (c: any, w: number): AqResult =>
       simulateAquarium(c, state.stock.aquarium, state.plants.aquarium, w, state.seed),
     condTitle: 'Water and tank',
     rosterTitle: 'Stocking',
@@ -55,10 +57,10 @@ export const MODES: Record<string, any> = {
     conditions: GARDEN_CONDITIONS,
     presets: GARDEN_PRESETS,
     notes: NOTES.garden,
-    species: (id: any) => GP[id],
+    species: (id: any): GardenPlant => GP[id],
     compat: compatGarden,
-    findings: (c: any) => findingsGardenStatic(c, state.stock.garden),
-    simulate: (c: any, w: number) => simulateGarden(c, state.stock.garden, w, state.seed),
+    findings: (c: any): Finding[] => findingsGardenStatic(c, state.stock.garden),
+    simulate: (c: any, w: number): GardenResult => simulateGarden(c, state.stock.garden, w, state.seed),
     condTitle: 'Site and soil',
     rosterTitle: 'Planting',
     empty: 'Nothing planted yet. Pick from below or load a preset.',
@@ -71,10 +73,10 @@ export const MODES: Record<string, any> = {
     conditions: PASTURE_CONDITIONS,
     presets: PASTURE_PRESETS,
     notes: PASTURE_NOTES,
-    species: (id: any) => PA[id],
+    species: (id: any): PastureAnimal => PA[id],
     compat: compatPasture,
-    findings: (c: any) => findingsPastureStatic(c, state.stock.pasture),
-    simulate: (c: any, w: number) => simulatePasture(c, state.stock.pasture, w, state.seed),
+    findings: (c: any): Finding[] => findingsPastureStatic(c, state.stock.pasture),
+    simulate: (c: any, w: number): PastureResult => simulatePasture(c, state.stock.pasture, w, state.seed),
     condTitle: 'Land and husbandry',
     rosterTitle: 'Livestock',
     empty: 'No animals yet. Pick from below or load a preset.',
@@ -84,17 +86,17 @@ export const MODES: Record<string, any> = {
     sub3: 'Pasture in good state',
   },
 };
-export const MD = () => MODES[state.mode];
-export const cur = () => state.cond[state.mode];
-export const isAq = () => state.mode === 'aquarium';
-export const isPa = () => state.mode === 'pasture';
-export const speciesOf = (id: any) => MD().species(id);
-export const colorFor = (id: string) => {
-  const i = state.order[state.mode].indexOf(id);
+export const MD = (): any => MODES[state.mode];
+export const cur = (): any => state.cond[state.mode];
+export const isAq = (): boolean => state.mode === 'aquarium';
+export const isPa = (): boolean => state.mode === 'pasture';
+export const speciesOf = (id: any): any => MD().species(id);
+export const colorFor = (id: string): string => {
+  const i: any = state.order[state.mode].indexOf(id);
   return i < 0 || i >= 8 ? 'var(--muted)' : `var(${SERIES[i]})`;
 };
 state.money = { ...MONEY_DEFAULTS, ...LS.get('money', {}) };
-export const book = () => priceBook(state.money),
-  P$ = (v: any) =>
+export const book = (): PriceBook => priceBook(state.money),
+  P$ = (v: any): string =>
     '$' + (v < 10 ? v.toFixed(2) : v < 100 ? v.toFixed(1).replace(/\.0$/, '') : Math.round(v));
 state.simple = LS.get('simple', true);

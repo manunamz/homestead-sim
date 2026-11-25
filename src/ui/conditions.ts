@@ -5,18 +5,18 @@ import { afterChange } from './run';
 import { SIMPLE, setSimple } from './simple';
 import { MD, cur, isAq, state } from './state';
 
-// ---------- presets ----------
-export function renderPresets() {
-  const sel = $('#preset');
+// presets
+export function renderPresets(): void {
+  const sel: any = $('#preset');
   sel.replaceChildren(
     el('option', { value: '', text: 'Choose a preset…' }),
     ...MD().presets.map((p: any, i: any) => el('option', { value: String(i), text: p.name })),
   );
-  const same = (a: any, b: any) => {
-      const k = Object.keys(a);
+  const same = (a: any, b: any): boolean => {
+      const k: string[] = Object.keys(a);
       return k.length === Object.keys(b || {}).length && k.every(x => a[x] === b[x]);
     },
-    pi = MD().presets.findIndex(
+    pi: any = MD().presets.findIndex(
       (p: any) =>
         same(p.stock, state.stock[state.mode]) &&
         Object.entries(p.cond).every(([k, v]) => cur()[k] === v),
@@ -24,7 +24,7 @@ export function renderPresets() {
   sel.value = pi >= 0 ? String(pi) : '';
   $('#preset-blurb').textContent = pi >= 0 ? MD().presets[pi].blurb : '';
 }
-export function loadPreset(p: any) {
+export function loadPreset(p: any): void {
   state.cond[state.mode] = { ...defaults(MD().conditions), ...p.cond };
   state.stock[state.mode] = { ...p.stock };
   if (isAq()) state.plants.aquarium = { ...(p.plants || {}) };
@@ -38,28 +38,28 @@ export function loadPreset(p: any) {
   afterChange(true);
 }
 
-// ---------- conditions ----------
-export function renderConditions() {
-  const box = $('#conditions');
+// conditions
+export function renderConditions(): void {
+  const box: any = $('#conditions');
   box.replaceChildren();
-  const defs = MD().conditions;
-  const c = cur();
+  const defs: any = MD().conditions;
+  const c: any = cur();
   $('#cond-title').textContent = MD().condTitle;
   defs
     .filter((d: any) => !state.simple || SIMPLE[state.mode].includes(d.id))
     .forEach((d: any) => {
-      const f = el('div', { class: 'field' });
-      const id = 'c-' + d.id;
+      const f: any = el('div', { class: 'field' });
+      const id: string = 'c-' + d.id;
       if (d.type === 'seg') {
         f.append(el('label', { text: d.label, for: id }), el('span', { class: 'val' }));
-        const seg = el('div', { class: 'seg', role: 'group', 'aria-label': d.label, id });
+        const seg: any = el('div', { class: 'seg', role: 'group', 'aria-label': d.label, id });
         d.opts.forEach(([v, l]: any) =>
           seg.append(
             el('button', {
               type: 'button',
               text: l,
               'aria-pressed': String(c[d.id] === v),
-              onclick: () => {
+              onclick: (): void => {
                 c[d.id] = v;
                 [...seg.children].forEach(b =>
                   b.setAttribute('aria-pressed', String(b.textContent === l)),
@@ -71,8 +71,8 @@ export function renderConditions() {
         );
         f.append(seg);
       } else if (d.type === 'toggle') {
-        const lab = el('label', { class: 'toggle', for: id }, d.label);
-        const inp = el('input', { type: 'checkbox', id });
+        const lab: any = el('label', { class: 'toggle', for: id }, d.label);
+        const inp: any = el('input', { type: 'checkbox', id });
         inp.checked = !!c[d.id];
         inp.addEventListener('change', () => {
           c[d.id] = inp.checked;
@@ -83,7 +83,7 @@ export function renderConditions() {
         f.append(lab);
       } else if (d.type === 'select') {
         f.append(el('label', { text: d.label, for: id }), el('span', { class: 'val' }));
-        const sel = el('select', { id });
+        const sel: any = el('select', { id });
         d.opts.forEach(([v, l]: any) => sel.append(el('option', { value: v, text: l })));
         sel.value = c[d.id];
         sel.addEventListener('change', () => {
@@ -97,8 +97,8 @@ export function renderConditions() {
         });
         f.append(sel);
       } else {
-        const val = el('span', { class: 'val', text: fmtCond(d, c[d.id]) });
-        const inp = el('input', {
+        const val: any = el('span', { class: 'val', text: fmtCond(d, c[d.id]) });
+        const inp: any = el('input', {
           type: 'range',
           id,
           min: d.min,
@@ -122,8 +122,8 @@ export function renderConditions() {
         class: 'btn small',
         type: 'button',
         text: `Show all ${defs.length} settings`,
-        onclick: () => setSimple(false),
+        onclick: (): void => setSimple(false),
       }),
     );
 }
-export const fmtCond = (d: any, v: any) => `${v}${d.unit ? ' ' + d.unit : ''}`;
+export const fmtCond = (d: any, v: any): string => `${v}${d.unit ? ' ' + d.unit : ''}`;

@@ -4,14 +4,14 @@ import { renderMoney } from './money';
 import { renderRoles } from './roles';
 import { MD, isAq, isPa, state } from './state';
 
-export function renderVerdict() {
+export function renderVerdict(): void {
   renderMoney();
-  const res = state.result;
-  const m = res!.metrics;
-  const cat = verdictOf(m);
+  const res: any = state.result;
+  const m: any = res!.metrics;
+  const cat: string[] = verdictOf(m);
   $('#score-cat').replaceChildren(...(cat[1] ? [el('i', { class: 'dot ' + cat[1] })] : []), cat[0]);
   /* plain-language summary: what held and the weakest point, instead of a score */
-  const dims = [
+  const dims: any[][] = [
     [
       isAq() ? 'survival' : isPa() ? 'survival over the year' : 'survival to the end of the season',
       m.survival,
@@ -19,12 +19,11 @@ export function renderVerdict() {
     [MD().sub2.toLowerCase(), isAq() ? m.health : isPa() ? m.output : m.yieldFrac],
     [MD().sub3.toLowerCase(), isPa() ? m.pastureHealth : m.stability],
   ].slice(0, m.noCrops ? 1 : 3);
-  const gone = m.extinct && m.extinct.length,
-    ds = gone ? dims.slice(1) : dims,
-    held = ds.filter(d => d[1] >= 0.85).map(d => d[0]),
-    weak = ds.filter(d => d[1] < 0.8).sort((a, b) => a[1] - b[1]);
-  const cap = (t: any) => t.charAt(0).toUpperCase() + t.slice(1),
-    list = (a: any) => (a.length < 2 ? a.join('') : a.slice(0, -1).join(', ') + ' and ' + a[a.length - 1]);
+  const gone: any = m.extinct && m.extinct.length,
+    ds: any[][] = gone ? dims.slice(1) : dims,
+    held: any[] = ds.filter(d => d[1] >= 0.85).map(d => d[0]),
+    weak: any[][] = ds.filter(d => d[1] < 0.8).sort((a, b) => a[1] - b[1]);
+  const list = (a: any): any => (a.length < 2 ? a.join('') : a.slice(0, -1).join(', ') + ' and ' + a[a.length - 1]);
   if (m.empty) {
     $('#score-why').textContent =
       'Add something to the system and run it. There is nothing to balance yet.';
@@ -47,7 +46,7 @@ export function renderVerdict() {
   ]
     .filter(Boolean)
     .join(' ');
-  const sub = $('#subscores');
+  const sub: any = $('#subscores');
   sub.replaceChildren(
     el(
       'div',

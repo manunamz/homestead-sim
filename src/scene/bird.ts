@@ -5,21 +5,21 @@ import { leaf, merge, unit, vmat } from './geometry';
 import { KA, M, R } from './stage';
 import { contactShadow, rimMat } from './texture';
 
-export function bird(o: any) {
+export function bird(o: any): THREE.Group {
   const B: any[] = [],
     Hd: any[] = [],
     Wg: any[] = [];
-  const push = (arr: any, geo: any, c: any, m: any) => arr.push({ geo, color: c, m });
-  const L = o.L,
-    Hh = o.H,
-    W = o.W || Hh * 0.9,
-    lh = o.legH || Hh * 0.5,
-    yb = lh + Hh * 0.5;
+  const push = (arr: any, geo: any, c: any, m: any): any => arr.push({ geo, color: c, m });
+  const L: any = o.L,
+    Hh: any = o.H,
+    W: any = o.W || Hh * 0.9,
+    lh: any = o.legH || Hh * 0.5,
+    yb: any = lh + Hh * 0.5;
   {
-    const tl = o.tilt || 0.15,
-      up = (x: any) => yb + x * Math.sin(tl);
-    const bc = o.c,
-      br = o.breastC || o.c;
+    const tl: any = o.tilt || 0.15,
+      up = (x: any): any => yb + x * Math.sin(tl);
+    const bc: any = o.c,
+      br: any = o.breastC || o.c;
     push(
       B,
       loft(
@@ -33,7 +33,7 @@ export function bird(o: any) {
         ],
         {
           seg: 16,
-          paint: (x: number, y: number, z: number) =>
+          paint: (x: number, y: number, z: number): any =>
             y < yb - Hh * 0.18 && x > -L * 0.2
               ? br
               : o.spots && snoise(x * 40, y * 40, z * 40) > 0.9
@@ -47,16 +47,16 @@ export function bird(o: any) {
     );
   }
   if (o.spots)
-    for (let i = 0; i < 24; i++)
+    for (let i: number = 0; i < 24; i++)
       push(
         B,
         unit.lowsph(),
         o.spots,
         M(R(-L * 0.4, L * 0.3), yb + R(-Hh * 0.2, Hh * 0.3), R(-1, 1) * W * 0.45, 0, 0, 0, 0.012),
       );
-  const tn = o.tail || 3;
-  for (let i = 0; i < tn; i++) {
-    const sp = (i - (tn - 1) / 2) * 0.25;
+  const tn: any = o.tail || 3;
+  for (let i: number = 0; i < tn; i++) {
+    const sp: number = (i - (tn - 1) / 2) * 0.25;
     if (o.fan)
       push(
         B,
@@ -87,12 +87,12 @@ export function bird(o: any) {
       M(L * 0.1, yb + Hh * 0.2, sg * W * 0.42, sg * (Math.PI / 2 + 0.25), 0, Math.PI / 2 + 0.3),
     ),
   );
-  const nl = o.neckL || Hh * 0.4,
-    a = o.neckAng || 1.2;
+  const nl: any = o.neckL || Hh * 0.4,
+    a: any = o.neckAng || 1.2;
   push(Hd, unit.cyl(), o.c, M(0, 0, 0, 0, 0, -(Math.PI / 2 - a), W * 0.18, nl, W * 0.18));
-  const hx = Math.cos(a) * nl,
-    hy = Math.sin(a) * nl;
-  const hs = o.headS || Hh * 0.3;
+  const hx: number = Math.cos(a) * nl,
+    hy: number = Math.sin(a) * nl;
+  const hs: any = o.headS || Hh * 0.3;
   push(Hd, unit.sph(), o.headC || o.c, M(hx, hy, 0, 0, 0, 0, hs * 0.6, hs * 0.5, hs * 0.5));
   push(
     Hd,
@@ -122,17 +122,17 @@ export function bird(o: any) {
       M(hx + hs * 0.25, hy + hs * 0.1, sg * hs * 0.4, 0, 0, 0, hs * 0.08),
     ),
   );
-  const g = new THREE.Group();
-  const mat = rimMat(vmat({ roughness: 0.8 }), 0.2);
-  const body = new THREE.Mesh(merge(B), mat);
+  const g: THREE.Group = new THREE.Group();
+  const mat: any = rimMat(vmat({ roughness: 0.8 }), 0.2);
+  const body: THREE.Mesh<THREE.BufferGeometry, any> = new THREE.Mesh(merge(B), mat);
   body.castShadow = true;
-  const head = new THREE.Mesh(merge(Hd), mat);
+  const head: THREE.Mesh<THREE.BufferGeometry, any> = new THREE.Mesh(merge(Hd), mat);
   head.position.set((L / 2) * 0.6, yb + Hh * 0.25, 0);
-  const wings = new THREE.Mesh(merge(Wg), mat);
+  const wings: THREE.Mesh<THREE.BufferGeometry, any> = new THREE.Mesh(merge(Wg), mat);
   g.add(body, head, wings);
   const legP: any[] = [];
-  const pushL = (geo: any, c: any, m: any) => legP.push({ geo, color: c, m });
-  const lc = o.legC || '#d8a040';
+  const pushL = (geo: any, c: any, m: any): number => legP.push({ geo, color: c, m });
+  const lc: any = o.legC || '#d8a040';
   pushL(unit.cyl(), lc, M(0, 0, 0, Math.PI, 0, 0, 0.012, lh + Hh * 0.1, 0.012));
   [0, 1, -1].forEach(k =>
     pushL(
@@ -141,12 +141,12 @@ export function bird(o: any) {
       M(0.02, -(lh + Hh * 0.1), k * 0.012, 0, k * 0.5, 0),
     ),
   );
-  const lg = merge(legP);
-  const legs = [
+  const lg: THREE.BufferGeometry = merge(legP);
+  const legs: THREE.Mesh<THREE.BufferGeometry, any>[] = [
     [0.05, W * 0.2],
     [0.05, -W * 0.2],
   ].map(([x, z]) => {
-    const m = new THREE.Mesh(lg, mat);
+    const m: THREE.Mesh<THREE.BufferGeometry, any> = new THREE.Mesh(lg, mat);
     m.position.set(x, lh + Hh * 0.1, z);
     g.add(m);
     return m;
@@ -156,9 +156,9 @@ export function bird(o: any) {
   g.scale.setScalar(KA * (o.scale || 1));
   return g;
 }
-export function hawkModel() {
+export function hawkModel(): THREE.Group {
   const P: any[] = [];
-  const push = (geo: any, c: string, m: any) => P.push({ geo, color: c, m });
+  const push = (geo: any, c: string, m: any): number => P.push({ geo, color: c, m });
   push(unit.sph(), '#5a4030', M(0, 0, 0, 0, 0, 0, 0.22, 0.08, 0.09));
   push(unit.sph(), '#3a2a20', M(0.2, 0.02, 0, 0, 0, 0, 0.07, 0.06, 0.06));
   [1, -1].forEach(sg =>
@@ -169,15 +169,15 @@ export function hawkModel() {
     ),
   );
   push(leaf(0.22, 0.18, 0, 0, 3, 0), '#8a6a4a', M(-0.2, 0, 0, 0, 0, Math.PI / 2 + 0.1));
-  const m = new THREE.Mesh(merge(P), vmat({ roughness: 0.8 }));
-  const g = new THREE.Group();
+  const m: THREE.Mesh<THREE.BufferGeometry, THREE.MeshStandardMaterial> = new THREE.Mesh(merge(P), vmat({ roughness: 0.8 }));
+  const g: THREE.Group = new THREE.Group();
   g.add(m);
   g.scale.setScalar(KA * 1.3);
   return g;
 }
-export function hiveModel() {
+export function hiveModel(): THREE.Group {
   const parts: any[] = [];
-  const push = (geo: any, c: string, m: any) => parts.push({ geo, color: c, m });
+  const push = (geo: any, c: string, m: any): number => parts.push({ geo, color: c, m });
   push(new THREE.BoxGeometry(0.5, 0.25, 0.4), '#f4f1e8', M(0, 0.4, 0));
   push(new THREE.BoxGeometry(0.5, 0.25, 0.4), '#efe9dc', M(0, 0.66, 0));
   push(new THREE.BoxGeometry(0.56, 0.06, 0.46), '#8a7a6a', M(0, 0.82, 0));
@@ -188,17 +188,17 @@ export function hiveModel() {
     [-0.2, -0.15],
   ].forEach(([x, z]) => push(unit.cyl(), '#6a5a4a', M(x, 0, z, 0, 0, 0, 0.025, 0.28, 0.025)));
   push(new THREE.BoxGeometry(0.2, 0.03, 0.05), '#333333', M(0, 0.3, 0.22));
-  const g = new THREE.Group();
-  const m = new THREE.Mesh(merge(parts), vmat({ roughness: 0.9 }));
+  const g: THREE.Group = new THREE.Group();
+  const m: THREE.Mesh<THREE.BufferGeometry, THREE.MeshStandardMaterial> = new THREE.Mesh(merge(parts), vmat({ roughness: 0.9 }));
   m.castShadow = true;
   g.add(m);
   g.userData.kind = 'static';
   g.scale.setScalar(KA);
   return g;
 }
-export function hutchModel() {
+export function hutchModel(): THREE.Mesh<THREE.BufferGeometry, THREE.MeshStandardMaterial> {
   const parts: any[] = [];
-  const push = (geo: any, c: string, m: any) => parts.push({ geo, color: c, m });
+  const push = (geo: any, c: string, m: any): number => parts.push({ geo, color: c, m });
   push(new THREE.BoxGeometry(1.2, 0.7, 0.7), '#9a7a56', M(0, 0.75, 0));
   push(new THREE.BoxGeometry(1.3, 0.06, 0.8), '#5a4a3a', M(0, 1.12, 0, 0.15));
   [
@@ -208,7 +208,7 @@ export function hutchModel() {
     [-0.5, -0.3],
   ].forEach(([x, z]) => push(unit.cyl(), '#6a5a4a', M(x, 0, z, 0, 0, 0, 0.03, 0.42, 0.03)));
   push(new THREE.BoxGeometry(0.5, 0.5, 0.02), '#2a2a2a', M(0.3, 0.75, 0.36));
-  const m = new THREE.Mesh(merge(parts), vmat({ roughness: 0.9 }));
+  const m: THREE.Mesh<THREE.BufferGeometry, THREE.MeshStandardMaterial> = new THREE.Mesh(merge(parts), vmat({ roughness: 0.9 }));
   m.castShadow = true;
   return m;
 }

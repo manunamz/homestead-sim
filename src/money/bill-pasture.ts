@@ -1,4 +1,4 @@
-import type { Counts, Herd, PastureAnimal, PastureCond, PastureResult, PastureSeries } from '../sim/types';
+import type { Counts, Herd, PastureAnimal, PastureCond, PastureMetrics, PastureResult, PastureSeries } from '../sim/types';
 import type { BillRow, Goods, PriceBook } from './types';
 import type { Bill } from './bill';
 import { addSetup, emptyBill, sum } from './bill';
@@ -9,16 +9,16 @@ export function billPasture(res: PastureResult, c: PastureCond, book: PriceBook)
   const p: (key: string) => number = book.p;
   const S: PastureSeries = res.series;
   const bill: Bill = emptyBill();
-  const A = c.area,
-    NP = Number(c.paddocks) || 1,
-    side = Math.sqrt(A * 10000),
-    per =
+  const A: number = c.area,
+    NP: number = Number(c.paddocks) || 1,
+    side: number = Math.sqrt(A * 10000),
+    per: number =
       4 * side +
       (NP > 1 ? (Math.ceil(Math.sqrt(NP)) - 1) * side : 0) +
       ((c.layout || 'lane') === 'lane' && NP > 1 ? side : 0),
-    b = p('build'),
-    groups = res.groups,
-    m = res.metrics;
+    b: number = p('build'),
+    groups: Herd[] = res.groups,
+    m: PastureMetrics = res.metrics;
   const n: number = S.week.length;
   const years: number = n / 52;
   addSetup(
@@ -41,7 +41,7 @@ export function billPasture(res: PastureResult, c: PastureCond, book: PriceBook)
     (c.water === 'trough' ? 300 + (c.layout === 'portable' && NP > 1 ? NP * 150 : 0) : 0) * b,
     12,
   );
-  const eaters = sum(groups, (g: Herd) => g.n0 * (PASTURE_GRAIN[g.sp.id] || 0));
+  const eaters: number = sum(groups, (g: Herd) => g.n0 * (PASTURE_GRAIN[g.sp.id] || 0));
   if ((c.storage || 'open') === 'bins' && eaters > 0)
     addSetup(bill, 'Lidded metal feed bins', Math.ceil((eaters * 30) / 60) * 40 * b, 15);
   groups.forEach((g: Herd) => addSetup(bill, g.sp.name, g.n0 * p('buy.' + g.sp.id), null));
@@ -50,17 +50,17 @@ export function billPasture(res: PastureResult, c: PastureCond, book: PriceBook)
         groups.filter((g: Herd) => f(g.sp)),
         (g: Herd) => g.n0,
       ),
-    grazers = head((s: PastureAnimal) => s.dm >= 1),
-    tested =
+    grazers: number = head((s: PastureAnimal) => s.dm >= 1),
+    tested: boolean =
       (c.vet || 'minimal') === 'targeted' && groups.some((g: Herd) => g.sp.tags.includes('smallrum')),
-    au = sum(groups, (g: Herd) => g.n0 * g.sp.au),
-    horses = head((s: PastureAnimal) => s.tags.includes('equine'));
+    au: number = sum(groups, (g: Herd) => g.n0 * g.sp.au),
+    horses: number = head((s: PastureAnimal) => s.tags.includes('equine'));
   const done = (id: string, i: number): number => {
-    const g = groups.find((x: Herd) => x.sp.id === id);
+    const g: Herd | undefined = groups.find((x: Herd) => x.sp.id === id);
     return g && S.batches[id] ? S.batches[id][i] * g.n0 : 0;
   };
   bill.runAt = (i: number): BillRow[] => {
-    const y = (i + 1) / 52;
+    const y: number = (i + 1) / 52;
     return [
       [
         `Hay bought${i === n - 1 ? ` (${(S.hay[i] / 1000).toFixed(1)} t)` : ''}`,
@@ -110,13 +110,13 @@ export function billPasture(res: PastureResult, c: PastureCond, book: PriceBook)
   };
   const egg = (i: number): Counts => S.eggsBy[i] || {};
   bill.goodsAt = (i: number): Goods[] => {
-    const e = egg(i),
-      hen =
+    const e: Counts = egg(i),
+      hen: number =
         sum(
           Object.keys(e).filter((k: string) => k !== 'quail'),
           (k: string) => e[k],
         ) / 12,
-      q = (e.quail || 0) / 12,
+      q: number = (e.quail || 0) / 12,
       tag = (l: string, v: number, u: string): string =>
         i === n - 1 ? `${l} (${Math.round(v).toLocaleString('en-US')} ${u})` : l;
     return [
@@ -141,8 +141,8 @@ export function billPasture(res: PastureResult, c: PastureCond, book: PriceBook)
     ['Spare hay in the barn', (S.hayStore[i] || 0) * p('haysold')],
   ];
   bill.lost = sum(groups, (g: Herd) => {
-    const k = sum(Object.entries(g.lost), ([w, v]: [string, number]) => (w.startsWith('born into') ? 0 : v)),
-      grown = Math.min(k, g.n0 * Math.ceil(years));
+    const k: number = sum(Object.entries(g.lost), ([w, v]: [string, number]) => (w.startsWith('born into') ? 0 : v)),
+      grown: number = Math.min(k, g.n0 * Math.ceil(years));
     return grown * p('buy.' + g.sp.id) + (k - grown) * p('young.' + g.sp.id);
   });
   const dairy = (f: (s: PastureAnimal) => boolean): number => head(f);
@@ -156,16 +156,16 @@ export function billPasture(res: PastureResult, c: PastureCond, book: PriceBook)
     head((s: PastureAnimal) => s.tags.includes('rooter')) * 0.5 +
     (m.moves / Math.max(1, n)) * 0.3;
   // break-even feed price for eggs
-  const dozens =
+  const dozens: number =
     sum(
       Object.keys(egg(n - 1)).filter((k: string) => k !== 'quail'),
       (k: string) => egg(n - 1)[k],
     ) / 12;
   if (dozens > 1) {
-    const layers = groups.filter(
+    const layers: Herd[] = groups.filter(
       (g: Herd) => (g.sp.prod && g.sp.prod.eggs && g.sp.id !== 'quail') || g.sp.id === 'rooster',
     );
-    const kg = sum(
+    const kg: number = sum(
       layers,
       (g: Herd) => sum(S.alive[g.sp.id], (x: number) => x) * (PASTURE_GRAIN[g.sp.id] || 0) * 7,
     );
@@ -178,8 +178,8 @@ export function billPasture(res: PastureResult, c: PastureCond, book: PriceBook)
     }
   }
   if (m.totals.milk > 10) {
-    const mk = groups.filter((g: Herd) => g.sp.prod && g.sp.prod.milk),
-      share =
+    const mk: Herd[] = groups.filter((g: Herd) => g.sp.prod && g.sp.prod.milk),
+      share: number =
         sum(mk, (g: Herd) => g.n0 * g.sp.dm) /
         Math.max(
           1,
@@ -194,8 +194,8 @@ export function billPasture(res: PastureResult, c: PastureCond, book: PriceBook)
     );
   }
   if (m.totals.meat > 5) {
-    const mg = groups.filter((g: Herd) => g.sp.prod && g.sp.prod.meat);
-    const cost =
+    const mg: Herd[] = groups.filter((g: Herd) => g.sp.prod && g.sp.prod.meat);
+    const cost: number =
       sum(
         mg,
         (g: Herd) =>

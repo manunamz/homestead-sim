@@ -2,7 +2,7 @@ import { bird, hiveModel } from './bird';
 import { quad } from './quadruped';
 
 export const ANIMAL_LOOK: Record<string, any> = {
-  cow: () =>
+  cow: (): any =>
     quad({
       tail: { style: 'hang', len: 1.0, r: 0.035, c: '#7a2e1c', hairC: '#efe7da', tuft: true },
       earsOut: true,
@@ -23,7 +23,7 @@ export const ANIMAL_LOOK: Record<string, any> = {
       headH: 0.5,
       udder: false,
     }),
-  dairycow: () =>
+  dairycow: (): any =>
     quad({
       tail: { style: 'hang', len: 1.05, r: 0.035, c: '#f4f1ea', hairC: '#f4f1ea', tuft: true },
       earsOut: true,
@@ -45,7 +45,7 @@ export const ANIMAL_LOOK: Record<string, any> = {
       headH: 0.5,
       udder: true,
     }),
-  bull: () =>
+  bull: (): any =>
     quad({
       tail: { style: 'hang', len: 1.0, r: 0.04, c: '#1c1a18', hairC: '#141210', tuft: true },
       earsOut: true,
@@ -65,7 +65,7 @@ export const ANIMAL_LOOK: Record<string, any> = {
       headL: 0.7,
       headH: 0.55,
     }),
-  sheep: () =>
+  sheep: (): any =>
     quad({
       tail: { style: 'bob', len: 0.22, r: 0.035, c: '#ebe3cf' },
       coat: 'suffolk',
@@ -87,7 +87,7 @@ export const ANIMAL_LOOK: Record<string, any> = {
       headH: 0.28,
       headW: 0.26,
     }),
-  ram: () =>
+  ram: (): any =>
     quad({
       tail: { style: 'bob', len: 0.24, r: 0.038, c: '#e6dfca' },
       coat: 'suffolk',
@@ -109,7 +109,7 @@ export const ANIMAL_LOOK: Record<string, any> = {
       headH: 0.32,
       headW: 0.3,
     }),
-  goat: () =>
+  goat: (): any =>
     quad({
       tail: { style: 'flag', len: 0.14, r: 0.022, c: '#2a2018' },
       coat: 'brushgoat',
@@ -131,7 +131,7 @@ export const ANIMAL_LOOK: Record<string, any> = {
       headH: 0.26,
       headW: 0.22,
     }),
-  alpaca: () =>
+  alpaca: (): any =>
     quad({
       tail: { style: 'flag', len: 0.14, r: 0.03, c: '#d9c39a' },
       coat: 'fawn',
@@ -152,7 +152,7 @@ export const ANIMAL_LOOK: Record<string, any> = {
       headW: 0.22,
       ears: [0.14, 0.05],
     }),
-  llama: () =>
+  llama: (): any =>
     quad({
       tail: { style: 'flag', len: 0.18, r: 0.035, c: '#9a7a58' },
       coat: 'llama',
@@ -172,7 +172,7 @@ export const ANIMAL_LOOK: Record<string, any> = {
       headW: 0.25,
       ears: [0.16, 0.05],
     }),
-  horse: () =>
+  horse: (): any =>
     quad({
       tail: { style: 'horse', len: 0.95, r: 0.05, c: '#7a3f1f', hairC: '#1e140e' },
       coat: 'bay',
@@ -195,7 +195,7 @@ export const ANIMAL_LOOK: Record<string, any> = {
       headW: 0.28,
       ears: [0.14, 0.06],
     }),
-  donkey: () =>
+  donkey: (): any =>
     quad({
       tail: { style: 'hang', len: 0.6, r: 0.03, c: '#8e8a84', hairC: '#3a3630', tuft: true },
       coat: 'donkey',
@@ -215,7 +215,7 @@ export const ANIMAL_LOOK: Record<string, any> = {
       headW: 0.26,
       ears: [0.32, 0.08],
     }),
-  mule: () =>
+  mule: (): any =>
     quad({
       tail: { style: 'horse', len: 0.8, r: 0.045, c: '#6a4a34', hairC: '#2a1a10' },
       coat: 'mule',
@@ -237,7 +237,7 @@ export const ANIMAL_LOOK: Record<string, any> = {
       headW: 0.27,
       ears: [0.3, 0.08],
     }),
-  pig: () =>
+  pig: (): any =>
     quad({
       tail: { style: 'curl', len: 0.22, r: 0.014, c: '#efc0b4' },
       coat: 'pig',
@@ -259,9 +259,9 @@ export const ANIMAL_LOOK: Record<string, any> = {
       headH: 0.4,
       headW: 0.4,
     }),
-  hen: () =>
+  hen: (): any =>
     bird({ L: 0.38, H: 0.3, c: '#b8683a', comb: true, wattle: true, tail: 3, tailUp: 0.8 }),
-  rooster: () =>
+  rooster: (): any =>
     bird({
       L: 0.48,
       H: 0.36,
@@ -276,7 +276,7 @@ export const ANIMAL_LOOK: Record<string, any> = {
       neckL: 0.2,
       scale: 1.1,
     }),
-  duck: () =>
+  duck: (): any =>
     bird({
       L: 0.5,
       H: 0.28,
@@ -289,7 +289,7 @@ export const ANIMAL_LOOK: Record<string, any> = {
       neckL: 0.14,
       tilt: 0,
     }),
-  goose: () =>
+  goose: (): any =>
     bird({
       L: 0.75,
       H: 0.4,
@@ -304,7 +304,7 @@ export const ANIMAL_LOOK: Record<string, any> = {
       legH: 0.25,
       tilt: 0.05,
     }),
-  turkey: () =>
+  turkey: (): any =>
     bird({
       L: 0.75,
       H: 0.5,
@@ -320,7 +320,7 @@ export const ANIMAL_LOOK: Record<string, any> = {
       headS: 0.13,
       legH: 0.3,
     }),
-  guinea: () =>
+  guinea: (): any =>
     bird({
       L: 0.48,
       H: 0.32,
@@ -334,7 +334,7 @@ export const ANIMAL_LOOK: Record<string, any> = {
       neckL: 0.12,
       headS: 0.08,
     }),
-  rabbit: () =>
+  rabbit: (): any =>
     quad({
       tail: { style: 'bob', len: 0.06, r: 0.022, c: '#f4f0ea' },
       coat: 'agouti',
@@ -354,7 +354,7 @@ export const ANIMAL_LOOK: Record<string, any> = {
       headH: 0.14,
       headW: 0.13,
     }),
-  petrabbit: () =>
+  petrabbit: (): any =>
     quad({
       tail: { style: 'bob', len: 0.06, r: 0.022, c: '#f4f0ea' },
       coat: 'dutch',
@@ -375,7 +375,7 @@ export const ANIMAL_LOOK: Record<string, any> = {
       headH: 0.14,
       headW: 0.13,
     }),
-  dairygoat: () =>
+  dairygoat: (): any =>
     quad({
       tail: { style: 'flag', len: 0.15, r: 0.022, c: '#f2efe6' },
       coat: 'saanen',
@@ -397,7 +397,7 @@ export const ANIMAL_LOOK: Record<string, any> = {
       headH: 0.26,
       headW: 0.22,
     }),
-  weaner: () =>
+  weaner: (): any =>
     quad({
       tail: { style: 'curl', len: 0.16, r: 0.011, c: '#f0c4b8' },
       coat: 'pig',
@@ -418,7 +418,7 @@ export const ANIMAL_LOOK: Record<string, any> = {
       headH: 0.28,
       headW: 0.28,
     }),
-  broiler: () =>
+  broiler: (): any =>
     bird({
       L: 0.4,
       H: 0.32,
@@ -430,7 +430,7 @@ export const ANIMAL_LOOK: Record<string, any> = {
       legC: '#f0c040',
       scale: 1.05,
     }),
-  quail: () =>
+  quail: (): any =>
     bird({
       L: 0.2,
       H: 0.14,
@@ -444,8 +444,8 @@ export const ANIMAL_LOOK: Record<string, any> = {
       headS: 0.05,
       legH: 0.05,
     }),
-  hive: () => hiveModel(),
-  lgd: () =>
+  hive: (): any => hiveModel(),
+  lgd: (): any =>
     quad({
       tail: { style: 'plume', len: 0.42, r: 0.045, c: '#efe9dc' },
       coat: 'cream',
@@ -467,7 +467,7 @@ export const ANIMAL_LOOK: Record<string, any> = {
       headW: 0.26,
       ears: [0.12, 0.08],
     }),
-  barncat: (i = 0) => {
+  barncat: (i = 0): any => {
     const [coat, c, c2] = [
       ['tabby', '#d98f45', '#f6ead8'],
       ['greytabby', '#8c8478', '#d8d0c4'],
@@ -498,8 +498,8 @@ export const ANIMAL_LOOK: Record<string, any> = {
     });
   },
 };
-export const PREDATOR_LOOK = [
-  () =>
+export const PREDATOR_LOOK: any = [
+  (): any =>
     quad({
       L: 0.75,
       H: 0.32,
@@ -520,7 +520,7 @@ export const PREDATOR_LOOK = [
       hoofC: '#3a2a1a',
       noseC: '#111111',
     }),
-  () =>
+  (): any =>
     quad({
       L: 1.1,
       H: 0.5,
@@ -540,7 +540,7 @@ export const PREDATOR_LOOK = [
       hoofC: '#4a3a2a',
       noseC: '#111111',
     }),
-  () =>
+  (): any =>
     quad({
       L: 1.4,
       H: 0.68,

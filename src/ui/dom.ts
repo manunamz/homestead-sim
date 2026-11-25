@@ -17,25 +17,28 @@ export const el = (tag: string, attrs: Record<string, any> = {}, ...kids: any[])
   });
   return e;
 };
-export const SERIES = ['--s1', '--s2', '--s3', '--s4', '--s5', '--s6', '--s7', '--s8'];
+export const SERIES: string[] = ['--s1', '--s2', '--s3', '--s4', '--s5', '--s6', '--s7', '--s8'];
 export const css = (name: string): string => getComputedStyle(document.documentElement).getPropertyValue(name).trim();
 export const fmt = (v: any, d: number = 1): string =>
   Number(v).toLocaleString(undefined, { maximumFractionDigits: d, minimumFractionDigits: 0 });
 export const defaults = (defs: CondDef[]): Record<string, any> => Object.fromEntries(defs.map(d => [d.id, d.def]));
 
-// ---------- money settings ----------
-export const LS = {
+// money settings
+export const LS: any = {
   get(k: string, d: any): any {
     try {
-      const v = localStorage.getItem('hs.' + k);
+      const v: string | null = localStorage.getItem('hs.' + k);
       return v == null ? d : JSON.parse(v);
-    } catch (e) {
+    } catch (err) {
+      console.warn(`could not read the saved ${k} setting`, err);
       return d;
     }
   },
   set(k: string, v: any): void {
     try {
       localStorage.setItem('hs.' + k, JSON.stringify(v));
-    } catch (e) {}
+    } catch (err) {
+      console.warn(`could not save the ${k} setting`, err);
+    }
   },
 };

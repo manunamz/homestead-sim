@@ -5,7 +5,7 @@ import { stage } from './stage';
 import { update } from './update';
 
 // used by the close-up screenshot checks
-export const Scene3D = {
+export const Scene3D: any = {
   init,
   setMode,
   sync,
@@ -13,5 +13,5 @@ export const Scene3D = {
   render,
   cam,
   focus,
-  holding: () => performance.now() < stage.holdUntil,
+  holding: (): boolean => performance.now() < stage.holdUntil,
 };

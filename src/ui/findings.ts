@@ -13,25 +13,25 @@ const ICON: Record<string, any> = {
   info: '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2"><circle cx="8" cy="8" r="6"/><path d="M8 7v4M8 5v.5"/></svg>',
 };
 const ORDER: Record<string, any> = { critical: 0, serious: 1, warn: 2, info: 3, good: 4 };
-export function renderFindings(dyn: any) {
-  const c = cur();
-  const stat = MD().findings(c);
-  const all = [...dyn.map((f: any) => ({ ...f, dyn: true })), ...stat].sort(
+export function renderFindings(dyn: any): void {
+  const c: any = cur();
+  const stat: any = MD().findings(c);
+  const all: any[] = [...dyn.map((f: any) => ({ ...f, dyn: true })), ...stat].sort(
     (a, b) => ORDER[a.sev] - ORDER[b.sev],
   );
-  const box = $('#findings');
+  const box: any = $('#findings');
   box.replaceChildren();
   $('#findings-count').textContent =
     `${all.filter(f => f.sev === 'critical' || f.sev === 'serious').length} serious · ${all.filter(f => f.sev === 'good').length} good`;
   all.forEach(f => {
-    const d = el('div', { class: 'finding ' + f.sev });
-    const h = el('div', { class: 'h' });
-    const ic = el('span', { class: 'st-' + f.sev, html: ICON[f.sev] });
+    const d: any = el('div', { class: 'finding ' + f.sev });
+    const h: any = el('div', { class: 'h' });
+    const ic: any = el('span', { class: 'st-' + f.sev, html: ICON[f.sev] });
     ic.style.display = 'contents';
     h.append(ic, el('span', { text: (f.dyn ? 'Observed: ' : '') + f.text }));
     d.append(h);
     if (f.lesson) {
-      const det = el(
+      const det: any = el(
         'details',
         {},
         el('summary', { text: 'Why it matters' }),
@@ -42,12 +42,12 @@ export function renderFindings(dyn: any) {
     box.append(d);
   });
 }
-export function dynamicFindings(res: any) {
+export function dynamicFindings(res: any): any[] {
   const F: any[] = [];
-  const add = (sev: string, text: string, lesson: string) => F.push({ sev, text, lesson });
-  const m = res.metrics;
+  const add = (sev: string, text: string, lesson: string): number => F.push({ sev, text, lesson });
+  const m: any = res.metrics;
   if (isPa()) {
-    const S = res.series;
+    const S: any = res.series;
     Object.entries(m.lossBy).forEach(([c, n]: [string, any]) => {
       if (n > 0)
         add(
@@ -66,7 +66,7 @@ export function dynamicFindings(res: any) {
         `${m.totals.escapes} ${m.totals.escapes === 1 ? 'animal' : 'animals'} escaped.`,
         'Goats and pigs need fencing designed for goats and pigs.',
       );
-    const bare = S.grass.filter((v: any) => v < GRASS.bare).length;
+    const bare: any = S.grass.filter((v: any) => v < GRASS.bare).length;
     if (bare > 3)
       add(
         bare > 10 ? 'critical' : 'serious',
@@ -104,9 +104,9 @@ export function dynamicFindings(res: any) {
         'Switch to targeted worming and leave untreated animals as refugia.',
       );
     if (S.rodents) {
-      const T = m.totals,
-        rk = Math.max(...S.rodents),
-        bits = [];
+      const T: any = m.totals,
+        rk: number = Math.max(...S.rodents),
+        bits: any[] = [];
       if (T.ratFeed > 1) bits.push(`${fmt(T.ratFeed, 0)} kg of feed eaten or spoiled`);
       if (T.ratEggs > 12) bits.push(`about ${fmt(T.ratEggs / 12, 0)} dozen eggs taken`);
       if (T.ratChicks)
@@ -130,8 +130,8 @@ export function dynamicFindings(res: any) {
           'Traps and bins do the job without leaving poisoned rats for other animals to eat.',
         );
     }
-    const pk = Math.max(...S.parasites),
-      dk = Math.max(...S.disease);
+    const pk: number = Math.max(...S.parasites),
+      dk: number = Math.max(...S.disease);
     if (pk > 45)
       add(
         pk > 70 ? 'serious' : 'warn',
@@ -145,9 +145,9 @@ export function dynamicFindings(res: any) {
         'Dry bedding, clean water, space, and routine vaccination.',
       );
     res.groups.forEach((g: any) => {
-      const lost = Object.entries(g.lost)
-        .filter(([k]) => k !== 'predators' && k !== 'escaped')
-        .sort((a, b) => (b[1] as any) - (a[1] as any));
+      const lost: [string, unknown][] = Object.entries(g.lost)
+                                              .filter(([k]) => k !== 'predators' && k !== 'escaped')
+                                              .sort((a, b) => (b[1] as any) - (a[1] as any));
       if (g.n === 0) add('critical', `${g.sp.name}: none left.`, '');
       else if (lost.length)
         add('serious', `${lost[0][1]} ${plural(g.sp.name, lost[0][1])} died of ${lost[0][0]}.`, '');
@@ -169,8 +169,8 @@ export function dynamicFindings(res: any) {
     });
     Object.entries(m.potential).forEach(([k, pot]) => {
       if ((pot as any) > 0) {
-        const f = m.totals[k] / (pot as any);
-        const label = { eggs: 'Egg', milk: 'Milk', wool: 'Wool and fibre', honey: 'Honey' }[k];
+        const f: number = m.totals[k] / (pot as any);
+        const label: string | undefined = { eggs: 'Egg', milk: 'Milk', wool: 'Wool and fibre', honey: 'Honey' }[k];
         if (f >= 0.7) add('good', `${label} output reached ${fmt(f * 100, 0)}% of potential.`, '');
         else if (f < 0.4)
           add(
@@ -184,8 +184,8 @@ export function dynamicFindings(res: any) {
     return F;
   }
   if (isAq()) {
-    const S = res.series;
-    const fpk = Math.max(...S.fnh3) * 1000;
+    const S: any = res.series;
+    const fpk: number = Math.max(...S.fnh3) * 1000;
     if (m.peak.nh3 > 0.5)
       add(
         fpk > 60 ? 'critical' : 'serious',
@@ -239,8 +239,7 @@ export function dynamicFindings(res: any) {
         'Nitrification produces acid. Soft water with no water changes has nothing to buffer it, and the bacteria stall below pH 6.',
       );
     res.groups.forEach((g: any) => {
-      const dead = g.n0 - g.n + g.born;
-      const causes = Object.entries(g.deaths).sort((a, b) => (b[1] as any) - (a[1] as any));
+      const causes: [string, unknown][] = Object.entries(g.deaths).sort((a, b) => (b[1] as any) - (a[1] as any));
       if (g.n === 0)
         add(
           'critical',
@@ -280,10 +279,9 @@ export function dynamicFindings(res: any) {
     });
     if (!res.groups.length && !res.stands.length) add('info', 'Nothing in the tank yet.', '');
   } else {
-    const S = res.series;
-    const w = S.week.length;
-    const dr = S.moisture.filter((v: any) => v < 0.35).length,
-      wl = S.moisture.filter((v: any) => v > 1.05).length;
+    const S: any = res.series;
+    const dr: any = S.moisture.filter((v: any) => v < 0.35).length,
+      wl: any = S.moisture.filter((v: any) => v > 1.05).length;
     if (dr > 2)
       add(
         dr > 6 ? 'serious' : 'warn',
@@ -296,9 +294,9 @@ export function dynamicFindings(res: any) {
         `${wl} weeks of waterlogged soil.`,
         'Roots need air. Raised beds and grit fix heavy soil; sprinklers on clay make it worse.',
       );
-    const ap = Math.max(...S.aphids),
-      sl = Math.max(...S.slugs),
-      fg = Math.max(...S.fungal);
+    const ap: number = Math.max(...S.aphids),
+      sl: number = Math.max(...S.slugs),
+      fg: number = Math.max(...S.fungal);
     if (ap > 40)
       add(
         ap > 70 ? 'serious' : 'warn',
@@ -317,14 +315,14 @@ export function dynamicFindings(res: any) {
         `Disease pressure peaked at ${fmt(fg, 0)}/100.`,
         'Space plants, water the soil not the leaves, and keep tomatoes away from potatoes.',
       );
-    const nlow = S.nitrogen.findIndex((v: any) => v < 15);
+    const nlow: any = S.nitrogen.findIndex((v: any) => v < 15);
     if (nlow >= 0)
       add(
         'warn',
         `Soil nitrogen ran out in week ${nlow + 1}.`,
         'Side-dress heavy feeders mid-season, or interplant legumes.',
       );
-    const wk = Math.max(...S.weeds);
+    const wk: number = Math.max(...S.weeds);
     if (wk > 55)
       add(
         wk > 75 ? 'serious' : 'warn',
@@ -334,8 +332,8 @@ export function dynamicFindings(res: any) {
     if (res.plants.some((p: any) => p.sp.poll >= 0.5) && Math.max(...S.pollinators) < 40)
       add('serious', 'Few pollinators all season; bee-dependent crops set little fruit.', '');
     res.plants.forEach((p: any) => {
-      const pot = p.sp.yieldKg * p.n0;
-      const lost = Object.entries(p.lost).sort((a, b) => (b[1] as any) - (a[1] as any));
+      const pot: number = p.sp.yieldKg * p.n0;
+      const lost: [string, unknown][] = Object.entries(p.lost).sort((a, b) => (b[1] as any) - (a[1] as any));
       if (p.n === 0)
         add(
           'critical',
@@ -347,7 +345,7 @@ export function dynamicFindings(res: any) {
       if (p.bolted)
         add('warn', `${p.sp.name} bolted in the heat.`, 'Lettuce needs shade or a cooler month.');
       if (pot > 0 && p.n > 0) {
-        const f = p.Y / pot;
+        const f: number = p.Y / pot;
         if (f < 0.35)
           add(
             'serious',
@@ -364,8 +362,8 @@ export function dynamicFindings(res: any) {
   }
   return F;
 }
-export function renderLog() {
-  const box = $('#log');
+export function renderLog(): void {
+  const box: any = $('#log');
   box.replaceChildren();
   const res: any = state.result;
   if (!res || !res.events.length) {

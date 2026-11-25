@@ -9,12 +9,12 @@ export function billAquarium(res: AqResult, c: AqCond, book: PriceBook): Bill {
   const p: (key: string) => number = book.p;
   const S: AqSeries = res.series;
   const bill: Bill = emptyBill();
-  const V = c.volume,
-    b = p('build');
+  const V: number = c.volume,
+    b: number = p('build');
   const n: number = S.day.length;
   const years: number = n / 365;
-  const fp = (sp: any) => fishBase(sp) * book.scale,
-    kwh = p('kwh');
+  const fp = (sp: AqAnimal): number => fishBase(sp) * book.scale,
+    kwh: number = p('kwh');
   addSetup(bill, 'Tank, lid and stand', (40 + V * 1.2) * b, 12);
   addSetup(bill, 'Filter', ({ none: 0, sponge: 25, hob: 40, canister: 160 } as Record<string, number>)[c.filter] * b, 8);
   if (c.temp > ROOM_C) addSetup(bill, 'Heater', (25 + V * 0.1) * b, 4);
@@ -36,22 +36,22 @@ export function billAquarium(res: AqResult, c: AqCond, book: PriceBook): Bill {
     sum(res.stands || [], (st: AqStand) => st.count * 7 * book.scale),
     5,
   );
-  const U = 6 * Math.pow(V / 1000, 2 / 3) * 6;
-  const heatW = S.temp.map((T: number) => Math.max(0, T - ROOM_C) * U);
-  const pumpW = ({ none: 0, sponge: 3, hob: 6, canister: 15 } as Record<string, number>)[c.filter] + (c.airstone ? 3 : 0),
-    lightW = V * 0.18; // watts lost per °C through glass and surface
-  const elec = S.temp.map(
-      (T: number, i: number) => ((heatW[i] * 24 + pumpW * 24 + lightW * c.light) / 1000) * kwh,
-    ),
+  const U: number = 6 * Math.pow(V / 1000, 2 / 3) * 6;
+  const heatW: number[] = S.temp.map((T: number) => Math.max(0, T - ROOM_C) * U);
+  const pumpW: number = ({ none: 0, sponge: 3, hob: 6, canister: 15 } as Record<string, number>)[c.filter] + (c.airstone ? 3 : 0),
+    lightW: number = V * 0.18; // watts lost per °C through glass and surface
+  const elec: number[] = S.temp.map(
+    (T: number, i: number) => ((heatW[i] * 24 + pumpW * 24 + lightW * c.light) / 1000) * kwh,
+  ),
     cum = (a: number[]): number[] => {
-      let t = 0;
+      let t: number = 0;
       return a.map((v: number) => (t += v));
     };
-  const cE = cum(elec),
-    cF = cum(S.feed.map((f: number) => (f * p('fishfood')) / 10));
-  const day = book.scale / 30,
-    media = (({ none: 0, sponge: 5, hob: 25, canister: 30 } as Record<string, number>)[c.filter] * book.scale) / 365,
-    change = (V * c.wc) / 100 / 7;
+  const cE: number[] = cum(elec),
+    cF: number[] = cum(S.feed.map((f: number) => (f * p('fishfood')) / 10));
+  const day: number = book.scale / 30,
+    media: number = (({ none: 0, sponge: 5, hob: 25, canister: 30 } as Record<string, number>)[c.filter] * book.scale) / 365,
+    change: number = (V * c.wc) / 100 / 7;
   bill.runAt = (i: number): BillRow[] => [
     ['Electricity (heater, filter, light)', cE[i]],
     ['Food', cF[i]],
@@ -64,7 +64,7 @@ export function billAquarium(res: AqResult, c: AqCond, book: PriceBook): Bill {
     ['Test strips', 3 * day * (i + 1)],
     ['Filter media', media * (i + 1)],
   ];
-  bill.goodsAt = (i: number): Goods[] => [];
+  bill.goodsAt = (): Goods[] => [];
   bill.otherAt = (i: number): BillRow[] => [
     [
       'Young traded to the shop',

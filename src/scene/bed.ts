@@ -1,3 +1,4 @@
+import type { GardenPlant } from '../sim/types';
 import * as THREE from 'three';
 
 import { buildGardenPlant } from './crops';
@@ -10,14 +11,14 @@ import { canvasTex } from './texture';
 import { GP } from '../sim/lookup';
 import { state } from '../ui/state';
 
-export function buildBed() {
-  const A = state.cond.garden.area;
-  const wM = Math.sqrt(A * 2),
-    dM = wM / 2;
-  const k = 10 / Math.max(wM, 2);
+export function buildBed(): void {
+  const A: any = state.cond.garden.area;
+  const wM: number = Math.sqrt(A * 2),
+    dM: number = wM / 2;
+  const k: number = 10 / Math.max(wM, 2);
   stage.bedDims = { w: wM * k, d: dM * k, k };
   const { w, d } = stage.bedDims;
-  const maxH =
+  const maxH: number =
     Math.max(
       0.6,
       ...Object.keys(state.stock.garden)
@@ -26,7 +27,7 @@ export function buildBed() {
     ) * k;
   stage.dist = Math.max(w * 0.9, maxH * 1.6) + 4;
   stage.target.set(0, Math.min(2, maxH * 0.3) + 0.4, 0);
-  const skyG = new THREE.SphereGeometry(90, 24, 12);
+  const skyG: THREE.SphereGeometry = new THREE.SphereGeometry(90, 24, 12);
   skyG.setAttribute(
     'color',
     new THREE.Float32BufferAttribute(new Float32Array(skyG.attributes.position.count * 3), 3),
@@ -37,7 +38,7 @@ export function buildBed() {
   );
   stage.root.add(stage.sky);
   paintSky();
-  const ground = makeGround(170, Math.max(w, d) * 0.9 + 6, 46);
+  const ground: THREE.Mesh<THREE.PlaneGeometry, THREE.MeshStandardMaterial> = makeGround(170, Math.max(w, d) * 0.9 + 6, 46);
   ground.position.y = -0.02;
   stage.root.add(ground);
   stage.outdoorGround = ground;
@@ -47,7 +48,7 @@ export function buildBed() {
     [1, -1.2, 5.5, 1],
     [-1.25, 0.6, 3.6, 2],
   ].forEach(([sx, sz, h, ti]) => {
-    const tr = makeTree(h * Math.max(1, w / 10), ti);
+    const tr: THREE.Group = makeTree(h * Math.max(1, w / 10), ti);
     tr.position.set(sx * (w / 2 + R(5, 8)), 0, sz * (d / 2 + R(4, 7)));
     tr.rotation.y = stage.rng() * 6.28;
     stage.root.add(tr);
@@ -60,13 +61,13 @@ export function buildBed() {
       (x: any, z: number) => Math.abs(x) < w / 2 + 0.5 && Math.abs(z) < d / 2 + 0.5,
     )),
   );
-  const woodT = canvasTex(
+  const woodT: THREE.CanvasTexture = canvasTex(
     256,
     64,
     (x: any, W: number, H: number) => {
       x.fillStyle = '#8a6a48';
       x.fillRect(0, 0, W, H);
-      for (let i = 0; i < 60; i++) {
+      for (let i: number = 0; i < 60; i++) {
         x.strokeStyle = ['#6f5236', '#9c7a55', '#7a5a3c'][i % 3];
         x.globalAlpha = 0.5;
         x.lineWidth = 1 + stage.rng() * 2;
@@ -79,21 +80,21 @@ export function buildBed() {
     },
     [2, 1],
   );
-  const bedT = state.cond.garden.bed || 'ground';
-  const wm =
+  const bedT: any = state.cond.garden.bed || 'ground';
+  const wm: THREE.MeshStandardMaterial =
     bedT === 'container'
       ? new THREE.MeshStandardMaterial({ color: col('#b8643a'), roughness: 0.9 })
       : new THREE.MeshStandardMaterial({ map: woodT, roughness: 0.85 });
-  const t = bedT === 'ground' ? 0.06 : 0.22,
-    hB = bedT === 'ground' ? 0.14 : bedT === 'container' ? 0.55 : 0.7;
+  const t: number = bedT === 'ground' ? 0.06 : 0.22,
+    hB: number = bedT === 'ground' ? 0.14 : bedT === 'container' ? 0.55 : 0.7;
   [
     [w + 2 * t, t, 0, d / 2 + t / 2, 0],
     [w + 2 * t, t, 0, -d / 2 - t / 2, 0],
     [t, d, w / 2 + t / 2, 0, 1],
     [t, d, -w / 2 - t / 2, 0, 1],
   ].forEach(([sw, sd, x, z]) => {
-    for (let b = 0; b < 2; b++) {
-      const m = new THREE.Mesh(new THREE.BoxGeometry(sw, hB / 2 - 0.02, sd), wm);
+    for (let b: number = 0; b < 2; b++) {
+      const m: THREE.Mesh<THREE.BoxGeometry, THREE.MeshStandardMaterial> = new THREE.Mesh(new THREE.BoxGeometry(sw, hB / 2 - 0.02, sd), wm);
       m.position.set(x, (b * hB) / 2 + hB / 4, z);
       m.castShadow = m.receiveShadow = true;
       stage.root.add(m);
@@ -105,29 +106,29 @@ export function buildBed() {
     [-1, 1],
     [-1, -1],
   ].forEach(([sx, sz]) => {
-    const p = new THREE.Mesh(new THREE.BoxGeometry(t * 1.4, hB + 0.12, t * 1.4), wm);
+    const p: THREE.Mesh<THREE.BoxGeometry, THREE.MeshStandardMaterial> = new THREE.Mesh(new THREE.BoxGeometry(t * 1.4, hB + 0.12, t * 1.4), wm);
     p.position.set(sx * (w / 2 + t / 2), (hB + 0.12) / 2, sz * (d / 2 + t / 2));
     p.castShadow = true;
     stage.root.add(p);
   });
-  const sg = new THREE.PlaneGeometry(w, d, 40, 20);
+  const sg: THREE.PlaneGeometry = new THREE.PlaneGeometry(w, d, 40, 20);
   sg.rotateX(-Math.PI / 2);
-  const sp = sg.attributes.position;
-  const sc = [];
-  const mulch = state.cond.garden.mulch;
-  const palette = (
+  const sp: THREE.BufferAttribute | THREE.InterleavedBufferAttribute = sg.attributes.position;
+  const sc: any[] = [];
+  const mulch: any = state.cond.garden.mulch;
+  const palette: THREE.Color[] = (
     mulch
       ? ['#a8824d', '#b9955e', '#8f6a3e', '#c49a62']
       : ['#3e2b1c', '#4a3423', '#33241a', '#55402c']
   ).map(col);
-  for (let i = 0; i < sp.count; i++) {
+  for (let i: number = 0; i < sp.count; i++) {
     sp.setY(
       i,
       sp.getY(i) +
         stage.rng() * 0.07 +
         0.03 * Math.sin(sp.getX(i) * 3.1) * Math.cos(sp.getZ(i) * 2.7),
     );
-    const c = palette[Math.floor(stage.rng() * 4)];
+    const c: THREE.Color = palette[Math.floor(stage.rng() * 4)];
     sc.push(c.r, c.g, c.b);
   }
   sg.setAttribute('color', new THREE.Float32BufferAttribute(sc, 3));
@@ -137,8 +138,8 @@ export function buildBed() {
   stage.soil.receiveShadow = true;
   stage.root.add(stage.soil);
   {
-    const cl = [];
-    for (let i = 0; i < Math.round(w * d * 6); i++)
+    const cl: any[] = [];
+    for (let i: number = 0; i < Math.round(w * d * 6); i++)
       cl.push({
         geo: unit.lowsph(),
         color: mulch ? ['#9a7646', '#b48c58'][i % 2] : ['#3a281b', '#4d3726', '#2e2016'][i % 3],
@@ -154,15 +155,15 @@ export function buildBed() {
           mulch ? R(0.02, 0.04) : R(0.03, 0.06),
         ),
       });
-    const cm = new THREE.Mesh(merge(cl), vmat({ roughness: 1, side: THREE.FrontSide }));
+    const cm: THREE.Mesh<THREE.BufferGeometry, THREE.MeshStandardMaterial> = new THREE.Mesh(merge(cl), vmat({ roughness: 1, side: THREE.FrontSide }));
     cm.receiveShadow = true;
     stage.root.add(cm);
   }
   {
-    const cv = state.cond.garden.cover || 'none';
+    const cv: any = state.cond.garden.cover || 'none';
     if (cv === 'mesh' || cv === 'both') {
-      const hoopH = Math.min(1.6, maxH * 0.9 + 0.4);
-      const mg = new THREE.CylinderGeometry(
+      const hoopH: number = Math.min(1.6, maxH * 0.9 + 0.4);
+      const mg: THREE.CylinderGeometry = new THREE.CylinderGeometry(
         d / 2 + 0.1,
         d / 2 + 0.1,
         w + 0.2,
@@ -174,7 +175,7 @@ export function buildBed() {
       );
       mg.rotateZ(Math.PI / 2);
       mg.scale(1, hoopH / (d / 2 + 0.1), 1);
-      const mesh = new THREE.Mesh(
+      const mesh: THREE.Mesh<THREE.CylinderGeometry, THREE.MeshStandardMaterial> = new THREE.Mesh(
         mg,
         new THREE.MeshStandardMaterial({
           color: 0xf4f6f2,
@@ -189,13 +190,13 @@ export function buildBed() {
       stage.root.add(mesh);
     }
     if (cv === 'fence' || cv === 'both') {
-      const deer = (state.cond.garden.wildlife || 'low') === 'deer';
-      const fh = deer ? 2.2 : 1.1,
-        m = 0.9,
-        fx = w / 2 + m,
-        fz = d / 2 + m;
-      const pm = new THREE.MeshStandardMaterial({ map: woodT, roughness: 0.9 });
-      const wire = new THREE.MeshStandardMaterial({
+      const deer: boolean = (state.cond.garden.wildlife || 'low') === 'deer';
+      const fh: number = deer ? 2.2 : 1.1,
+        m: number = 0.9,
+        fx: number = w / 2 + m,
+        fz: number = d / 2 + m;
+      const pm: THREE.MeshStandardMaterial = new THREE.MeshStandardMaterial({ map: woodT, roughness: 0.9 });
+      const wire: THREE.MeshStandardMaterial = new THREE.MeshStandardMaterial({
         color: 0x8a8f88,
         transparent: true,
         opacity: 0.35,
@@ -208,14 +209,14 @@ export function buildBed() {
         [fx, 0, 2 * fz, Math.PI / 2],
         [-fx, 0, 2 * fz, Math.PI / 2],
       ].forEach(([x, z, len, ry]) => {
-        const pane = new THREE.Mesh(new THREE.PlaneGeometry(len, fh), wire);
+        const pane: THREE.Mesh<THREE.PlaneGeometry, THREE.MeshStandardMaterial> = new THREE.Mesh(new THREE.PlaneGeometry(len, fh), wire);
         pane.position.set(x, fh / 2, z);
         pane.rotation.y = ry;
         stage.root.add(pane);
-        const nP = Math.max(2, Math.round(len / 1.6));
-        for (let i = 0; i <= nP; i++) {
-          const post = new THREE.Mesh(new THREE.BoxGeometry(0.08, fh + 0.1, 0.08), pm);
-          const tt = -len / 2 + (i * len) / nP;
+        const nP: number = Math.max(2, Math.round(len / 1.6));
+        for (let i: number = 0; i <= nP; i++) {
+          const post: THREE.Mesh<THREE.BoxGeometry, THREE.MeshStandardMaterial> = new THREE.Mesh(new THREE.BoxGeometry(0.08, fh + 0.1, 0.08), pm);
+          const tt: number = -len / 2 + (i * len) / nP;
           post.position.set(x + (ry ? 0 : tt), (fh + 0.1) / 2, z + (ry ? tt : 0));
           post.castShadow = true;
           stage.root.add(post);
@@ -223,53 +224,53 @@ export function buildBed() {
       });
     }
   }
-  const sb = new THREE.Mesh(
+  const sb: THREE.Mesh<THREE.BoxGeometry, THREE.MeshStandardMaterial> = new THREE.Mesh(
     new THREE.BoxGeometry(w, hB - 0.1, d),
     new THREE.MeshStandardMaterial({ color: col('#5a3d24') }),
   );
   sb.position.y = (hB - 0.1) / 2;
   stage.root.add(sb);
   // plants laid out in rows
-  const entries = Object.entries(state.stock.garden).filter(([id, n]) => GP[id] && (n as any) > 0);
-  const hasSupport = entries.some(([id]) => GP[id].tags.includes('support'));
-  const cap = (id: string) =>
+  const entries: [string, unknown][] = Object.entries(state.stock.garden).filter(([id, n]) => GP[id] && (n as any) > 0);
+  const hasSupport: boolean = entries.some(([id]) => GP[id].tags.includes('support'));
+  const cap = (id: string): number =>
     Math.min((state.stock.garden as any)[id], GP[id].area >= 0.8 ? 6 : GP[id].area >= 0.3 ? 10 : 18);
-  const total = entries.reduce((s, [id]) => s + cap(id), 0);
-  let placed = 0;
-  const cols = Math.max(1, Math.ceil(Math.sqrt(total * (w / d)))),
-    rows = Math.max(1, Math.ceil(total / cols));
+  const total: number = entries.reduce((s, [id]) => s + cap(id), 0);
+  let placed: number = 0;
+  const cols: number = Math.max(1, Math.ceil(Math.sqrt(total * (w / d)))),
+    rows: number = Math.max(1, Math.ceil(total / cols));
   entries
     .sort((a, b) => GP[b[0]].h - GP[a[0]].h)
-    .forEach(([id, n]) => {
-      const sp = GP[id];
-      const mat = (speciesMat['g:' + id] = foliageMat(sp.h, {
+    .forEach(([id]) => {
+      const sp: GardenPlant = GP[id];
+      const mat: THREE.MeshStandardMaterial = (speciesMat['g:' + id] = foliageMat(sp.h, {
         amp: 0.02 + sp.h * 0.025,
         freq: 1.2 + 0.6 / (sp.h + 0.3),
         roughness: 0.75,
         shape: LEAF_SHAPE[id] || 'ovate',
       }));
-      const fm = vmat({ roughness: 0.5 }),
-        flm = vmat({ roughness: 0.6 });
-      for (let i = 0; i < cap(id); i++) {
-        const r = Math.floor(placed / cols),
-          c = placed % cols;
+      const fm: THREE.MeshStandardMaterial = vmat({ roughness: 0.5 }),
+        flm: THREE.MeshStandardMaterial = vmat({ roughness: 0.6 });
+      for (let i: number = 0; i < cap(id); i++) {
+        const r: number = Math.floor(placed / cols),
+          c: number = placed % cols;
         placed++;
-        const x = -w / 2 + (c + 0.5) * (w / cols) + R(-0.15, 0.15),
-          z = -d / 2 + (r + 0.5) * (d / rows) + R(-0.15, 0.15);
-        const built = buildGardenPlant(id, i % 3, { hasSupport, bolted: false });
-        const g = new THREE.Group();
-        const fo = new THREE.Mesh(built.foliage, mat);
+        const x: number = -w / 2 + (c + 0.5) * (w / cols) + R(-0.15, 0.15),
+          z: number = -d / 2 + (r + 0.5) * (d / rows) + R(-0.15, 0.15);
+        const built: any = buildGardenPlant(id, i % 3, { hasSupport, bolted: false });
+        const g: THREE.Group = new THREE.Group();
+        const fo: THREE.Mesh<any, THREE.MeshStandardMaterial> = new THREE.Mesh(built.foliage, mat);
         fo.castShadow = true;
         g.add(fo);
         if (built.fruit) {
-          const fr = new THREE.Mesh(built.fruit, fm);
+          const fr: THREE.Mesh<any, THREE.MeshStandardMaterial> = new THREE.Mesh(built.fruit, fm);
           fr.castShadow = true;
           fr.visible = false;
           g.add(fr);
           g.userData.fruit = fr;
         }
         if (built.flower) {
-          const fl = new THREE.Mesh(built.flower, flm);
+          const fl: THREE.Mesh<any, THREE.MeshStandardMaterial> = new THREE.Mesh(built.flower, flm);
           fl.visible = false;
           g.add(fl);
           g.userData.flower = fl;
@@ -285,15 +286,15 @@ export function buildBed() {
       }
     });
   // weather & fauna
-  for (let i = 0; i < 5; i++) {
-    const parts = [];
-    for (let j = 0; j < 6; j++)
+  for (let i: number = 0; i < 5; i++) {
+    const parts: any[] = [];
+    for (let j: number = 0; j < 6; j++)
       parts.push({
         geo: unit.sph(),
         m: M(R(-2.5, 2.5), R(-0.3, 0.6), R(-1, 1), 0, 0, 0, R(1.2, 2.4), R(0.8, 1.4), R(1, 1.8)),
         color: '#ffffff',
       });
-    const cl = new THREE.Mesh(
+    const cl: THREE.Mesh<THREE.BufferGeometry, THREE.MeshStandardMaterial> = new THREE.Mesh(
       merge(parts),
       vmat({ transparent: true, opacity: 0.85, roughness: 1, fog: false }),
     );
@@ -302,12 +303,12 @@ export function buildBed() {
     stage.root.add(cl);
     stage.clouds.push(cl);
   }
-  const rg = new THREE.BufferGeometry();
-  const rp = new Float32Array(300 * 6);
-  for (let i = 0; i < 300; i++) {
-    const x = R(-w, w) * 1.5,
-      y = R(0, 12),
-      z = R(-d, d) * 1.5;
+  const rg: THREE.BufferGeometry = new THREE.BufferGeometry();
+  const rp: Float32Array<ArrayBuffer> = new Float32Array(300 * 6);
+  for (let i: number = 0; i < 300; i++) {
+    const x: number = R(-w, w) * 1.5,
+      y: number = R(0, 12),
+      z: number = R(-d, d) * 1.5;
     rp.set([x, y, z, x, y + 0.5, z], i * 6);
   }
   rg.setAttribute('position', new THREE.BufferAttribute(rp, 3));
@@ -319,14 +320,14 @@ export function buildBed() {
   stage.root.add(stage.particles.rain);
   stage.particles.snow = snowPoints(Math.max(w, d) * 1.6);
   stage.root.add(stage.particles.snow);
-  for (let i = 0; i < 14; i++) {
-    const parts = [
+  for (let i: number = 0; i < 14; i++) {
+    const parts: any = [
       { geo: unit.sph(), m: M(0, 0, 0, 0, 0, 0, 0.09, 0.07, 0.07), color: '#f2c53d' },
       { geo: unit.sph(), m: M(-0.03, 0, 0, 0, 0, 0, 0.05, 0.072, 0.072), color: '#222222' },
       { geo: unit.sph(), m: M(0.08, 0, 0, 0, 0, 0, 0.045), color: '#222222' },
     ];
-    const b = new THREE.Mesh(merge(parts), vmat());
-    const wing = new THREE.Mesh(
+    const b: THREE.Mesh<THREE.BufferGeometry, THREE.MeshStandardMaterial> = new THREE.Mesh(merge(parts), vmat());
+    const wing: THREE.Mesh<any, THREE.MeshStandardMaterial> = new THREE.Mesh(
       unit.disc(),
       new THREE.MeshStandardMaterial({
         color: 0xffffff,

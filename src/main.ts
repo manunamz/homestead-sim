@@ -9,8 +9,8 @@ import { wire } from './ui/wire';
 
 wire();
 
-// ---------- boot ----------
-function start(data: any) {
+// boot
+function start(data: any): void {
   if (data && data.cond) {
     Object.assign(state, {
       cond: data.cond,
@@ -22,8 +22,8 @@ function start(data: any) {
     });
   }
   Scene3D.init();
-  const h = location.hash.replace('#', '');
-  const mode = MODES[h] ? h : (data && data.mode) || 'garden';
+  const h: string = location.hash.replace('#', '');
+  const mode: any = MODES[h] ? h : (data && data.mode) || 'garden';
   if (!state.cond.pasture) state.cond.pasture = defaults(PASTURE_CONDITIONS);
   if (!state.stock.pasture) state.stock.pasture = {};
   if (!state.order.pasture) state.order.pasture = [];
@@ -45,7 +45,7 @@ function start(data: any) {
     state.order.pasture = [...Object.keys(PASTURE_PRESETS[0].stock)];
   }
   setMode(mode);
-  const pi = MD().presets.findIndex(
+  const pi: any = MD().presets.findIndex(
     (p: any) => JSON.stringify(p.stock) === JSON.stringify((state.stock as any)[mode]),
   );
   if (pi >= 0) {
@@ -63,6 +63,8 @@ try {
     weeks: state.weeks,
     seed: state.seed,
   }));
-} catch (e) {}
+} catch (err) {
+  console.warn('the page cannot keep its state through an update', err);
+}
 if ((window as any).claude?.hot?.ready) (window as any).claude.hot.ready(start);
 else start((window as any).claude?.hot?.data);

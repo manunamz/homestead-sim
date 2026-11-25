@@ -6,8 +6,8 @@ import { $, el } from './dom';
 import { afterChange } from './run';
 import { MD, colorFor, isAq, isPa, speciesOf, state } from './state';
 
-// ---------- roster & picker ----------
-function reqText(sp: any) {
+// roster & picker
+function reqText(sp: any): string {
   if (isPa())
     return `${sp.au} animal units · ${sp.dm} kg grass/day · group of ${sp.social}+ · ${sp.cold} to ${sp.heat} °C${sp.coop ? ' · needs a coop' : sp.shelter ? ' · needs shelter' : ''}${sp.guard && !sp.alarm ? ' · guardian' : ''}`;
   if (isAq()) {
@@ -17,12 +17,12 @@ function reqText(sp: any) {
   }
   return `${sp.sun} h sun · ${sp.water < 0.45 ? 'dry' : sp.water < 0.65 ? 'moderate' : 'moist'} soil · pH ${sp.ph[0]}–${sp.ph[1]} · ${sp.mat} wk${sp.frost >= 0 ? ' · frost-tender' : ''}${sp.poll >= 0.5 ? ' · needs bees' : ''}${sp.n < 0 ? ' · fixes N' : sp.n >= 3 ? ' · heavy feeder' : ''}`;
 }
-export function allStocked() {
+export function allStocked(): any {
   return isAq() ? { ...state.stock.aquarium, ...state.plants.aquarium } : state.stock[state.mode];
 }
-function setCount(id: string, n: number) {
+function setCount(id: string, n: number): void {
   n = Math.max(0, Math.min(400, Math.round(n) || 0));
-  const bag = isAq() && AQ_P[id] ? state.plants.aquarium : state.stock[state.mode];
+  const bag: any = isAq() && AQ_P[id] ? state.plants.aquarium : state.stock[state.mode];
   if (n === 0) {
     delete bag[id];
     state.order[state.mode] = state.order[state.mode].filter((x: any) => x !== id);
@@ -33,23 +33,23 @@ function setCount(id: string, n: number) {
   renderRoster();
   afterChange();
 }
-function defaultCount(sp: any) {
+function defaultCount(sp: any): number {
   if (isPa()) return sp.id === 'hen' ? 6 : sp.id === 'sheep' ? 6 : Math.max(1, sp.social);
   if (isAq()) return sp.cm !== undefined ? Math.max(1, sp.school) : sp.floating ? 3 : 2;
   return Math.max(1, Math.min(20, Math.round(0.6 / sp.area)));
 }
-export function renderRoster() {
-  const r = $('#roster');
+export function renderRoster(): void {
+  const r: any = $('#roster');
   r.replaceChildren();
-  const bag = allStocked();
-  const ids = state.order[state.mode].filter((id: any) => bag[id] > 0);
+  const bag: any = allStocked();
+  const ids: any = state.order[state.mode].filter((id: any) => bag[id] > 0);
   $('#roster-title').textContent = MD().rosterTitle;
   $('#roster-count').textContent = `${ids.length} species`;
   if (!ids.length) r.append(el('div', { class: 'empty', text: MD().empty }));
   ids.forEach((id: any) => {
-    const sp = speciesOf(id);
-    const n = bag[id];
-    const inp = el('input', {
+    const sp: any = speciesOf(id);
+    const n: any = bag[id];
+    const inp: any = el('input', {
       type: 'number',
       min: 0,
       max: 400,
@@ -70,14 +70,14 @@ export function renderRoster() {
             type: 'button',
             text: '−',
             'aria-label': 'fewer',
-            onclick: () => setCount(id, n - 1),
+            onclick: (): void => setCount(id, n - 1),
           }),
           inp,
           el('button', {
             type: 'button',
             text: '+',
             'aria-label': 'more',
-            onclick: () => setCount(id, n + 1),
+            onclick: (): void => setCount(id, n + 1),
           }),
         ),
         el('button', {
@@ -85,14 +85,14 @@ export function renderRoster() {
           type: 'button',
           text: '×',
           'aria-label': 'remove ' + sp.name,
-          onclick: () => setCount(id, 0),
+          onclick: (): void => setCount(id, 0),
         }),
       ),
     );
   });
-  const pk = $('#picker');
+  const pk: any = $('#picker');
   pk.replaceChildren();
-  const AQ_GROUPS = [
+  const AQ_GROUPS: string[] = [
     'Tetras & rasboras',
     'Barbs, danios & minnows',
     'Livebearers',
@@ -105,14 +105,14 @@ export function renderRoster() {
     'Shrimp & crayfish',
     'Snails',
   ];
-  const AQP_GROUPS = [
+  const AQP_GROUPS: string[] = [
     'Epiphytes & mosses',
     'Rooted plants',
     'Stem plants',
     'Floating plants',
     'Carpets',
   ];
-  const PA_GROUPS = [
+  const PA_GROUPS: string[] = [
     'Cattle',
     'Sheep & goats',
     'Camelids',
@@ -122,15 +122,15 @@ export function renderRoster() {
     'Small stock',
     'Guardians & helpers',
   ];
-  const groups = isAq()
-    ? [
-        ...AQ_GROUPS.map(g => [g, AQ_ANIMALS.filter(a => a.grp === g)]),
-        ...AQP_GROUPS.map(g => ['Plants: ' + g, AQ_PLANTS.filter(p => p.grp === g)]),
-      ]
-    : isPa()
-      ? PA_GROUPS.map(g => [g, PASTURE_ANIMALS.filter(a => a.grp === g)])
-      : GARDEN_GROUPS.map(g => [g, GARDEN_PLANTS.filter(p => p.grp === g)]);
-  const search = el('input', {
+  const groups: any = isAq()
+                     ? [
+                       ...AQ_GROUPS.map(g => [g, AQ_ANIMALS.filter(a => a.grp === g)]),
+                       ...AQP_GROUPS.map(g => ['Plants: ' + g, AQ_PLANTS.filter(p => p.grp === g)]),
+                     ]
+                     : isPa()
+                     ? PA_GROUPS.map(g => [g, PASTURE_ANIMALS.filter(a => a.grp === g)])
+                     : GARDEN_GROUPS.map(g => [g, GARDEN_PLANTS.filter(p => p.grp === g)]);
+  const search: any = el('input', {
     type: 'search',
     id: 'picker-search',
     placeholder: MD().search,
@@ -139,25 +139,25 @@ export function renderRoster() {
   });
   search.addEventListener('input', () => {
     state.search = search.value;
-    const q = search.value.trim().toLowerCase();
+    const q: any = search.value.trim().toLowerCase();
     pk.querySelectorAll('.chip').forEach((c: any) => {
       c.hidden = !!q && !c.dataset.name.includes(q);
     });
     pk.querySelectorAll('.group-title').forEach((t: any) => {
-      let any = false;
-      let n = t.nextElementSibling;
+      let any: boolean = false;
+      const n: any = t.nextElementSibling;
       if (n) any = [...n.children].some(c => !c.hidden);
       t.hidden = !any;
       if (n) n.hidden = !any;
     });
   });
   pk.append(search);
-  groups.forEach(([title, list]) => {
+  groups.forEach(([title, list]: any) => {
     if (!list.length) return;
     pk.append(el('div', { class: 'group-title', text: title }));
-    const chips = el('div', { class: 'chips' });
+    const chips: any = el('div', { class: 'chips' });
     (list as any).forEach((sp: any) => {
-      const inBag = bag[sp.id] > 0;
+      const inBag: boolean = bag[sp.id] > 0;
       chips.append(
         el(
           'button',
@@ -167,7 +167,7 @@ export function renderRoster() {
             'data-in': inBag ? '1' : '0',
             'data-name': sp.name.toLowerCase(),
             title: sp.note + '\n' + reqText(sp),
-            onclick: () => {
+            onclick: (): void => {
               if (inBag) setCount(sp.id, 0);
               else setCount(sp.id, defaultCount(sp));
             },

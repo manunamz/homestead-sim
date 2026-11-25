@@ -17,13 +17,13 @@ import { applySimple, setSimple } from './simple';
 import { MD, MODES, state } from './state';
 import { isFull, setFull } from './viewer';
 
-export function wire() {
+export function wire(): void {
   $('#preset').addEventListener('change', () => {
-    const p = MD().presets[$('#preset').value];
+    const p: any = MD().presets[$('#preset').value];
     $('#preset-blurb').textContent = p ? p.blurb : '';
   });
   $('#preset-load').addEventListener('click', () => {
-    const p = MD().presets[$('#preset').value];
+    const p: any = MD().presets[$('#preset').value];
     if (!p) return;
     loadPreset(p);
   });
@@ -86,7 +86,7 @@ export function wire() {
   });
   $('#speed').addEventListener('input', () => setSpeed(Number($('#speed').value)));
   $('#money-more').addEventListener('click', () => {
-    const p = document.querySelector('.money-panel');
+    const p: Element | null = document.querySelector('.money-panel');
     p!.scrollIntoView({ behavior: 'smooth', block: 'start' });
   });
   $('#fs-speed').addEventListener('click', (e: any) => {
@@ -102,7 +102,7 @@ export function wire() {
     .querySelectorAll('.modes button')
     .forEach((b: any) => b.addEventListener('click', () => setMode(b.dataset.mode)));
   window.addEventListener('hashchange', () => {
-    const h = location.hash.replace('#', '');
+    const h: string = location.hash.replace('#', '');
     if (MODES[h] && h !== state.mode) setMode(h);
   });
 }

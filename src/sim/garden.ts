@@ -1,4 +1,4 @@
-import type { Counts, Fx, GardenCond, GardenResult, GardenSeries, GardenStand, SimEvent } from './types';
+import type { Climate, Counts, Fx, GardenCond, GardenPlant, GardenResult, GardenSeries, GardenStand, Rng, SimEvent, Soil } from './types';
 import { CLIMATES, SOILS } from '../data/garden';
 import { BER_CROPS, DIRECT_SOWN, FRUITSET, GERM, PEST2 } from './garden-crops';
 import { GP } from './lookup';
@@ -6,43 +6,49 @@ import { binom, clamp, mulberry32, plural, rangeGap } from './util';
 
 // 'Weaner pig (to finish)' → 'Weaner pigs'
 
-// ---------- GARDEN ----------
-const WEATHER_OFFSET = 57;
+// GARDEN
+const WEATHER_OFFSET: number = 57;
+/** A stand an animal might eat, weighted by number and appeal. */
+interface Bite {
+  p: GardenStand;
+  wgt: number;
+}
+
 export function simulateGarden(cond: GardenCond, stock: Counts, weeks: number, seed: number): GardenResult {
-  const rng = mulberry32((seed || 1) + 99);
-  const wrng = mulberry32((seed || 1) + WEATHER_OFFSET);
-  const cl0 = CLIMATES[cond.climate],
-    soil = SOILS[cond.soil],
-    bed = cond.area;
-  const humAdj = ({ dry: -0.2, normal: 0, humid: 0.2 } as Record<string, number>)[cond.humidity || 'normal'];
-  const cl = { ...cl0, humidity: clamp(cl0.humidity + humAdj!, 0.1, 0.95) };
-  const cloudF = ({ sunny: 1, mixed: 0.82, overcast: 0.6 } as Record<string, number>)[cond.cloud || 'sunny'];
-  const sc = cond.scenario || 'none';
-  const L = Math.min(cl.frostFree, 40);
-  const habitatBase = ({ low: 20, med: 45, high: 70 } as Record<string, number>)[cond.habitat];
+  const rng: Rng = mulberry32((seed || 1) + 99);
+  const wrng: Rng = mulberry32((seed || 1) + WEATHER_OFFSET);
+  const cl0: Climate = CLIMATES[cond.climate],
+    soil: Soil = SOILS[cond.soil],
+    bed: number = cond.area;
+  const humAdj: number = ({ dry: -0.2, normal: 0, humid: 0.2 } as Record<string, number>)[cond.humidity || 'normal'];
+  const cl: Climate = { ...cl0, humidity: clamp(cl0.humidity + humAdj!, 0.1, 0.95) };
+  const cloudF: number = ({ sunny: 1, mixed: 0.82, overcast: 0.6 } as Record<string, number>)[cond.cloud || 'sunny'];
+  const sc: string = cond.scenario || 'none';
+  const L: number = Math.min(cl.frostFree, 40);
+  const habitatBase: number = ({ low: 20, med: 45, high: 70 } as Record<string, number>)[cond.habitat];
   const plants: GardenStand[] = Object.entries(stock)
-    .filter(([id, n]) => n > 0 && GP[id])
-    .map(([id, n]) => {
-      const sp = GP[id];
-      return {
-        sp,
-        n,
-        n0: n,
-        B: sp.tags.includes('perennial') ? 0.4 : 0.06,
-        H: 0.9,
-        Y: 0,
-        area: sp.area,
-        bolted: false,
-        top: '',
-        lost: {},
-        harvestLogged: false,
-        p2: PEST2(sp),
-        germ: GERM(sp),
-        succ: 1,
-        pf2: 1,
-      };
-    });
-  const S = {
+                                      .filter(([id, n]) => n > 0 && GP[id])
+                                      .map(([id, n]) => {
+                                        const sp: GardenPlant = GP[id];
+                                        return {
+                                          sp,
+                                          n,
+                                          n0: n,
+                                          B: sp.tags.includes('perennial') ? 0.4 : 0.06,
+                                          H: 0.9,
+                                          Y: 0,
+                                          area: sp.area,
+                                          bolted: false,
+                                          top: '',
+                                          lost: {},
+                                          harvestLogged: false,
+                                          p2: PEST2(sp),
+                                          germ: GERM(sp),
+                                          succ: 1,
+                                          pf2: 1,
+                                        };
+                                      });
+  const S: Record<string, number> = {
     M: 0.75,
     N: ({ none: 25, some: 55, lots: 90 } as Record<string, number>)[cond.compost],
     P: habitatBase! * 0.6,
@@ -55,19 +61,18 @@ export function simulateGarden(cond: GardenCond, stock: Counts, weeks: number, s
     FB: 6,
     Ts: cl.spring - 2,
   };
-  const bedT = cond.bed || 'ground',
-    plan = cond.planting || 'calendar',
-    cover = cond.cover || 'none',
-    mesh = cover === 'mesh' || cover === 'both',
-    fence = cover === 'fence' || cover === 'both',
-    wild = cond.wildlife || 'low';
-  const soilCap =
+  const bedT: string = cond.bed || 'ground',
+    plan: string = cond.planting || 'calendar',
+    cover: string = cond.cover || 'none',
+    mesh: boolean = cover === 'mesh' || cover === 'both',
+    fence: boolean = cover === 'fence' || cover === 'both',
+    wild: string = cond.wildlife || 'low';
+  const soilCap: number =
     soil.cap *
     (1 + ({ none: 0, some: 0.15, lots: 0.3 } as Record<string, number>)[cond.compost]!) *
     ({ ground: 1, raised: 0.9, container: 0.55 } as Record<string, number>)[bedT]!;
-  const drainB = ({ ground: 0, raised: 0.25, container: 0.4 } as Record<string, number>)[bedT];
-  const sowWeek = cl.frostFree < 40 ? 2 : 0;
-  let plantedOut = false;
+  const drainB: number = ({ ground: 0, raised: 0.25, container: 0.4 } as Record<string, number>)[bedT];
+  const sowWeek: number = cl.frostFree < 40 ? 2 : 0;
   const series: GardenSeries = {
     week: [],
     yield: [],
@@ -111,7 +116,7 @@ export function simulateGarden(cond: GardenCond, stock: Counts, weeks: number, s
       ev(w, type, text);
     }
   };
-  const okWeeks = {
+  const okWeeks: Counts = {
     moisture: 0,
     aphids: 0,
     fungal: 0,
@@ -120,20 +125,20 @@ export function simulateGarden(cond: GardenCond, stock: Counts, weeks: number, s
     pollinators: 0,
     weeds: 0,
   };
-  const needBees = plants.some(p => p.sp.poll >= 0.5);
-  let seasonOver = false,
-    aliveAtSeasonEnd = null,
-    prevM = 0.75,
-    swing = 0;
-  for (let w = 0; w < weeks; w++) {
+  const needBees: boolean = plants.some(p => p.sp.poll >= 0.5);
+  let seasonOver: boolean = false,
+    aliveAtSeasonEnd: number | null = null,
+    prevM: number = 0.75,
+    swing: number = 0;
+  for (let w: number = 0; w < weeks; w++) {
     // weather
-    let T =
+    let T: number =
       w <= L
         ? cl.spring + (cl.peak - cl.spring) * Math.sin((Math.PI * w) / L)
         : cl.spring - (w - L) * 1.2;
     T += (wrng() - 0.5) * 5 + (cond.tempShift || 0) - (1 - cloudF!) * 3;
-    let rainMul = 1,
-      sunEff = cond.sun * cloudF!;
+    let rainMul: number = 1,
+      sunEff: number = cond.sun * cloudF!;
     if (sc === 'drought' && w >= 8 && w <= 18) {
       rainMul = 0.05;
       T += 3;
@@ -152,7 +157,7 @@ export function simulateGarden(cond: GardenCond, stock: Counts, weeks: number, s
       T -= 4;
       once('sc', w, 'warn', 'Cold spring: slow starts');
     }
-    let Tmin = T - 6 + (wrng() - 0.5) * 3;
+    let Tmin: number = T - 6 + (wrng() - 0.5) * 3;
     if (sc === 'latefrost' && w === 3) {
       Tmin = Math.min(Tmin, -3);
       ev(w, 'bad', 'Late frost, a hard one');
@@ -162,8 +167,8 @@ export function simulateGarden(cond: GardenCond, stock: Counts, weeks: number, s
       ev(w, 'bad', 'Late spring frost');
     }
     if (w > L && cl.frostFree < 40 && Tmin < 0) once('autumnfrost', w, 'bad', 'First autumn frost');
-    let rain = cond.rain * rainMul * Math.exp((wrng() - 0.5) * 1.1);
-    const r = wrng();
+    let rain: number = cond.rain * rainMul * Math.exp((wrng() - 0.5) * 1.1);
+    const r: number = wrng();
     if (r < 0.08 && rainMul >= 1) {
       rain *= 2.6;
       ev(w, 'warn', `Storm week: ${Math.round(rain)} mm`, { fx: 'storm' });
@@ -171,17 +176,17 @@ export function simulateGarden(cond: GardenCond, stock: Counts, weeks: number, s
     if (T > 33 && sc !== 'heatwave')
       once('heat' + Math.floor(w / 6), w, 'warn', `Heatwave: ${Math.round(T)} °C`);
     // canopy & shading
-    const stand = (p: any) => p.n * p.area * Math.max(p.B, 0.15);
-    const used = plants.reduce((s, p) => s + stand(p), 0);
-    const ratio = used / bed;
-    const canopy = Math.min(1, used / bed);
-    const groundcover = clamp(
+    const stand = (p: GardenStand): number => p.n * p.area * Math.max(p.B, 0.15);
+    const used: number = plants.reduce((s, p) => s + stand(p), 0);
+    const ratio: number = used / bed;
+    const canopy: number = Math.min(1, used / bed);
+    const groundcover: number = clamp(
       plants.filter(p => p.sp.tags.includes('groundcover')).reduce((s, p) => s + stand(p), 0) / bed,
       0,
       1,
     );
     // water balance
-    const ET =
+    const ET: number =
       22 *
       clamp(T / 22, 0.4, 1.8) *
       (sunEff / 7) *
@@ -190,14 +195,14 @@ export function simulateGarden(cond: GardenCond, stock: Counts, weeks: number, s
       (cond.mulch ? 0.7 : 1) *
       (1 - 0.2 * groundcover) *
       ({ ground: 1, raised: 1.08, container: 1.3 } as Record<string, number>)[bedT]!;
-    let irr = 0,
-      wetLeaves = rain > 12 ? 1 : rain > 4 ? 0.5 : 0;
+    let irr: number = 0,
+      wetLeaves: number = rain > 12 ? 1 : rain > 4 ? 0.5 : 0;
     if (cond.irrigation === 'drip' && S.M < 0.55) irr = (0.75 - S.M) * soilCap;
     if (cond.irrigation === 'sprinkler' && S.M < 0.9) {
       irr = 25;
       wetLeaves = 1;
     }
-    const weedET = (S.W / 100) * 6;
+    const weedET: number = (S.W / 100) * 6;
     S.M += (rain + irr - ET - weedET) / soilCap;
     if (S.M > 1) {
       S.M = 1 + (S.M - 1) * (1 - clamp(soil.drain + drainB!, 0, 0.95));
@@ -217,25 +222,21 @@ export function simulateGarden(cond: GardenCond, stock: Counts, weeks: number, s
     if (S.M > 1.1)
       once('wet' + Math.floor(w / 5), w, 'bad', 'Waterlogged soil: roots are sitting in water');
     // shares for interactions
-    const share = (f: any) => clamp(plants.filter(f).reduce((s, p) => s + stand(p), 0) / bed, 0, 1);
-    const fennelShare = share((p: any) => p.sp.tags.includes('allelopathic')),
-      alliumShare = share((p: any) => p.sp.fam === 'allium'),
-      brassicaShare = share((p: any) => p.sp.fam === 'brassica'),
-      strawShare = share((p: any) => p.sp.id === 'strawberry');
-    const supports = plants
-      .filter(p => p.sp.tags.includes('support'))
-      .reduce((s, p) => s + p.n * p.B, 0);
-    const climbers = plants.filter(p => p.sp.tags.includes('climber')).reduce((s, p) => s + p.n, 0);
-    const blight =
+    const share = (f: (p: GardenStand) => boolean): number => clamp(plants.filter(f).reduce((s, p) => s + stand(p), 0) / bed, 0, 1);
+    const fennelShare: number = share((p: GardenStand) => p.sp.tags.includes('allelopathic'));
+    const supports: number = plants.filter(p => p.sp.tags.includes('support'))
+                                   .reduce((s, p) => s + p.n * p.B, 0);
+    const climbers: number = plants.filter(p => p.sp.tags.includes('climber')).reduce((s, p) => s + p.n, 0);
+    const blight: boolean =
       plants.some(p => p.sp.id === 'tomato' && p.n > 0) &&
       plants.some(p => p.sp.id === 'potato' && p.n > 0);
-    const repel = clamp(
+    const repel: number = clamp(
       plants.reduce((s, p) => s + (p.sp.repel || 0) * stand(p) * 2, 0) / bed,
       0,
       0.25,
     ); // mixed planting gives modest associational resistance
-    const aphidFood = plants.reduce((s, p) => s + stand(p) * p.sp.pests.aphid, 0);
-    const trapShare =
+    const aphidFood: number = plants.reduce((s, p) => s + stand(p) * p.sp.pests.aphid, 0);
+    const trapShare: number =
       aphidFood > 0
         ? clamp(
             plants
@@ -243,11 +244,11 @@ export function simulateGarden(cond: GardenCond, stock: Counts, weeks: number, s
               .reduce((s, p) => s + stand(p) * 0.9, 0) / aphidFood,
             0,
             0.15,
-          )
+        )
         : 0;
     // weeds: bare, warm, moist soil grows them; canopy, mulch and groundcover suppress them; weeding knocks them back
-    const bare = clamp(1 - canopy - (cond.mulch ? 0.6 : 0) - groundcover * 0.8, 0, 1);
-    const weedGrow = T > 8 && S.M > 0.35 ? 10 * bare * (0.5 + 0.5 * clamp(S.N! / 60, 0, 1)) : 0;
+    const bare: number = clamp(1 - canopy - (cond.mulch ? 0.6 : 0) - groundcover * 0.8, 0, 1);
+    const weedGrow: number = T > 8 && S.M > 0.35 ? 10 * bare * (0.5 + 0.5 * clamp(S.N! / 60, 0, 1)) : 0;
     S.W += weedGrow * ({ ground: 1, raised: 0.6, container: 0.25 } as Record<string, number>)[bedT]! - 0.05 * S.W;
     if (cond.weeding === 'weekly') S.W *= 0.55;
     else if ((cond.weeding || 'monthly') === 'monthly' && w % 4 === 3) S.W *= 0.3;
@@ -256,9 +257,9 @@ export function simulateGarden(cond: GardenCond, stock: Counts, weeks: number, s
     if (S.W > 55)
       once('weeds' + Math.floor(w / 8), w, 'warn', 'Weeds are taking over the bare ground');
     // populations
-    const tempA = T > 12 && T < 30 ? 1 - Math.abs(T - 22) / 14 : 0;
-    const spraying = cond.pest === 'spray' && S.A > 12;
-    const controlA = cond.pest === 'organic' && S.A > 15 ? 0.3 : spraying ? 0.8 : 0;
+    const tempA: number = T > 12 && T < 30 ? 1 - Math.abs(T - 22) / 14 : 0;
+    const spraying: boolean = cond.pest === 'spray' && S.A > 12;
+    const controlA: number = cond.pest === 'organic' && S.A > 15 ? 0.3 : spraying ? 0.8 : 0;
     S.A +=
       S.A *
         (0.55 * tempA * (1 - repel) * Math.sqrt(clamp(aphidFood / bed, 0, 1)) -
@@ -269,7 +270,7 @@ export function simulateGarden(cond: GardenCond, stock: Counts, weeks: number, s
       controlA * S.A;
     S.A = clamp(S.A, 1, 100);
     if (spraying) ev(w, 'warn', 'Insecticide sprayed');
-    const moistF = clamp((S.M - 0.6) / 0.5, 0, 1);
+    const moistF: number = clamp((S.M - 0.6) / 0.5, 0, 1);
     S.Sl +=
       S.Sl *
       (0.25 * moistF * (0.4 + cl.humidity) +
@@ -280,13 +281,13 @@ export function simulateGarden(cond: GardenCond, stock: Counts, weeks: number, s
         (bedT === 'container' ? 0.08 : 0)) *
       (1 - S.Sl / 100);
     S.Sl = clamp(S.Sl, 1, 100);
-    const wet = clamp((rain / 40) * 0.5 + wetLeaves * 0.3 + (cl.humidity - 0.4), 0, 1.5);
-    const tempF = T > 15 && T < 28 ? 1 : 0.4;
-    const dense = ratio > 0.8 ? 0.4 * (ratio - 0.8) : 0;
+    const wet: number = clamp((rain / 40) * 0.5 + wetLeaves * 0.3 + (cl.humidity - 0.4), 0, 1.5);
+    const tempF: number = T > 15 && T < 28 ? 1 : 0.4;
+    const dense: number = ratio > 0.8 ? 0.4 * (ratio - 0.8) : 0;
     S.F +=
       10 * wet * tempF * (1 + dense) * (blight ? 1.4 : 1) - 6 * (1 - Math.min(wet, 1)) - 0.25 * S.F;
     S.F = clamp(S.F, 2, 100);
-    const pollTarget =
+    const pollTarget: number =
       habitatBase! +
       clamp(
         (plants.reduce((s, p) => s + (p.sp.attractPoll || 0) * stand(p), 0) / bed) * 120,
@@ -295,7 +296,7 @@ export function simulateGarden(cond: GardenCond, stock: Counts, weeks: number, s
       );
     S.P += 0.25 * (pollTarget - S.P);
     if (spraying) S.P *= 0.45;
-    const benTarget =
+    const benTarget: number =
       habitatBase! * 0.6 +
       clamp(
         (plants.reduce((s, p) => s + (p.sp.attractBen || 0) * stand(p), 0) / bed) * 110,
@@ -307,13 +308,13 @@ export function simulateGarden(cond: GardenCond, stock: Counts, weeks: number, s
     if (spraying) S.Bn *= 0.3;
     S.P = clamp(S.P, 2, 100);
     S.Bn = clamp(S.Bn, 2, 100);
-    const catFood = clamp(
+    const catFood: number = clamp(
         plants.reduce((s, p) => s + (p.n > 0 && w >= (p.sowW ?? 99) ? stand(p) * p.p2.cat : 0), 0) /
           bed,
         0,
         1,
       ),
-      fbFood = clamp(
+      fbFood: number = clamp(
         plants.reduce(
           (s, p) => s + (p.n > 0 && w >= (p.sowW ?? 99) && p.B < 0.4 ? stand(p) * p.p2.fb * 4 : 0),
           0,
@@ -321,7 +322,7 @@ export function simulateGarden(cond: GardenCond, stock: Counts, weeks: number, s
         0,
         1,
       );
-    const catT = T > 14 && T < 32 ? 1 : 0.2;
+    const catT: number = T > 14 && T < 32 ? 1 : 0.2;
     S.C +=
       S.C *
         (0.5 * catT * Math.sqrt(catFood) * (mesh ? 0.1 : 1) - (S.Bn / 100) * 0.35 - 0.12) *
@@ -362,15 +363,14 @@ export function simulateGarden(cond: GardenCond, stock: Counts, weeks: number, s
       if (wild === 'deer') visits.push(['deer', 0.12]);
       visits.forEach(([who, pr]) => {
         if (rng() < pr * (fence ? 0.05 : 1)) {
-          const pool = plants
-            .filter(p => p.n > 0 && w >= (p.sowW ?? 99) && (who === 'deer' || p.B < 0.6))
-            .map(p => ({ p, wgt: p.n * p.p2.browse }));
-          const tot = pool.reduce((s, x) => s + x.wgt, 0);
+          const pool: Bite[] = plants.filter(p => p.n > 0 && w >= (p.sowW ?? 99) && (who === 'deer' || p.B < 0.6))
+                                     .map(p => ({ p, wgt: p.n * p.p2.browse }));
+          const tot: number = pool.reduce((s: number, x: Bite) => s + x.wgt, 0);
           if (tot > 0) {
-            let r = rng() * tot;
-            const hit = (pool.find(x => (r -= x.wgt) <= 0) || pool[pool.length - 1]).p;
+            let r: number = rng() * tot;
+            const hit: GardenStand = (pool.find((x: Bite) => (r -= x.wgt) <= 0) || pool[pool.length - 1]).p;
             if (who === 'rabbit') {
-              const k = Math.min(hit.n, 1 + Math.floor(rng() * 4 * hit.p2.browse));
+              const k: number = Math.min(hit.n, 1 + Math.floor(rng() * 4 * hit.p2.browse));
               hit.n -= k;
               hit.lost.rabbits = (hit.lost.rabbits || 0) + k;
               ev(w, 'death', `Rabbits ate ${k} ${plural(hit.sp.name, k)} overnight`, {
@@ -413,13 +413,13 @@ export function simulateGarden(cond: GardenCond, stock: Counts, weeks: number, s
     if (S.Sl < 45) okWeeks.slugs++;
     if (!needBees || S.P >= 35) okWeeks.pollinators++;
     // plants
-    let nUse = 0,
-      nFix = 0;
+    let nUse: number = 0,
+      nFix: number = 0;
     plants.forEach(p => {
-      const sp = p.sp;
+      const sp: GardenPlant = p.sp;
       if (p.n <= 0) return;
       if (p.sowW === undefined) {
-        const ready =
+        const ready: boolean =
           plan === 'once'
             ? true
             : w >= (sp.frost >= 0 ? sowWeek : 0) &&
@@ -429,7 +429,7 @@ export function simulateGarden(cond: GardenCond, stock: Counts, weeks: number, s
           p.sowW = w;
           p.B = sp.tags.includes('perennial') ? 0.4 : 0.06;
           if (S.Ts < p.germ - 3 && DIRECT_SOWN.includes(sp.id)) {
-            const k = binom(p.n, clamp((p.germ - S.Ts) / 10, 0.15, 0.7), rng);
+            const k: number = binom(p.n, clamp((p.germ - S.Ts) / 10, 0.15, 0.7), rng);
             if (k > 0) {
               p.n -= k;
               p.lost['seed rotted in cold soil'] = (p.lost['seed rotted in cold soil'] || 0) + k;
@@ -471,67 +471,67 @@ export function simulateGarden(cond: GardenCond, stock: Counts, weeks: number, s
       } // a fresh sowing replaces the bolted one
       if (sp.tags.includes('invasive')) p.area = Math.min(sp.area * 14, p.area * 1.12);
       if (sp.tags.includes('spreads')) p.area = Math.min(sp.area * 4, p.area * 1.05);
-      const taller =
+      const taller: number =
         plants
           .filter(q => q !== p && q.n > 0 && q.sp.h > sp.h + 0.3)
           .reduce((s, q) => s + stand(q), 0) / bed;
-      const shadeFrac = clamp(taller * 0.8, 0, 0.7);
-      let lightF = clamp((sunEff * (1 - shadeFrac)) / sp.sun, 0.2, 1);
-      const shaded = shadeFrac > 0.3;
+      const shadeFrac: number = clamp(taller * 0.8, 0, 0.7);
+      let lightF: number = clamp((sunEff * (1 - shadeFrac)) / sp.sun, 0.2, 1);
+      const shaded: boolean = shadeFrac > 0.3;
       if (sp.tags.includes('shadeTolerant') && T > 24) lightF = Math.max(lightF, 0.9);
-      const diff = S.M - sp.water;
-      const wetStart = sp.tags.includes('dryLover')
-        ? ({ sandy: 1.0, loam: 0.82, clay: 0.7 } as Record<string, number>)[cond.soil]
-        : 1.0;
-      const wf =
+      const diff: number = S.M - sp.water;
+      const wetStart: number = sp.tags.includes('dryLover')
+                              ? ({ sandy: 1.0, loam: 0.82, clay: 0.7 } as Record<string, number>)[cond.soil]
+                              : 1.0;
+      const wf: number =
         diff < 0
           ? clamp(1 + diff / (sp.tags.includes('dryLover') ? 0.6 : 0.35), 0.05, 1)
           : S.M > wetStart!
             ? clamp(1 - (S.M - wetStart!) / 0.3, 0.1, 1)
             : 1;
-      let tf =
+      let tf: number =
         T < sp.tOpt[0] ? 1 - (sp.tOpt[0] - T) / 12 : T > sp.tOpt[1] ? 1 - (T - sp.tOpt[1]) / 12 : 1;
       if (shaded && T > sp.tOpt[1]) tf += 0.25;
       tf = clamp(tf, 0.15, 1);
-      const nf = sp.n < 0 ? 1 : clamp(S.N! / 30, 0.15, 1);
-      const pd = rangeGap(sp.ph, cond.ph);
-      const phF = clamp(1 - pd * 0.35 * (sp.tags.includes('acidLover') ? 1.6 : 1), 0.15, 1);
-      let allelo = 1;
+      const nf: number = sp.n < 0 ? 1 : clamp(S.N! / 30, 0.15, 1);
+      const pd: number = rangeGap(sp.ph, cond.ph);
+      const phF: number = clamp(1 - pd * 0.35 * (sp.tags.includes('acidLover') ? 1.6 : 1), 0.15, 1);
+      let allelo: number = 1;
       if (!sp.tags.includes('allelopathic')) allelo *= 1 - clamp(fennelShare * 3, 0, 0.45);
-      let crowdF = ratio > 1 ? Math.pow(1 / ratio, sp.tags.includes('invasive') ? 0.3 : 0.8) : 1;
-      let climbF = 1;
+      let crowdF: number = ratio > 1 ? Math.pow(1 / ratio, sp.tags.includes('invasive') ? 0.3 : 0.8) : 1;
+      let climbF: number = 1;
       if (sp.tags.includes('climber') && sp.id !== 'cucumber') {
         climbF = supports >= climbers * 0.6 ? 1 : supports > 0 ? 0.85 : 0.72;
       }
       if (sp.id === 'carrot' && cond.soil === 'clay') crowdF *= 0.8;
-      const weedF = 1 - (S.W / 100) * 0.65 * (sp.h < 0.5 ? 1.15 : 0.85);
-      const G = wf * tf * lightF * nf * phF * allelo * crowdF * climbF * weedF;
-      const r = 6 / sp.mat;
+      const weedF: number = 1 - (S.W / 100) * 0.65 * (sp.h < 0.5 ? 1.15 : 0.85);
+      const G: number = wf * tf * lightF * nf * phF * allelo * crowdF * climbF * weedF;
+      const r: number = 6 / sp.mat;
       p.B = clamp(p.B + r * p.B * (1 - p.B) * G, 0.02, 1);
       if (sp.n > 0) nUse += (sp.n * p.n * p.B * 0.5 * nf) / bed;
       else
         nFix += ((-sp.n * p.n * p.B * 0.5) / bed) * (sp.tags.includes('groundcover') ? 0.6 : 0.15); // grain legumes keep most of it until their residue rots
       // damage
-      const aphidDmg =
+      const aphidDmg: number =
         (S.A / 100) *
         sp.pests.aphid *
         0.25 *
         (sp.tags.includes('trapCrop') ? 1 + trapShare : 1 - trapShare);
-      const slugDmg =
+      const slugDmg: number =
         (S.Sl / 100) * sp.pests.slug * 0.2 * clamp(1.5 - p.B, 0.3, 1.5) +
         (S.C / 100) * p.p2.cat * 0.15 +
         (S.FB / 100) * p.p2.fb * (p.B < 0.4 ? 0.35 : 0.05);
-      let fungDmg =
+      let fungDmg: number =
         (S.F / 100) * sp.pests.fungal * 0.25 * (blight && sp.tags.includes('blightHost') ? 1.6 : 1);
-      const wiltDmg =
+      const wiltDmg: number =
         S.M < 0.25 && !sp.tags.includes('dryLover')
           ? clamp((0.25 - S.M) / 0.25, 0, 1) * 0.12 * clamp(sp.water / 0.6, 0.5, 1.3)
           : 0;
-      const scorchDmg =
+      const scorchDmg: number =
         T > sp.tOpt[1] + 3 && !shaded ? clamp((T - sp.tOpt[1] - 3) / 10, 0, 1) * 0.1 : 0;
       fungDmg += wiltDmg + scorchDmg;
       if (sp.tags.includes('dryLover') && S.M > 0.7) fungDmg += (S.M - 0.7) * 0.5;
-      const factors = {
+      const factors: Counts = {
         water: wf,
         temperature: tf,
         light: lightF,
@@ -542,14 +542,14 @@ export function simulateGarden(cond: GardenCond, stock: Counts, weeks: number, s
         support: climbF,
         weeds: weedF,
       };
-      let top = '',
-        tv = 1;
+      let top: string = '',
+        tv: number = 1;
       for (const [k, v] of Object.entries(factors))
         if (v < tv) {
           tv = v;
           top = k;
         }
-      const dmg = {
+      const dmg: Counts = {
         aphids: aphidDmg,
         slugs: slugDmg,
         disease: fungDmg - wiltDmg - scorchDmg,
@@ -588,8 +588,8 @@ export function simulateGarden(cond: GardenCond, stock: Counts, weeks: number, s
       }
       // frost
       if (Tmin < sp.frost) {
-        const kill = clamp((sp.frost - Tmin) / 4, 0.15, 1);
-        const k = binom(p.n, kill, rng);
+        const kill: number = clamp((sp.frost - Tmin) / 4, 0.15, 1);
+        const k: number = binom(p.n, kill, rng);
         if (k > 0) {
           p.n -= k;
           p.lost.frost = (p.lost.frost || 0) + k;
@@ -601,7 +601,7 @@ export function simulateGarden(cond: GardenCond, stock: Counts, weeks: number, s
         }
       }
       if (p.H < 0.15 && p.n > 0) {
-        const k = binom(p.n, ((0.15 - p.H) / 0.15) * 0.5 + 0.1, rng);
+        const k: number = binom(p.n, ((0.15 - p.H) / 0.15) * 0.5 + 0.1, rng);
         if (k > 0) {
           p.n -= k;
           p.lost[top] = (p.lost[top] || 0) + k;
@@ -613,7 +613,7 @@ export function simulateGarden(cond: GardenCond, stock: Counts, weeks: number, s
         }
       }
       // yield
-      let pf = 1 - sp.poll * (1 - clamp(S.P / 70, 0, 1) * (mesh ? 0.2 : 1));
+      let pf: number = 1 - sp.poll * (1 - clamp(S.P / 70, 0, 1) * (mesh ? 0.2 : 1));
       if (mesh && sp.poll >= 0.5 && p.B > 0.5)
         once(
           'meshbees',
@@ -622,13 +622,13 @@ export function simulateGarden(cond: GardenCond, stock: Counts, weeks: number, s
           `Mesh is keeping the bees off the ${sp.name.toLowerCase()} flowers`,
         );
       if (sp.tags.includes('windPollinated')) pf = clamp(p.n / 12, 0.3, 1);
-      const fs = FRUITSET[sp.id];
-      let setF = 1;
+      const fs: number[] = FRUITSET[sp.id];
+      let setF: number = 1;
       if (fs) {
-        const Tday = T + 5;
-        const lowN = Tmin < fs[0] ? clamp(1 - (fs[0] - Tmin) / 6, 0.2, 1) : 1,
-          hotD = Tday > fs[1] ? clamp(1 - (Tday - fs[1]) / 5, 0, 1) : 1,
-          hotN = Tmin > fs[2] ? clamp(1 - (Tmin - fs[2]) / 4, 0, 1) : 1;
+        const Tday: number = T + 5;
+        const lowN: number = Tmin < fs[0] ? clamp(1 - (fs[0] - Tmin) / 6, 0.2, 1) : 1,
+          hotD: number = Tday > fs[1] ? clamp(1 - (Tday - fs[1]) / 5, 0, 1) : 1,
+          hotN: number = Tmin > fs[2] ? clamp(1 - (Tmin - fs[2]) / 4, 0, 1) : 1;
         setF = lowN * hotD * hotN;
         if (setF < 0.6 && p.B > 0.55 && p.n > 0 && w <= L && (p.hw || 0) < sp.mat * 0.6)
           once(
@@ -638,11 +638,10 @@ export function simulateGarden(cond: GardenCond, stock: Counts, weeks: number, s
             `${sp.name} dropping flowers: ${hotD < 1 ? `days near ${Math.round(Tday)} °C` : hotN < 1 ? `nights above ${fs[2]} °C` : `nights below ${fs[0]} °C`} stop fruit setting`,
           );
       }
-      let berF = 0;
+      let berF: number = 0;
       if (BER_CROPS.includes(sp.id))
         berF = clamp((swing - 0.07) * 3, 0, 0.45) + (S.M < 0.3 ? 0.12 : 0);
-      const window_ = sp.mat * 0.6 * p.pf2;
-      const Y0 = p.Y;
+      const window_: number = sp.mat * 0.6 * p.pf2;
       if (
         sp.yieldKg > 0 &&
         p.B > 0.55 &&
@@ -652,7 +651,7 @@ export function simulateGarden(cond: GardenCond, stock: Counts, weeks: number, s
         (p.hw || 0) < window_
       ) {
         p.hw = (p.hw || 0) + 1;
-        const inc = (sp.yieldKg * p.n * p.B * p.H * pf * setF * weedF) / (sp.mat * 0.6);
+        const inc: number = (sp.yieldKg * p.n * p.B * p.H * pf * setF * weedF) / (sp.mat * 0.6);
         if (berF > 0.08) {
           p.ber = (p.ber || 0) + inc * berF;
           once(
@@ -714,26 +713,25 @@ export function simulateGarden(cond: GardenCond, stock: Counts, weeks: number, s
     if (plants.some(p => p.sp.tags.includes('invasive') && p.area > p.sp.area * 4))
       once('mint', w, 'warn', 'Mint runners have spread across much of the bed');
   }
-  const n0 = plants.reduce((s, p) => s + p.n0, 0);
-  const seasonEnd = Math.min(L, weeks);
-  const pooledS = n0
-    ? (aliveAtSeasonEnd === null ? plants.reduce((s, p) => s + p.n, 0) : aliveAtSeasonEnd) / n0
-    : 1;
-  const perSpS = plants.length
-    ? plants.reduce(
-        (s, p) => s + (p.goneWeek !== undefined && p.goneWeek <= seasonEnd ? 0 : 1),
-        0,
-      ) / plants.length
-    : 1;
-  const survival = 0.5 * pooledS + 0.5 * perSpS;
-  const extinct = plants
-    .filter(p => p.goneWeek !== undefined && p.goneWeek <= seasonEnd)
-    .map(p => p.sp.name);
-  const potential = plants.reduce((s, p) => s + p.sp.yieldKg * p.n0 * (1 + 0.35 * (p.pf2 - 1)), 0); // succession raises the bar, but not by the full extra harvest
-  const yieldTotal = plants.reduce((s, p) => s + p.Y, 0);
-  const yieldFrac = potential > 0 ? clamp(yieldTotal / potential, 0, 1) : 1;
-  const wn = weeks;
-  const stability =
+  const n0: number = plants.reduce((s, p) => s + p.n0, 0);
+  const seasonEnd: number = Math.min(L, weeks);
+  const pooledS: number = n0
+                         ? (aliveAtSeasonEnd === null ? plants.reduce((s, p) => s + p.n, 0) : aliveAtSeasonEnd) / n0
+                         : 1;
+  const perSpS: number = plants.length
+                        ? plants.reduce(
+                          (s, p) => s + (p.goneWeek !== undefined && p.goneWeek <= seasonEnd ? 0 : 1),
+                          0,
+                        ) / plants.length
+                        : 1;
+  const survival: number = 0.5 * pooledS + 0.5 * perSpS;
+  const extinct: string[] = plants.filter(p => p.goneWeek !== undefined && p.goneWeek <= seasonEnd)
+                                  .map(p => p.sp.name);
+  const potential: number = plants.reduce((s, p) => s + p.sp.yieldKg * p.n0 * (1 + 0.35 * (p.pf2 - 1)), 0); // succession raises the bar, but not by the full extra harvest
+  const yieldTotal: number = plants.reduce((s, p) => s + p.Y, 0);
+  const yieldFrac: number = potential > 0 ? clamp(yieldTotal / potential, 0, 1) : 1;
+  const wn: number = weeks;
+  const stability: number =
     (okWeeks.moisture +
       okWeeks.aphids +
       okWeeks.fungal +
@@ -742,8 +740,8 @@ export function simulateGarden(cond: GardenCond, stock: Counts, weeks: number, s
       okWeeks.pollinators +
       okWeeks.weeds) /
     (7 * wn);
-  const beeCrops = plants.some(p => p.sp.poll >= 0.5);
-  const roles = {
+  const beeCrops: boolean = plants.some(p => p.sp.poll >= 0.5);
+  const roles: Record<string, boolean> = {
     'Nitrogen supply':
       cond.compost !== 'none' ||
       plants.some(p => p.sp.n < 0 && p.sp.tags.includes('groundcover')) ||
@@ -758,24 +756,24 @@ export function simulateGarden(cond: GardenCond, stock: Counts, weeks: number, s
     'Sown when the soil is warm enough':
       plan !== 'once' || !plants.some(p => p.sp.frost >= 0 || p.germ >= 12),
   };
-  const roleScore = Object.values(roles).filter(Boolean).length / Object.keys(roles).length;
-  const healthW =
+  const roleScore: number = Object.values(roles).filter(Boolean).length / Object.keys(roles).length;
+  const healthW: number =
     plants.reduce((s, p) => s + p.H * p.n, 0) /
     Math.max(
       1,
       plants.reduce((s, p) => s + p.n, 0),
     );
-  const empty = !plants.length,
-    noCrops = !empty && potential <= 0;
-  let score = empty
-    ? 0
-    : Math.round(
-        100 *
-          (noCrops
-            ? 0.5 * survival + 0.5 * stability
-            : 0.3 * survival + 0.4 * yieldFrac + 0.3 * stability) *
-          (extinct.length ? 0.7 : 1),
-      );
+  const empty: boolean = !plants.length,
+    noCrops: boolean = !empty && potential <= 0;
+  let score: number = empty
+                     ? 0
+                     : Math.round(
+                       100 *
+                           (noCrops
+                             ? 0.5 * survival + 0.5 * stability
+                             : 0.3 * survival + 0.4 * yieldFrac + 0.3 * stability) *
+                           (extinct.length ? 0.7 : 1),
+                     );
   if (noCrops) score = Math.min(score, 79);
   return {
     mode: 'garden',

@@ -1,23 +1,24 @@
+import type { Ledger } from '../money/types';
 import { ledger } from '../money/ledger';
 import { usd } from '../money/prices';
 import { $, el, fmt } from './dom';
 import { book, cur, state } from './state';
 
-// ---------- verdict ----------
-// ---------- money: setup, running costs and the value of what comes out, at rough 2026 US prices ----------
-export const money = usd;
-export function renderMoney() {
-  const box = $('#money');
+// verdict
+// money: setup, running costs and the value of what comes out, at rough 2026 US prices
+export const money: any = usd;
+export function renderMoney(): void {
+  const box: any = $('#money');
   const res: any = state.result;
   if (!res) {
     $('#money-strip').hidden = true;
     box.replaceChildren(el('div', { class: 'empty', text: 'Run the simulation to see the bill.' }));
     return;
   }
-  const L = (state.ledger = ledger(res, cur(), book()));
-  const span =
+  const L: Ledger = (state.ledger = ledger(res, cur(), book()));
+  const span: string =
     res.mode === 'aquarium' ? `${fmt(L.months, 0)} months` : `${res.series.week.length} weeks`;
-  const head = el(
+  const head: any = el(
     'div',
     { class: 'money-head' },
     el(
@@ -41,10 +42,10 @@ export function renderMoney() {
           res.mode === 'aquarium'
             ? 'young traded in'
             : ({
-                home: 'used at home, rest sold',
-                shop: 'at shop prices',
-                sell: 'if you sold it all',
-              } as Record<string, string>)[state.money.value],
+              home: 'used at home, rest sold',
+              shop: 'at shop prices',
+              sell: 'if you sold it all',
+            } as Record<string, string>)[state.money.value],
       }),
     ),
     el(
@@ -79,8 +80,8 @@ export function renderMoney() {
       }),
     ),
   );
-  const bars = (rows: any, colorVar: string) => {
-    const max = Math.max(1e-6, ...rows.map((r: any) => r[1]));
+  const bars = (rows: any, colorVar: string): any => {
+    const max: number = Math.max(1e-6, ...rows.map((r: any) => r[1]));
     return el(
       'div',
       { class: 'money-rows' },
@@ -103,7 +104,7 @@ export function renderMoney() {
         ),
     );
   };
-  const strip = $('#money-strip');
+  const strip: any = $('#money-strip');
   strip.hidden = false;
   $('#money-strip-head').replaceChildren(...[...head.children].map(n => n.cloneNode(true)));
   box.replaceChildren(
@@ -115,30 +116,30 @@ export function renderMoney() {
     bars(L.run, '--s2'),
     ...(L.lost > 0
       ? [
+        el(
+          'div',
+          { class: 'money-rows' },
           el(
             'div',
-            { class: 'money-rows' },
+            { class: 'mr' },
+            el('span', { class: 'ml', text: 'Animals lost (replacement value)' }),
             el(
-              'div',
-              { class: 'mr' },
-              el('span', { class: 'ml', text: 'Animals lost (replacement value)' }),
-              el(
-                'span',
-                { class: 'mb' },
-                el('i', {
-                  style: `width:${Math.max(2, Math.min(100, (L.lost / Math.max(1e-6, ...L.run.map((r: any) => r[1]))) * 100))}%;background:var(--critical)`,
-                }),
-              ),
-              el('span', { class: 'mv mono', text: money(L.lost) }),
+              'span',
+              { class: 'mb' },
+              el('i', {
+                style: `width:${Math.max(2, Math.min(100, (L.lost / Math.max(1e-6, ...L.run.map((r: any) => r[1]))) * 100))}%;background:var(--critical)`,
+              }),
             ),
+            el('span', { class: 'mv mono', text: money(L.lost) }),
           ),
-        ]
+        ),
+      ]
       : []),
     ...(L.income.length
       ? [
-          el('h3', { text: res.mode === 'aquarium' ? 'What comes back' : 'What it produces' }),
-          bars(L.income, '--s3'),
-        ]
+        el('h3', { text: res.mode === 'aquarium' ? 'What comes back' : 'What it produces' }),
+        bars(L.income, '--s3'),
+      ]
       : []),
     el(
       'details',

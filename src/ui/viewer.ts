@@ -3,12 +3,12 @@ import { $, el, fmt } from './dom';
 import { isAq, isPa, state } from './state';
 import { statusOf } from './tiles';
 
-// ---------- fullscreen viewer ----------
-const wrap = document.querySelector('.scene-wrap');
-export function isFull() {
+// fullscreen viewer
+const wrap: Element | null = document.querySelector('.scene-wrap');
+export function isFull(): boolean {
   return wrap!.classList.contains('viewer-full');
 }
-export function setFull(on: any) {
+export function setFull(on: any): void {
   wrap!.classList.toggle('viewer-full', on);
   document.body.classList.toggle('viewer-locked', on);
   $('#hud').hidden = !on;
@@ -18,13 +18,13 @@ export function setFull(on: any) {
     window.scrollTo(0, 0);
   }
 }
-export function renderHud() {
+export function renderHud(): void {
   if (!isFull()) return;
-  const hud = $('#hud');
+  const hud: any = $('#hud');
   const res: any = state.result;
-  const t = state.t;
+  const t: any = state.t;
   hud.replaceChildren();
-  const presetName =
+  const presetName: any =
     $('#preset').selectedOptions[0] && $('#preset').value !== ''
       ? $('#preset').selectedOptions[0].textContent
       : isAq()
@@ -32,16 +32,16 @@ export function renderHud() {
         : 'Garden';
   hud.append(el('div', { class: 'hud-title', text: presetName }));
   if (!res) return;
-  const S = res.series;
-  const row = el('div', { class: 'hud-row' });
-  const pill = (l: string, v: string, cls?: any) =>
+  const S: any = res.series;
+  const row: any = el('div', { class: 'hud-row' });
+  const pill = (l: string, v: string, cls?: any): any =>
     row.append(
       el('span', {}, cls ? el('i', { class: 'dot ' + cls }) : null, l + ' ', el('b', { text: v })),
     );
   if (state.ledger && state.ledger.spent[t] != null)
     pill('Spent', '$' + fmt(state.ledger.spent[t], 0));
   if (isAq()) {
-    const fn = S.fnh3[t] * 1000;
+    const fn: number = S.fnh3[t] * 1000;
     pill(
       'NH₃',
       fmt(S.nh3[t], 2) + ' mg/L',
@@ -103,7 +103,7 @@ export function renderHud() {
       ]),
     );
   } else if (isPa()) {
-    const gp = S.paddocks[t][S.occupied[t]];
+    const gp: any = S.paddocks[t][S.occupied[t]];
     pill(
       res.metrics.paddocks > 1 ? `Paddock ${S.occupied[t] + 1}` : 'Grass',
       fmt(gp, 0) + ' kg/ha',
@@ -181,9 +181,9 @@ export function renderHud() {
   }
   hud.append(row);
   if (t >= Number($('#scrub').max)) {
-    const sc = res.metrics.score;
-    const cls = sc >= 80 ? 'good' : sc >= 60 ? 'warn' : sc >= 40 ? 'serious' : 'critical';
-    const r2 = el('div', { class: 'hud-row' });
+    const sc: any = res.metrics.score;
+    const cls: string = sc >= 80 ? 'good' : sc >= 60 ? 'warn' : sc >= 40 ? 'serious' : 'critical';
+    const r2: any = el('div', { class: 'hud-row' });
     r2.append(
       el(
         'span',

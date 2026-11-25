@@ -7,18 +7,18 @@ import { stopPlayback, tick } from '../ui/run';
 import { state } from '../ui/state';
 
 // camera override for close-up checks: Scene3D.cam(theta,phi,dist,x,y,z)
-export function cam(t: any, p: any, d: any, x: any, y: any, z: any) {
+export function cam(t: any, p: any, d: any, x: any, y: any, z: any): void {
   stage.theta = t;
   stage.phi = p;
   stage.dist = d;
   if (x != null) stage.target.set(x, y, z);
   render();
 }
-export function focus(id: any, d = 4, ph = 1.2) {
-  const all = [...fish, ...plantMeshes];
-  const f = all.find(g => g.userData.id === id && g.visible);
+export function focus(id: any, d: number = 4, ph: number = 1.2): boolean {
+  const all: any[] = [...fish, ...plantMeshes];
+  const f: any = all.find(g => g.userData.id === id && g.visible);
   if (!f) return false;
-  const p = new THREE.Vector3();
+  const p: THREE.Vector3 = new THREE.Vector3();
   f.getWorldPosition(p);
   stage.target.copy(p);
   stage.target.y += 0.3;
@@ -27,8 +27,8 @@ export function focus(id: any, d = 4, ph = 1.2) {
   render();
   return true;
 }
-function showcase(id: any, st = 'walk', th = 0, ph = 1.45, d = 2.6) {
-  const f = fish.find(g => g.userData.id === id && g.visible);
+function showcase(id: any, st: string = 'walk', th: number = 0, ph: number = 1.45, d: number = 2.6): boolean {
+  const f: any = fish.find(g => g.userData.id === id && g.visible);
   if (!f) return false;
   stage.root.children.forEach((c: any) => {
     if (
@@ -41,7 +41,7 @@ function showcase(id: any, st = 'walk', th = 0, ph = 1.45, d = 2.6) {
       c.visible = false;
   });
   f.rotation.y = 0;
-  const u = f.userData;
+  const u: any = f.userData;
   u.state = st;
   u.timer = 1e9;
   u.heading = 0;
@@ -56,8 +56,8 @@ function showcase(id: any, st = 'walk', th = 0, ph = 1.45, d = 2.6) {
   cam,
   focus,
   showcase,
-  result: () => state.result,
-  stepTo: (i: any) => {
+  result: (): any => state.result,
+  stepTo: (i: any): void => {
     stopPlayback();
     state.t = Math.max(0, i - 1);
     tick();
@@ -67,16 +67,16 @@ function showcase(id: any, st = 'walk', th = 0, ph = 1.45, d = 2.6) {
     tick();
     state.playing = false;
   },
-  fx: () => stage.FX.length,
-  locked: () =>
+  fx: (): any => stage.FX.length,
+  locked: (): number =>
     [...fish, ...plantMeshes, ...stage.predatorFigs, ...stage.rats].filter(m => m.userData.fxLock)
       .length,
-  fire: (e: any) => spawnFx(e, state.t),
-  post: (on: any) => {
+  fire: (e: any): void => spawnFx(e, state.t),
+  post: (on: any): void => {
     stage.postOn = on;
     render();
   },
-  stats: () => ({
+  stats: (): any => ({
     mode: stage.mode,
     meshes: fish.length,
     visible: fish.filter(f => f.visible).length,

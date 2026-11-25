@@ -6,13 +6,13 @@ import { MAX_WEEKS, renderStatic, run, stopPlayback, weeksText } from './run';
 import { MD, state } from './state';
 import { renderTiles } from './tiles';
 
-function renderNotes() {
-  const box = $('#notes');
+function renderNotes(): void {
+  const box: any = $('#notes');
   box.replaceChildren(...MD().notes.map(([h, b]: any) => el('p', {}, el('b', { text: h + '. ' }), b)));
 }
 
-// ---------- mode switching ----------
-export function setMode(mode: string) {
+// mode switching
+export function setMode(mode: string): void {
   stopPlayback();
   state.mode = mode;
   state.result = null;

@@ -5,11 +5,11 @@ import { money } from './money';
 import { allStocked } from './roster';
 import { MD, cur, isAq, isPa, speciesOf, state } from './state';
 
-// ---------- compare: keep one run and see the next beside it ----------
-export function snapshot() {
-  const r = state.result,
-    L = state.ledger,
-    m = r!.metrics;
+// compare: keep one run and see the next beside it
+export function snapshot(): any {
+  const r: any = state.result,
+    L: any = state.ledger,
+    m: any = r!.metrics;
   return {
     mode: state.mode,
     cond: { ...cur() },
@@ -32,19 +32,19 @@ export function snapshot() {
     ],
   };
 }
-export function renderCompare() {
-  const box = $('#compare'),
-    A = state.pinned;
+export function renderCompare(): void {
+  const box: any = $('#compare'),
+    A: any = state.pinned;
   if (!A || !state.result || A.mode !== state.mode) {
     box.hidden = true;
     return;
   }
-  const B = snapshot();
+  const B: any = snapshot();
   box.hidden = false;
-  const show = (v: number, u: string) => (u === '$' ? money(v) : fmt(v, 0) + u);
-  const nm = (id: string) => (speciesOf(id) || {}).name || id;
-  const defs = MD().conditions,
-    lab = (d: any, v: any) =>
+  const show = (v: number, u: string): string => (u === '$' ? money(v) : fmt(v, 0) + u);
+  const nm = (id: string): any => (speciesOf(id) || {}).name || id;
+  const defs: any = MD().conditions,
+    lab = (d: any, v: any): any =>
       d.opts
         ? (d.opts.find((o: any) => o[0] === v) || [])[1] || v
         : d.type === 'toggle'
@@ -52,7 +52,7 @@ export function renderCompare() {
             ? 'on'
             : 'off'
           : fmtCond(d, v);
-  const diff = [
+  const diff: any[] = [
     ...defs
       .filter((d: any) => A.cond[d.id] !== B.cond[d.id])
       .map((d: any) => [d.label, lab(d, A.cond[d.id]), lab(d, B.cond[d.id])]),
@@ -61,7 +61,7 @@ export function renderCompare() {
       .map(k => [nm(k), String(A.stock[k] || 0), String(B.stock[k] || 0)]),
     ...(A.weeks !== B.weeks ? [['Weeks', String(A.weeks), String(B.weeks)]] : []),
   ];
-  const row = (h: string, a: any, b: any, c?: any) =>
+  const row = (h: string, a: any, b: any, c?: any): any =>
     el(
       'tr',
       {},
@@ -94,7 +94,7 @@ export function renderCompare() {
           {},
           row('Verdict', A.cat[0], B.cat[0]),
           ...A.rows.map(([l, v, u]: any, i: any) => {
-            const d = B.rows[i][1] - v;
+            const d: number = B.rows[i][1] - v;
             return row(
               l,
               show(v, u),
@@ -104,12 +104,12 @@ export function renderCompare() {
           }),
           ...(diff.length
             ? [
-                el(
-                  'tr',
-                  {},
-                  el('th', { colspan: '4', scope: 'rowgroup', text: 'What you changed' }),
-                ),
-              ]
+              el(
+                'tr',
+                {},
+                el('th', { colspan: '4', scope: 'rowgroup', text: 'What you changed' }),
+              ),
+            ]
             : []),
           ...diff.map((d: any) => row(d[0], d[1], d[2])),
         ),

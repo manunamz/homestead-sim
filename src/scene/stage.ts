@@ -3,17 +3,17 @@ import * as THREE from 'three';
 import { mulberry32 } from '../sim/util';
 import { $ } from '../ui/dom';
 
-export const box = $('#scene');
-export const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+export const box: any = $('#scene');
+export const reduced: boolean = matchMedia('(prefers-reduced-motion: reduce)').matches;
 export const fish: any[] = [],
   plantMeshes: any[] = [],
   speciesMat: Record<string, any> = {},
   trees: any[] = [];
-// ---------- small helpers ----------
+// small helpers
 export const col = (h: any): THREE.Color => new THREE.Color(h).convertSRGBToLinear();
 export const V3 = (x?: number, y?: number, z?: number): THREE.Vector3 => new THREE.Vector3(x, y, z);
 export const M = (x: number = 0, y: number = 0, z: number = 0, rx: number = 0, ry: number = 0, rz: number = 0, sx: number = 1, sy: number = sx, sz: number = sx): THREE.Matrix4 => {
-  const m = new THREE.Matrix4().makeTranslation(x, y, z);
+  const m: THREE.Matrix4 = new THREE.Matrix4().makeTranslation(x, y, z);
   m.multiply(new THREE.Matrix4().makeRotationY(ry));
   m.multiply(new THREE.Matrix4().makeRotationX(rx));
   m.multiply(new THREE.Matrix4().makeRotationZ(rz));
@@ -22,12 +22,12 @@ export const M = (x: number = 0, y: number = 0, z: number = 0, rx: number = 0, r
 };
 export const R = (a: number, b: number): number => a + stage.rng() * (b - a);
 export const GEO: Record<string, any> = {};
-// ---------- living materials: shader time shared by every animated material ----------
-export const UT = { value: 0 };
+// living materials: shader time shared by every animated material
+export const UT: any = { value: 0 };
 
-// ====================== PASTURE ======================
+// PASTURE
 
-export const KA = 0.36;
+export const KA: number = 0.36;
 
 export const stage: Record<string, any> = {
   renderer: undefined,

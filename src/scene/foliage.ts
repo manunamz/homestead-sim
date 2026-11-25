@@ -4,42 +4,7 @@ import { vmat } from './geometry';
 import { UT } from './stage';
 import { canvasTex } from './texture';
 
-let leafTex: any = null;
-const veinTexture = () =>
-  leafTex ||
-  (leafTex = canvasTex(128, 256, (x: any, W: number, H: number) => {
-    x.fillStyle = '#ffffff';
-    x.fillRect(0, 0, W, H);
-    const g = x.createLinearGradient(0, 0, W, 0);
-    g.addColorStop(0, 'rgba(60,70,30,0.22)');
-    g.addColorStop(0.2, 'rgba(0,0,0,0)');
-    g.addColorStop(0.8, 'rgba(0,0,0,0)');
-    g.addColorStop(1, 'rgba(60,70,30,0.22)');
-    x.fillStyle = g;
-    x.fillRect(0, 0, W, H);
-    x.strokeStyle = 'rgba(255,255,225,0.85)';
-    x.lineWidth = 4;
-    x.beginPath();
-    x.moveTo(W / 2, H);
-    x.lineTo(W / 2, 0);
-    x.stroke();
-    x.lineWidth = 2;
-    x.strokeStyle = 'rgba(255,255,215,0.55)';
-    for (let i = 1; i < 10; i++) {
-      const y = H - (i * H) / 10;
-      [1, -1].forEach(sg => {
-        x.beginPath();
-        x.moveTo(W / 2, y);
-        x.quadraticCurveTo(
-          W / 2 + sg * W * 0.22,
-          y - H * 0.04,
-          W / 2 + sg * W * 0.46,
-          y - H * 0.09,
-        );
-        x.stroke();
-      });
-    }
-  }));
+const leafTex: any = null;
 // leaf cards: each crop's real leaf outline is cut from a texture (alpha-tested), the way SeedThree does foliage
 export const LEAF_SHAPE: Record<string, any> = {
   tomato: 'serrated',
@@ -89,42 +54,41 @@ export const LEAF_SHAPE: Record<string, any> = {
   cabomba: 'pinnate',
 };
 const leafTexCache: Record<string, any> = {};
-function leafTexture(shape: string) {
+function leafTexture(shape: string): any {
   if (leafTexCache[shape]) return leafTexCache[shape];
-  const W = 128,
-    H = 256;
-  const t = canvasTex(W, H, (x: any) => {
+  const W: number = 128,
+    H: number = 256;
+  const t: THREE.CanvasTexture = canvasTex(W, H, (x: any) => {
     x.clearRect(0, 0, W, H);
-    const cx = W / 2;
+    const cx: number = W / 2;
     x.fillStyle = '#e6e6e6';
     x.beginPath();
-    const outline = (fw: any) => {
+    const outline = (fw: any): void => {
       x.moveTo(cx, H);
-      for (let i = 0; i <= 40; i++) {
-        const v = i / 40,
-          y = H - v * H;
+      for (let i: number = 0; i <= 40; i++) {
+        const v: number = i / 40,
+          y: number = H - v * H;
         x.lineTo(cx + fw(v) * W * 0.5, y);
       }
-      for (let i = 40; i >= 0; i--) {
-        const v = i / 40,
-          y = H - v * H;
+      for (let i: number = 40; i >= 0; i--) {
+        const v: number = i / 40,
+          y: number = H - v * H;
         x.lineTo(cx - fw(v) * W * 0.5, y);
       }
     };
-    const ovate = (v: any) => Math.sin(Math.PI * Math.pow(v, 0.7)) * 0.96;
+    const ovate = (v: any): number => Math.sin(Math.PI * Math.pow(v, 0.7)) * 0.96;
     if (shape === 'palmate') {
       x.moveTo(cx, H);
-      for (let k = 0; k <= 5; k++) {
-        const a = -Math.PI * 0.95 + ((k * Math.PI * 0.95) / 2.5) * 0.95;
+      for (let k: number = 0; k <= 5; k++) {
       }
-      const lobes = 5;
-      for (let k = 0; k < lobes; k++) {
-        const a = -Math.PI / 2 + (k - (lobes - 1) / 2) * 0.62;
-        const r1 = H * (k === 2 ? 0.98 : k === 1 || k === 3 ? 0.86 : 0.62);
-        const ax = cx + Math.cos(a) * r1 * 0.62,
-          ay = H + Math.sin(a) * r1;
-        const am = a - 0.3,
-          ap = a + 0.3;
+      const lobes: number = 5;
+      for (let k: number = 0; k < lobes; k++) {
+        const a: number = -Math.PI / 2 + (k - (lobes - 1) / 2) * 0.62;
+        const r1: number = H * (k === 2 ? 0.98 : k === 1 || k === 3 ? 0.86 : 0.62);
+        const ax: number = cx + Math.cos(a) * r1 * 0.62,
+          ay: number = H + Math.sin(a) * r1;
+        const am: number = a - 0.3,
+          ap: number = a + 0.3;
         x.lineTo(cx + Math.cos(am) * r1 * 0.42, H + Math.sin(am) * r1 * 0.62);
         x.lineTo(ax, ay);
         x.lineTo(cx + Math.cos(ap) * r1 * 0.42, H + Math.sin(ap) * r1 * 0.62);
@@ -165,18 +129,18 @@ function leafTexture(shape: string) {
       x.moveTo(cx, H);
       x.lineTo(cx, 0);
       x.stroke();
-      for (let i = 1; i < 14; i++) {
-        const y = H - (i * H) / 14.5,
-          len = W * 0.46 * Math.sin(Math.PI * (i / 14));
+      for (let i: number = 1; i < 14; i++) {
+        const y: number = H - (i * H) / 14.5,
+          len: number = W * 0.46 * Math.sin(Math.PI * (i / 14));
         [1, -1].forEach(sg => {
           x.lineWidth = 7 - i * 0.3;
           x.beginPath();
           x.moveTo(cx, y + 6);
           x.quadraticCurveTo(cx + sg * len * 0.5, y - 4, cx + sg * len, y - 14);
           x.stroke();
-          for (let k = 1; k < 4; k++) {
-            const fx = cx + (sg * len * k) / 4,
-              fy = y + 6 - k * 5;
+          for (let k: number = 1; k < 4; k++) {
+            const fx: number = cx + (sg * len * k) / 4,
+              fy: number = y + 6 - k * 5;
             x.lineWidth = 3;
             x.beginPath();
             x.moveTo(fx, fy);
@@ -188,7 +152,7 @@ function leafTexture(shape: string) {
     }
     // veins: pale midrib and laterals, darker rim
     x.globalCompositeOperation = 'source-atop';
-    const g = x.createLinearGradient(0, 0, W, 0);
+    const g: any = x.createLinearGradient(0, 0, W, 0);
     g.addColorStop(0, 'rgba(40,50,20,0.35)');
     g.addColorStop(0.18, 'rgba(0,0,0,0)');
     g.addColorStop(0.82, 'rgba(0,0,0,0)');
@@ -204,8 +168,8 @@ function leafTexture(shape: string) {
     if (shape !== 'strap' && shape !== 'pinnate') {
       x.lineWidth = 2;
       x.strokeStyle = 'rgba(255,255,230,0.6)';
-      for (let i = 1; i < 11; i++) {
-        const y = H - (i * H) / 11;
+      for (let i: number = 1; i < 11; i++) {
+        const y: number = H - (i * H) / 11;
         [1, -1].forEach(sg => {
           x.beginPath();
           x.moveTo(cx, y);
@@ -223,10 +187,10 @@ function leafTexture(shape: string) {
 export function foliageMat(
   h: any,
   { amp = 0.03, freq = 1.3, bias = 0, flutter = 1, veins = true, shape = 'ovate', ...opts }: any = {},
-) {
-  const m = vmat({ ...opts, ...(veins ? { map: leafTexture(shape) } : {}) });
-  const H = Math.max(0.05, h);
-  m.onBeforeCompile = sh => {
+): THREE.MeshStandardMaterial {
+  const m: THREE.MeshStandardMaterial = vmat({ ...opts, ...(veins ? { map: leafTexture(shape) } : {}) });
+  const H: number = Math.max(0.05, h);
+  m.onBeforeCompile = (sh): void => {
     sh.uniforms.uT = UT;
     sh.vertexShader =
       'uniform float uT;\nattribute float aLeaf;\nvarying float vLeaf;\n' +
@@ -243,7 +207,7 @@ export function foliageMat(
       sh.fragmentShader
         .replace(
           '#include <normal_fragment_begin>',
-          `vec3 normal=normalize(vNormal); if(vLeaf<=0.0){ normal*=(float(gl_FrontFacing)*2.0-1.0); } vec3 geometryNormal=normal;`,
+          'vec3 normal=normalize(vNormal); if(vLeaf<=0.0){ normal*=(float(gl_FrontFacing)*2.0-1.0); } vec3 geometryNormal=normal;',
         )
         .replace(
           '#include <map_fragment>',
@@ -261,6 +225,6 @@ export function foliageMat(
       #include <output_fragment>`,
         );
   };
-  m.customProgramCacheKey = () => 'fol3' + H.toFixed(3) + amp + freq + bias + flutter + veins;
+  m.customProgramCacheKey = (): string => 'fol3' + H.toFixed(3) + amp + freq + bias + flutter + veins;
   return m;
 }

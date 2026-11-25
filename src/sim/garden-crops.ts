@@ -1,5 +1,5 @@
 import type { GardenPlant, PestTaste } from './types';
-// ===================== SIM ENGINE (pure, no DOM) =====================
+// SIM ENGINE (pure, no DOM)
 // Fruit set: [coldest night, hottest day, hottest night] in °C outside which flowers drop or pollen fails (extension guidance).
 export const FRUITSET: Record<string, number[]> = {
   tomato: [13, 32, 22],
@@ -41,7 +41,7 @@ export const GERM = (sp: GardenPlant): number =>
     eggplant: 18,
     basil: 16,
   }) as Record<string, number>)[sp.id] || (sp.frost < 0 ? 6 : 12);
-export const DIRECT_SOWN = [
+export const DIRECT_SOWN: string[] = [
   'bean',
   'bushbean',
   'corn',
@@ -60,7 +60,7 @@ export const DIRECT_SOWN = [
 ];
 // Extra pest appetites: caterpillars (cabbage white, hornworm), flea beetles (seedlings), browsing by rabbits and deer
 export const PEST2 = (sp: GardenPlant): PestTaste => {
-  const o = {
+  const o: PestTaste = {
     cat:
       sp.fam === 'brassica' ? 0.9 : sp.id === 'tomato' ? 0.4 : sp.fam === 'nightshade' ? 0.2 : 0.05,
     fb: ['radish', 'arugula', 'turnip', 'kohlrabi', 'eggplant'].includes(sp.id)
@@ -101,7 +101,7 @@ export const PEST2 = (sp: GardenPlant): PestTaste => {
   else if (sp.fam === 'cucurbit') o.browse = 0.25;
   return o;
 };
-export const BER_CROPS = [
+export const BER_CROPS: string[] = [
   'tomato',
   'pepper',
   'squash',

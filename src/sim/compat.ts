@@ -1,28 +1,28 @@
-import type { AqCond, Compat, GardenCond, PastureCond } from './types';
+import type { AqAnimal, AqCond, AqPlant, Compat, GardenCond, GardenPlant, PastureAnimal, PastureCond } from './types';
 import { AQ_A, AQ_P, GP, PA } from './lookup';
 import { PASTURE_GRAIN, ptag } from './pasture-rules';
 import { has, overlap } from './util';
 
-// ---------- COMPATIBILITY ----------
+// COMPATIBILITY
 const SEV: Record<string, number> = { n: 0, g: 1, w: 2, b: 3 };
 function worst(list: string[][]): Compat {
-  let cls = 'n',
-    why: any[] = [];
-  list.forEach(([c, t]: any) => {
+  let cls: string = 'n',
+    why: string[] = [];
+  list.forEach(([c, t]: string[]) => {
     if (SEV[c] > SEV[cls]) cls = c;
     if (t) why.push(t);
   });
   if (cls === 'g') why = why.filter((_, i) => list[i][0] === 'g');
   return { cls, why: [...new Set(why)].join(' ') };
 }
-export function compatAquarium(a: string, b: string, cond: AqCond): Compat {
-  const L = [];
-  const A = AQ_A[a] || null,
-    B = AQ_A[b] || null,
-    PA = AQ_P[a] || null,
-    PB = AQ_P[b] || null;
+export function compatAquarium(a: string, b: string): Compat {
+  const L: string[][] = [];
+  const A: AqAnimal = AQ_A[a] || null,
+    B: AqAnimal = AQ_A[b] || null,
+    PA: AqPlant = AQ_P[a] || null,
+    PB: AqPlant = AQ_P[b] || null;
   if (A && B) {
-    const to = overlap(A.temp, B.temp);
+    const to: number = overlap(A.temp, B.temp);
     if (to < 0)
       L.push([
         'b',
@@ -31,7 +31,7 @@ export function compatAquarium(a: string, b: string, cond: AqCond): Compat {
     else if (to < 2) L.push(['w', 'Their temperature ranges barely overlap.']);
     if (overlap(A.ph, B.ph) < 0) L.push(['b', 'They want incompatible pH.']);
     if (overlap(A.gh, B.gh) < 0) L.push(['w', 'One wants soft water, the other hard.']);
-    const pair = (x: any, y: any) => {
+    const pair = (x: AqAnimal, y: AqAnimal): void => {
       if (has(x, 'nipper') && (has(y, 'longfin') || has(y, 'slow')))
         L.push(['b', `${x.name} nips ${y.name}'s fins.`]);
       if (has(x, 'territorial') && has(y, 'longfin') && !has(y, 'territorial'))
@@ -124,8 +124,8 @@ export function compatAquarium(a: string, b: string, cond: AqCond): Compat {
     if (has(A, 'soft') && has(B, 'soft')) L.push(['g', 'Both like soft, acidic water.']);
     if (has(A, 'coldwater') && has(B, 'coldwater')) L.push(['g', 'Both happy unheated.']);
   } else if ((A && PB) || (B && PA)) {
-    const F = A || B,
-      P = PA || PB;
+    const F: AqAnimal = A || B,
+      P: AqPlant = PA || PB;
     if (has(F, 'herbivore') && P.tough < 0.5)
       L.push(['b', `${F.name} eats soft plants like ${P.name}.`]);
     if (has(F, 'digger') && !P.floating && P.tough < 0.7)
@@ -155,17 +155,17 @@ export function compatAquarium(a: string, b: string, cond: AqCond): Compat {
   }
   return worst(L.length ? L : [['n', '']]);
 }
-export function compatGarden(a: string, b: string, cond: GardenCond): Compat {
-  const A = GP[a],
-    B = GP[b];
-  const L = [];
+export function compatGarden(a: string, b: string): Compat {
+  const A: GardenPlant = GP[a],
+    B: GardenPlant = GP[b];
+  const L: string[][] = [];
   if (!A || !B) return { cls: 'n', why: '' };
   if (a === b) {
     if (A.tags.includes('windPollinated')) L.push(['g', 'Corn pollinates best in a block.']);
     if (A.fam) L.push(['w', 'A block of one family concentrates its pests and diseases.']);
     return worst(L.length ? L : [['n', '']]);
   }
-  const pair = (x: any, y: any) => {
+  const pair = (x: GardenPlant, y: GardenPlant): void => {
     if (x.tags.includes('allelopathic'))
       L.push(['b', `${x.name} roots release chemicals that stunt ${y.name}.`]);
     if (x.tags.includes('blightHost') && y.tags.includes('blightHost'))
@@ -219,10 +219,10 @@ export function compatGarden(a: string, b: string, cond: GardenCond): Compat {
     L.push(['w', 'Same family, same pests and diseases.']);
   return worst(L.length ? L : [['n', '']]);
 }
-export function compatPasture(a: string, b: string, cond: PastureCond): Compat {
-  const A = PA[a],
-    B = PA[b];
-  const L: any[] = [];
+export function compatPasture(a: string, b: string): Compat {
+  const A: PastureAnimal = PA[a],
+    B: PastureAnimal = PA[b];
+  const L: string[][] = [];
   if (!A || !B) return { cls: 'n', why: '' };
   if (a === b) {
     if (ptag(A, 'male') && A.id !== 'rooster') L.push(['b', 'Two males fight.']);
@@ -237,10 +237,10 @@ export function compatPasture(a: string, b: string, cond: PastureCond): Compat {
     else if (A.id === 'rabbit') L.push(['w', 'Two rabbits are forty by autumn.']);
     return worst(L.length ? L : [['n', '']]);
   }
-  const pair = (x: any, y: any) => {
+  const pair = (x: PastureAnimal, y: PastureAnimal): void => {
     if (ptag(x, 'dogHater') && ptag(y, 'dog')) L.push(['b', `${x.name} attacks guardian dogs.`]);
     if (x.id === 'llama' && ptag(y, 'dog')) L.push(['w', 'Llamas distrust dogs, guardian or not.']);
-    if (x.sp === undefined && x.guard && !x.alarm && y.vuln[1] >= 0.4 && !ptag(y, 'poultry'))
+    if (x.guard && !x.alarm && y.vuln[1] >= 0.4 && !ptag(y, 'poultry'))
       L.push(['g', `${x.name} protects ${y.name} from coyotes and dogs.`]);
     if (x.alarm && ptag(y, 'poultry') && x.id !== y.id)
       L.push(['g', `${x.name} sounds the alarm for ${y.name}.`]);
