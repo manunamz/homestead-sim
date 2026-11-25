@@ -8,4 +8,6 @@ A garden, aquarium and pasture simulator. Pick species, set the conditions, run 
 
 Open `index.html` in a browser. It is a single file, but it loads three.js and its fonts from the web, so it needs an internet connection.
 
+Open work is in [docs/ISSUES.md](docs/ISSUES.md). Test the engines with `node --test tests/engine.test.js`.
+
 Sources are in [docs/REFERENCES.md](docs/REFERENCES.md).
