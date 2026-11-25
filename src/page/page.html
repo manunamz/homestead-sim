@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="claude:viewport-fit-sides" content="cover">
+<title>Homestead Sim</title>
+<link rel="icon" type="image/svg+xml" href="/* build:icon */">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* build:style */
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="brand">
+    <div class="mark" aria-hidden="true"><svg viewBox="0 0 64 64"><clipPath id="jar-clip"><path d="M16 11H48C48 18 57 18 57 27V54Q57 61 50 61H14Q7 61 7 54V27C7 18 16 18 16 11Z"/></clipPath><g clip-path="url(#jar-clip)"><path fill="#dcebd9" d="M0 0H64V64H0Z"/><g transform="translate(8.2 13.8) scale(.4)"><g fill="#c24a34"><circle cx="41" cy="14" r="4.2"/><circle cx="46.5" cy="11" r="4.2"/><circle cx="52" cy="14.5" r="3.8"/><ellipse cx="54" cy="31" rx="3" ry="4.4"/></g><path d="M27 52V62M37 52V62" fill="none" stroke="#e8a92a" stroke-width="4" stroke-linecap="round"/><path fill="#e8a92a" d="M51 18.500L62 25L51 30.500Z"/><path fill="#8a4f1c" d="M7 20C12 33 20 36 28 33C35 30 35 25 37 20C40 11 53 12 54 23C56 45 47 55 32 55C16 55 5 43 7 20Z"/><path fill="#b9783a" d="M18 41C26 44 34 42 41 36C42 48 27 53 18 41Z"/><circle cx="47.5" cy="21.5" r="2.600" fill="#fbfcf9"/></g><path transform="translate(45 39)" fill="#4a7c2a" d="M-1.2 1V-4C-7 -4 -9 -7 -9 -11C-4 -11 -1.2 -9 -1.2 -6V-11C-5 -11 -7 -14 -7 -19C-3 -19 -.5 -17 0 -14C.5 -17 3 -19 7 -19C7 -14 5 -11 1.2 -11V-6C1.2 -9 4 -11 9 -11C9 -7 7 -4 1.2 -4V1Z"/><path fill="#6fa443" d="M0 39Q32 35 64 39V50H0Z"/><path fill="#217a94" d="M4 43Q11 40.5 18 42.5T32 42.5T46 42.5T60 42.5V64H4Z"/><path fill="#fbfcf9" d="M45.5 52C40.5 45.500 31.5 45.500 26.500 50.500L18.500 46.500V57.500L26.500 53.500C31.500 58.500 40.500 58.500 45.500 52Z"/><circle cx="40" cy="51" r="1.3" fill="#217a94"/></g><rect x="13" y="3" width="38" height="9.5" rx="2.5" fill="#b0702f"/></svg></div>
+    <div><h1>Homestead Sim</h1><p>Pick species, set the conditions, run time forward, and see whether the system settles or spirals.</p></div>
+  </div>
+  <div class="modes" role="group" aria-label="Simulator mode">
+    <button id="mode-garden" aria-pressed="true" data-mode="garden"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 22V10"/><path d="M12 14c0-4 3-6 7-6 0 4-3 6-7 6z"/><path d="M12 10c0-4-3-6-7-6 0 4 3 6 7 6z"/><path d="M5 22h14"/></svg>Garden</button>
+    <button id="mode-aquarium" aria-pressed="false" data-mode="aquarium"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 12c3-4 6-6 10-6s7 3 8 6c-1 3-4 6-8 6s-7-2-10-6z"/><path d="M13 6l4-3-1 6"/><circle cx="16" cy="12" r="1"/></svg>Aquarium</button>
+    <button id="mode-pasture" aria-pressed="false" data-mode="pasture"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 20h18"/><path d="M5 20v-8l3-4h8l3 4v8"/><path d="M9 20v-5h6v5"/><path d="M8 8V5l4-2 4 2v3"/></svg>Pasture</button>
+  </div>
+</header>
+
+<main class="bench">
+  <!-- SETUP -->
+  <section class="col setup-col" aria-label="Setup">
+    <div class="panel">
+      <header><h2>Start from a preset</h2></header>
+      <div class="body">
+        <div class="preset-row"><select id="preset" aria-label="Preset"></select><button class="btn small" id="preset-load">Load</button></div>
+        <p id="preset-blurb" class="empty"></p>
+      </div>
+    </div>
+    <div class="panel">
+      <header><h2 id="cond-title">Conditions</h2><button class="btn small" id="cond-reset">Defaults</button></header>
+      <div class="seg view-seg" role="group" aria-label="How much to show"><button type="button" id="view-simple" aria-pressed="true">Simple</button><button type="button" id="view-full" aria-pressed="false">Everything</button></div>
+      <div class="body" id="conditions"></div>
+    </div>
+    <div class="panel">
+      <header><h2 id="roster-title">Stocking</h2><span class="badge" id="roster-count">0 species</span></header>
+      <div class="body">
+        <div class="roster" id="roster"></div>
+        <div id="picker"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SCENE -->
+  <section class="col scene-col" aria-label="Simulation">
+    <div class="panel scene-wrap">
+      <div class="scene" id="scene" role="img" aria-label="Three-dimensional live view of the ecosystem"><span class="scene-hint" id="scene-hint">Drag to orbit · scroll to zoom</span><button class="fs-btn" id="fs-btn" type="button" aria-label="Expand viewer to fill the window" title="Expand viewer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button><div class="hud" id="hud" hidden></div><div class="scene-labels" id="scene-labels"></div></div>
+      <div class="scene-bar">
+        <button class="btn small fs-only" id="fs-play" type="button">Pause</button><button class="btn small fs-only" id="fs-speed" type="button" title="Playback speed">1×</button><span class="time" id="clock">Week 0 · Day 0</span>
+        <input type="range" id="scrub" min="0" max="0" value="0" aria-label="Scrub through time">
+        <span class="badge" id="status-badge">Not run yet</span><button class="btn small fs-only" id="fs-exit" type="button">Exit</button>
+      </div>
+      <div class="run-row">
+        <div class="field"><label for="weeks">Run for</label><span class="val" id="weeks-val">26 weeks</span><input type="range" id="weeks" min="4" max="52" step="1" value="26"></div>
+        <div class="field"><label for="speed">Playback</label><span class="val" id="speed-val">1×</span><input type="range" id="speed" min="1" max="7" step="1" value="4"></div>
+        <button class="btn primary" id="run">Run simulation</button>
+        <button class="btn" id="pause" disabled>Pause</button>
+        <button class="btn" id="reroll" title="New random weather and luck">Reroll luck</button>
+        <button class="btn" id="keep" title="Keep this run and compare the next one with it">Keep to compare</button>
+        <label class="toggle" style="gap:6px"><input type="checkbox" id="autorun" checked> Re-run on change</label>
+      </div>
+    </div>
+    <div class="panel money-strip" id="money-strip" hidden><div class="body"><div class="money-head" id="money-strip-head"></div><button type="button" class="btn small" id="money-more">Full bill</button></div></div>
+    <div class="panel" id="compare" hidden><header><h2>Compare</h2><button class="btn small" id="compare-clear" type="button">Stop comparing</button></header><div class="body" id="compare-body"></div></div>
+    <div class="panel">
+      <header><h2>Readings</h2><span class="badge" id="readings-when">at day 0</span></header>
+      <div class="body"><div class="tiles" id="tiles"></div></div>
+    </div>
+    <div class="panel">
+      <header><h2>Over time</h2><label class="toggle" style="font-weight:500"><input type="checkbox" id="table-toggle"> Show as table</label></header>
+      <div class="body"><div class="charts" id="charts"></div><div class="table-view" id="table-view" hidden></div></div>
+    </div>
+  </section>
+
+  <!-- VERDICT -->
+  <section class="col verdict-col" aria-label="Verdict">
+    <div class="panel">
+      <header><h2>Balance verdict</h2></header>
+      <div class="body">
+        <div class="score">
+          <div class="cat" id="score-cat">Run the simulation</div><div class="why" id="score-why">The verdict looks at survival, health, how steady the key readings stayed, and output. The checklist explains, it does not score.
+        </div>
+        <div id="range" class="range"></div>
+        <div class="subscores" id="subscores"></div>
+      </div>
+    </div>
+    <div class="panel money-panel">
+      <header><h2>Money</h2><span class="badge">rough US prices</span></header>
+      <div class="body" id="money"><div class="empty">Run the simulation to see the bill.</div></div>
+    </div>
+    <details class="panel prices-panel">
+      <summary><h2>Prices</h2></summary>
+      <div class="body" id="prices"></div>
+    </details>
+    <div class="panel">
+      <header><h2>Findings</h2><span class="badge" id="findings-count"></span></header>
+      <div class="body"><div class="findings" id="findings"></div></div>
+    </div>
+    <details class="panel" open>
+      <summary><h2>Who gets along</h2></summary>
+      <div class="body">
+        <div class="matrix" id="matrix"></div>
+        <div class="matrix-key"><span><i style="background:var(--good)"></i>Helps</span><span><i style="background:var(--line)"></i>Neutral</span><span><i style="background:var(--warn)"></i>Tension</span><span><i style="background:var(--critical)"></i>Conflict</span></div>
+        <p class="empty" id="matrix-hint">Hover a cell for the reason.</p>
+      </div>
+    </details>
+    <details class="panel">
+      <summary><h2>Event log</h2></summary>
+      <div class="body"><div class="log" id="log"></div></div>
+    </details>
+    <details class="panel">
+      <summary><h2>Field notes</h2></summary>
+      <div class="body notes" id="notes"></div>
+    </details>
+  </section>
+</main>
+<div class="tip" id="tip" role="status"></div>
+
+<script>
+/* build:script */
+</script>
+</body>
+</html>

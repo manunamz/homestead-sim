@@ -1,0 +1,43 @@
+{
+  "name": "homestead-sim",
+  "version": "0.0.0",
+  "private": true,
+  "description": "A garden, aquarium and pasture simulator for learning how living systems balance.",
+  "author": {
+    "name": "manunamz",
+    "email": "manunamz@pm.me"
+  },
+  "scripts": {
+    "build": "rollup -c",
+    "clean": "del dist",
+    "rebuild": "yarn clean && yarn build",
+    "lint": "e=0; eslint \"src/**/*.ts\" \"test/**/*.ts\" || e=1; node lint/type-placement.mjs; tsc --noEmit || e=1; exit $e",
+    "format": "eslint --config eslint.format.mjs \"src/**/*.ts\" \"test/**/*.ts\"",
+    "format:fix": "eslint --config eslint.format.mjs --fix \"src/**/*.ts\" \"test/**/*.ts\"",
+    "ci": "e=0; yarn test || e=1; yarn lint || e=1; yarn format || e=1; exit $e",
+    "test": "yarn clean && yarn build && nyc mocha"
+  },
+  "packageManager": "yarn@4.18.1",
+  "devDependencies": {
+    "@eslint/js": "9.39.5",
+    "@rollup/plugin-commonjs": "28.0.9",
+    "@rollup/plugin-typescript": "12.3.1",
+    "@stylistic/eslint-plugin": "2.13.0",
+    "@types/mocha": "10.0.10",
+    "@types/node": "22.20.7",
+    "@types/three": "0.128.0",
+    "del-cli": "5.1.0",
+    "eslint": "9.39.5",
+    "mocha": "10.8.2",
+    "nyc": "15.1.0",
+    "rollup": "4.68.8",
+    "ts-node": "10.9.2",
+    "tslib": "2.9.1",
+    "typescript": "5.9.3",
+    "typescript-eslint": "8.74.0"
+  },
+  "resolutions": {
+    "serialize-javascript": "^7.1.4",
+    "postcss-selector-parser": "^7.1.6"
+  }
+}

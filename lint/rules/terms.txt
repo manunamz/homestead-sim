@@ -1,0 +1,7 @@
+# One row per discouraged word, columns aligned with spaces. Lines starting with # are skipped.
+# A row only picks between commonly accepted terms; an invented word gets no row.
+# Grep a tree with it: awk -F '  +' '!/^#/ && NF {print $1}' terms.txt | grep -rnwi -f - src
+
+# over     prefer  where
+dir        folder  prose, ui text, docs, variable and function names
+directory  folder  prose, ui text, docs, variable and function names
