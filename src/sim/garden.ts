@@ -1,3 +1,4 @@
+import type { Counts, Fx, GardenCond, GardenResult, GardenSeries, GardenStand, SimEvent } from './types';
 import { CLIMATES, SOILS } from '../data/garden';
 import { BER_CROPS, DIRECT_SOWN, FRUITSET, GERM, PEST2 } from './garden-crops';
 import { GP } from './lookup';
@@ -7,19 +8,19 @@ import { binom, clamp, mulberry32, plural, rangeGap } from './util';
 
 // ---------- GARDEN ----------
 const WEATHER_OFFSET = 57;
-export function simulateGarden(cond, stock, weeks, seed) {
+export function simulateGarden(cond: GardenCond, stock: Counts, weeks: number, seed: number): GardenResult {
   const rng = mulberry32((seed || 1) + 99);
   const wrng = mulberry32((seed || 1) + WEATHER_OFFSET);
   const cl0 = CLIMATES[cond.climate],
     soil = SOILS[cond.soil],
     bed = cond.area;
-  const humAdj = { dry: -0.2, normal: 0, humid: 0.2 }[cond.humidity || 'normal'];
-  const cl = { ...cl0, humidity: clamp(cl0.humidity + humAdj, 0.1, 0.95) };
-  const cloudF = { sunny: 1, mixed: 0.82, overcast: 0.6 }[cond.cloud || 'sunny'];
+  const humAdj = ({ dry: -0.2, normal: 0, humid: 0.2 } as Record<string, number>)[cond.humidity || 'normal'];
+  const cl = { ...cl0, humidity: clamp(cl0.humidity + humAdj!, 0.1, 0.95) };
+  const cloudF = ({ sunny: 1, mixed: 0.82, overcast: 0.6 } as Record<string, number>)[cond.cloud || 'sunny'];
   const sc = cond.scenario || 'none';
   const L = Math.min(cl.frostFree, 40);
-  const habitatBase = { low: 20, med: 45, high: 70 }[cond.habitat];
-  const plants = Object.entries(stock)
+  const habitatBase = ({ low: 20, med: 45, high: 70 } as Record<string, number>)[cond.habitat];
+  const plants: GardenStand[] = Object.entries(stock)
     .filter(([id, n]) => n > 0 && GP[id])
     .map(([id, n]) => {
       const sp = GP[id];
@@ -35,14 +36,18 @@ export function simulateGarden(cond, stock, weeks, seed) {
         top: '',
         lost: {},
         harvestLogged: false,
+        p2: PEST2(sp),
+        germ: GERM(sp),
+        succ: 1,
+        pf2: 1,
       };
     });
   const S = {
     M: 0.75,
-    N: { none: 25, some: 55, lots: 90 }[cond.compost],
-    P: habitatBase * 0.6,
-    Bn: habitatBase * 0.4,
-    A: habitatBase < 30 ? 8 : 5,
+    N: ({ none: 25, some: 55, lots: 90 } as Record<string, number>)[cond.compost],
+    P: habitatBase! * 0.6,
+    Bn: habitatBase! * 0.4,
+    A: habitatBase! < 30 ? 8 : 5,
     Sl: 8,
     F: 10,
     W: 4,
@@ -58,12 +63,12 @@ export function simulateGarden(cond, stock, weeks, seed) {
     wild = cond.wildlife || 'low';
   const soilCap =
     soil.cap *
-    (1 + { none: 0, some: 0.15, lots: 0.3 }[cond.compost]) *
-    { ground: 1, raised: 0.9, container: 0.55 }[bedT];
-  const drainB = { ground: 0, raised: 0.25, container: 0.4 }[bedT];
+    (1 + ({ none: 0, some: 0.15, lots: 0.3 } as Record<string, number>)[cond.compost]!) *
+    ({ ground: 1, raised: 0.9, container: 0.55 } as Record<string, number>)[bedT]!;
+  const drainB = ({ ground: 0, raised: 0.25, container: 0.4 } as Record<string, number>)[bedT];
   const sowWeek = cl.frostFree < 40 ? 2 : 0;
   let plantedOut = false;
-  const series = {
+  const series: GardenSeries = {
     week: [],
     yield: [],
     temp: [],
@@ -97,10 +102,10 @@ export function simulateGarden(cond, stock, weeks, seed) {
     p.succ = 1;
     p.pf2 = 1;
   });
-  const events = [];
-  const ev = (w, type, text, fx) => events.push({ week: w + 1, type, text, fx });
-  const flags = {};
-  const once = (k, w, type, text) => {
+  const events: SimEvent[] = [];
+  const ev = (w: number, type: string, text: string, fx?: Fx): number => events.push({ week: w + 1, type, text, fx });
+  const flags: Record<string, any> = {};
+  const once = (k: string, w: number, type: string, text: string): void => {
     if (!flags[k]) {
       flags[k] = true;
       ev(w, type, text);
@@ -126,9 +131,9 @@ export function simulateGarden(cond, stock, weeks, seed) {
       w <= L
         ? cl.spring + (cl.peak - cl.spring) * Math.sin((Math.PI * w) / L)
         : cl.spring - (w - L) * 1.2;
-    T += (wrng() - 0.5) * 5 + (cond.tempShift || 0) - (1 - cloudF) * 3;
+    T += (wrng() - 0.5) * 5 + (cond.tempShift || 0) - (1 - cloudF!) * 3;
     let rainMul = 1,
-      sunEff = cond.sun * cloudF;
+      sunEff = cond.sun * cloudF!;
     if (sc === 'drought' && w >= 8 && w <= 18) {
       rainMul = 0.05;
       T += 3;
@@ -166,7 +171,7 @@ export function simulateGarden(cond, stock, weeks, seed) {
     if (T > 33 && sc !== 'heatwave')
       once('heat' + Math.floor(w / 6), w, 'warn', `Heatwave: ${Math.round(T)} °C`);
     // canopy & shading
-    const stand = p => p.n * p.area * Math.max(p.B, 0.15);
+    const stand = (p: any) => p.n * p.area * Math.max(p.B, 0.15);
     const used = plants.reduce((s, p) => s + stand(p), 0);
     const ratio = used / bed;
     const canopy = Math.min(1, used / bed);
@@ -184,7 +189,7 @@ export function simulateGarden(cond, stock, weeks, seed) {
       (1 - cl.humidity * 0.25) *
       (cond.mulch ? 0.7 : 1) *
       (1 - 0.2 * groundcover) *
-      { ground: 1, raised: 1.08, container: 1.3 }[bedT];
+      ({ ground: 1, raised: 1.08, container: 1.3 } as Record<string, number>)[bedT]!;
     let irr = 0,
       wetLeaves = rain > 12 ? 1 : rain > 4 ? 0.5 : 0;
     if (cond.irrigation === 'drip' && S.M < 0.55) irr = (0.75 - S.M) * soilCap;
@@ -195,28 +200,28 @@ export function simulateGarden(cond, stock, weeks, seed) {
     const weedET = (S.W / 100) * 6;
     S.M += (rain + irr - ET - weedET) / soilCap;
     if (S.M > 1) {
-      S.M = 1 + (S.M - 1) * (1 - clamp(soil.drain + drainB, 0, 0.95));
+      S.M = 1 + (S.M - 1) * (1 - clamp(soil.drain + drainB!, 0, 0.95));
     }
-    if (bedT === 'container' && irr > 0) S.N -= S.N * 0.04 * clamp(irr / soilCap, 0, 1); // watering washes nutrients out of the pot
+    if (bedT === 'container' && irr > 0) S.N! -= S.N! * 0.04 * clamp(irr / soilCap, 0, 1); // watering washes nutrients out of the pot
     S.Ts +=
       (T +
-        { ground: 0, raised: 1.5, container: 2.5 }[bedT] * (T < 20 ? 1 : 0.6) -
+        ({ ground: 0, raised: 1.5, container: 2.5 } as Record<string, number>)[bedT]! * (T < 20 ? 1 : 0.6) -
         (cond.mulch && w < 8 ? 1 : 0) -
         S.Ts) *
       0.35; // soil lags the air; raised beds and pots warm first, mulch keeps spring soil cool
     S.M = clamp(S.M, 0.02, 1.35);
     swing = 0.6 * swing + 0.4 * Math.abs(S.M - prevM);
     prevM = S.M;
-    if (rain > 30) S.N -= S.N * 0.05 * soil.leach * (rain / 30);
+    if (rain > 30) S.N! -= S.N! * 0.05 * soil.leach * (rain / 30);
     if (S.M < 0.3) once('drought' + Math.floor(w / 5), w, 'bad', 'Drought: the soil has dried out');
     if (S.M > 1.1)
       once('wet' + Math.floor(w / 5), w, 'bad', 'Waterlogged soil: roots are sitting in water');
     // shares for interactions
-    const share = f => clamp(plants.filter(f).reduce((s, p) => s + stand(p), 0) / bed, 0, 1);
-    const fennelShare = share(p => p.sp.tags.includes('allelopathic')),
-      alliumShare = share(p => p.sp.fam === 'allium'),
-      brassicaShare = share(p => p.sp.fam === 'brassica'),
-      strawShare = share(p => p.sp.id === 'strawberry');
+    const share = (f: any) => clamp(plants.filter(f).reduce((s, p) => s + stand(p), 0) / bed, 0, 1);
+    const fennelShare = share((p: any) => p.sp.tags.includes('allelopathic')),
+      alliumShare = share((p: any) => p.sp.fam === 'allium'),
+      brassicaShare = share((p: any) => p.sp.fam === 'brassica'),
+      strawShare = share((p: any) => p.sp.id === 'strawberry');
     const supports = plants
       .filter(p => p.sp.tags.includes('support'))
       .reduce((s, p) => s + p.n * p.B, 0);
@@ -242,8 +247,8 @@ export function simulateGarden(cond, stock, weeks, seed) {
         : 0;
     // weeds: bare, warm, moist soil grows them; canopy, mulch and groundcover suppress them; weeding knocks them back
     const bare = clamp(1 - canopy - (cond.mulch ? 0.6 : 0) - groundcover * 0.8, 0, 1);
-    const weedGrow = T > 8 && S.M > 0.35 ? 10 * bare * (0.5 + 0.5 * clamp(S.N / 60, 0, 1)) : 0;
-    S.W += weedGrow * { ground: 1, raised: 0.6, container: 0.25 }[bedT] - 0.05 * S.W;
+    const weedGrow = T > 8 && S.M > 0.35 ? 10 * bare * (0.5 + 0.5 * clamp(S.N! / 60, 0, 1)) : 0;
+    S.W += weedGrow * ({ ground: 1, raised: 0.6, container: 0.25 } as Record<string, number>)[bedT]! - 0.05 * S.W;
     if (cond.weeding === 'weekly') S.W *= 0.55;
     else if ((cond.weeding || 'monthly') === 'monthly' && w % 4 === 3) S.W *= 0.3;
     S.W = clamp(S.W, 1, 100);
@@ -282,7 +287,7 @@ export function simulateGarden(cond, stock, weeks, seed) {
       10 * wet * tempF * (1 + dense) * (blight ? 1.4 : 1) - 6 * (1 - Math.min(wet, 1)) - 0.25 * S.F;
     S.F = clamp(S.F, 2, 100);
     const pollTarget =
-      habitatBase +
+      habitatBase! +
       clamp(
         (plants.reduce((s, p) => s + (p.sp.attractPoll || 0) * stand(p), 0) / bed) * 120,
         0,
@@ -291,7 +296,7 @@ export function simulateGarden(cond, stock, weeks, seed) {
     S.P += 0.25 * (pollTarget - S.P);
     if (spraying) S.P *= 0.45;
     const benTarget =
-      habitatBase * 0.6 +
+      habitatBase! * 0.6 +
       clamp(
         (plants.reduce((s, p) => s + (p.sp.attractBen || 0) * stand(p), 0) / bed) * 110,
         0,
@@ -353,7 +358,7 @@ export function simulateGarden(cond, stock, weeks, seed) {
       );
     // rabbits and deer: a visit eats seedlings (rabbits) or strips tops (deer) unless fenced
     if (wild !== 'low') {
-      const visits = [['rabbit', 0.22]];
+      const visits: [string, number][] = [['rabbit', 0.22]];
       if (wild === 'deer') visits.push(['deer', 0.12]);
       visits.forEach(([who, pr]) => {
         if (rng() < pr * (fence ? 0.05 : 1)) {
@@ -400,11 +405,11 @@ export function simulateGarden(cond, stock, weeks, seed) {
           ? 'Late blight spreading between tomatoes and potatoes'
           : 'Fungal disease taking hold (mildew, rots)',
       );
-    if (S.N < 15) once('nlow' + Math.floor(w / 8), w, 'warn', 'Soil nitrogen running out');
+    if (S.N! < 15) once('nlow' + Math.floor(w / 8), w, 'warn', 'Soil nitrogen running out');
     if (S.M >= 0.35 && S.M <= 1.0) okWeeks.moisture++;
     if (S.A < 40) okWeeks.aphids++;
     if (S.F < 40) okWeeks.fungal++;
-    if (S.N >= 15) okWeeks.nitrogen++;
+    if (S.N! >= 15) okWeeks.nitrogen++;
     if (S.Sl < 45) okWeeks.slugs++;
     if (!needBees || S.P >= 35) okWeeks.pollinators++;
     // plants
@@ -476,19 +481,19 @@ export function simulateGarden(cond, stock, weeks, seed) {
       if (sp.tags.includes('shadeTolerant') && T > 24) lightF = Math.max(lightF, 0.9);
       const diff = S.M - sp.water;
       const wetStart = sp.tags.includes('dryLover')
-        ? { sandy: 1.0, loam: 0.82, clay: 0.7 }[cond.soil]
+        ? ({ sandy: 1.0, loam: 0.82, clay: 0.7 } as Record<string, number>)[cond.soil]
         : 1.0;
       const wf =
         diff < 0
           ? clamp(1 + diff / (sp.tags.includes('dryLover') ? 0.6 : 0.35), 0.05, 1)
-          : S.M > wetStart
-            ? clamp(1 - (S.M - wetStart) / 0.3, 0.1, 1)
+          : S.M > wetStart!
+            ? clamp(1 - (S.M - wetStart!) / 0.3, 0.1, 1)
             : 1;
       let tf =
         T < sp.tOpt[0] ? 1 - (sp.tOpt[0] - T) / 12 : T > sp.tOpt[1] ? 1 - (T - sp.tOpt[1]) / 12 : 1;
       if (shaded && T > sp.tOpt[1]) tf += 0.25;
       tf = clamp(tf, 0.15, 1);
-      const nf = sp.n < 0 ? 1 : clamp(S.N / 30, 0.15, 1);
+      const nf = sp.n < 0 ? 1 : clamp(S.N! / 30, 0.15, 1);
       const pd = rangeGap(sp.ph, cond.ph);
       const phF = clamp(1 - pd * 0.35 * (sp.tags.includes('acidLover') ? 1.6 : 1), 0.15, 1);
       let allelo = 1;
@@ -664,7 +669,7 @@ export function simulateGarden(cond, stock, weeks, seed) {
         }
       }
     });
-    S.N = clamp(S.N - nUse + nFix + 1.2 - (S.W / 100) * 1.5, 0, 120);
+    S.N = clamp(S.N! - nUse + nFix + 1.2 - (S.W / 100) * 1.5, 0, 120);
     if (aliveAtSeasonEnd === null && (w === Math.min(L, weeks - 1) || (w > L && Tmin < 0))) {
       aliveAtSeasonEnd = plants.reduce((s, p) => s + p.n, 0);
     }

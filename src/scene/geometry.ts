@@ -15,7 +15,7 @@ export const unit = {
   ring: () => GEO.ring || (GEO.ring = new THREE.TorusGeometry(1, 0.03, 5, 14).rotateX(Math.PI / 2)),
 };
 // leaf: grows along +Y from origin, width along X, positive bend droops (toward +Z in local space, which maps to "down" once laid outward)
-export function leaf(len, w, bend = 0.3, twist = 0, segs = 7, crease = 0.15) {
+export function leaf(len: number, w: number, bend = 0.3, twist = 0, segs = 7, crease = 0.15) {
   const key = `L${len}|${w}|${bend}|${twist}|${segs}|${crease}`;
   if (GEO[key]) return GEO[key];
   const pos = [],
@@ -56,20 +56,20 @@ export function leaf(len, w, bend = 0.3, twist = 0, segs = 7, crease = 0.15) {
   );
   return (GEO[key] = g);
 }
-export function shape(points) {
+export function shape(points: any) {
   const s = new THREE.Shape();
-  points.forEach((p, i) => (i ? s.lineTo(p[0], p[1]) : s.moveTo(p[0], p[1])));
+  points.forEach((p: any, i: any) => (i ? s.lineTo(p[0], p[1]) : s.moveTo(p[0], p[1])));
   return new THREE.ShapeGeometry(s);
 }
-export function merge(parts) {
-  const pos = [],
-    nor = [],
-    uv = [],
-    cl = [],
-    lf = [];
+export function merge(parts: any) {
+  const pos: any[] = [],
+    nor: any[] = [],
+    uv: any[] = [],
+    cl: any[] = [],
+    lf: any[] = [];
   const v = new THREE.Vector3(),
     nm = new THREE.Matrix3();
-  parts.forEach(({ geo, m, color }) => {
+  parts.forEach(({ geo, m, color }: any) => {
     const g = geo.index ? geo.toNonIndexed() : geo;
     const p = g.attributes.position,
       n = g.attributes.normal,
@@ -114,7 +114,7 @@ export const vmat = (opts = {}) =>
     ...opts,
   });
 // dome normals: tilt leaf normals toward the outward direction from the plant's centre (raised a little), so a plant lights like a soft canopy instead of a heap of flat cards
-export function domeNormals(g, k) {
+export function domeNormals(g: any, k: number) {
   g.computeBoundingBox();
   const b = g.boundingBox,
     cx = (b.min.x + b.max.x) / 2,

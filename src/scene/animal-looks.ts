@@ -1,7 +1,7 @@
 import { bird, hiveModel } from './bird';
 import { quad } from './quadruped';
 
-export const ANIMAL_LOOK = {
+export const ANIMAL_LOOK: Record<string, any> = {
   cow: () =>
     quad({
       tail: { style: 'hang', len: 1.0, r: 0.035, c: '#7a2e1c', hairC: '#efe7da', tuft: true },

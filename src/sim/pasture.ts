@@ -1,3 +1,4 @@
+import type { Counts, Fx, Herd, PastureCond, PastureResult, PastureSeries, SimEvent } from './types';
 import { CLIMATES } from '../data/garden';
 import { PA } from './lookup';
 import {
@@ -14,7 +15,7 @@ import {
 } from './pasture-rules';
 import { binom, clamp, mulberry32, plural } from './util';
 
-export function simulatePasture(cond, stock, weeks, seed) {
+export function simulatePasture(cond: PastureCond, stock: Counts, weeks: number, seed: number): PastureResult {
   const rng = mulberry32((seed || 1) + 777);
   const wrng = mulberry32((seed || 1) + 5151);
   const rrng = mulberry32((seed || 1) + 909);
@@ -24,12 +25,12 @@ export function simulatePasture(cond, stock, weeks, seed) {
   const cl = {
     ...cl0,
     humidity: clamp(
-      cl0.humidity + { dry: -0.2, normal: 0, humid: 0.2 }[cond.humidity || 'normal'],
+      cl0.humidity + ({ dry: -0.2, normal: 0, humid: 0.2 } as Record<string, number>)[cond.humidity || 'normal']!,
       0.1,
       0.95,
     ),
   };
-  const cloudF = { sunny: 1, mixed: 0.85, overcast: 0.65 }[cond.cloud || 'sunny'];
+  const cloudF = ({ sunny: 1, mixed: 0.85, overcast: 0.65 } as Record<string, number>)[cond.cloud || 'sunny'];
   const sc = cond.scenario || 'none';
   const A = cond.area;
   const fence = FENCE[cond.fence],
@@ -38,9 +39,9 @@ export function simulatePasture(cond, stock, weeks, seed) {
     stay = Math.max(1, Number(cond.stay) || 7),
     browse = !!cond.browse,
     vet = cond.vet === 'routine' ? 'blanket' : cond.vet || 'minimal';
-  const groups = Object.entries(stock)
+  const groups: Herd[] = Object.entries(stock)
     .filter(([id, n]) => n > 0 && PA[id])
-    .map(([id, n]) => ({ sp: PA[id], n, n0: n, h: 0.9, lost: {}, born: 0, top: '', prod: {} }));
+    .map(([id, n]) => ({ sp: PA[id], n, n0: n, h: 0.9, lost: {}, born: 0, top: '', prod: {}, young: 0, bcs: 3, lastBirth: null }));
   const layout = NP > 1 ? cond.layout || 'lane' : 'lane';
   const K0 =
     GRASS.stub + 3500 * (cond.climate === 'arid' ? 0.35 : cond.climate === 'humid' ? 1.15 : 1);
@@ -51,11 +52,11 @@ export function simulatePasture(cond, stock, weeks, seed) {
     Kp = Array.from({ length: NP }, () => K0),
     Lv = Array.from({ length: NP }, () => 6),
     rest = Array.from({ length: NP }, () => 0);
-  const BW = { spring: 4, winter: 49, autumn: 30 }[cond.birthing || 'spring'];
-  const cloverF = { none: 0, some: 0.5, lots: 1 }[cond.clover || 'some'];
+  const BW = ({ spring: 4, winter: 49, autumn: 30 } as Record<string, number>)[cond.birthing || 'spring'];
+  const cloverF = ({ none: 0, some: 0.5, lots: 1 } as Record<string, number>)[cond.clover || 'some'];
   const space = cond.coopSpace || 'standard';
   const GRAIN = PASTURE_GRAIN;
-  const lactCurve = s =>
+  const lactCurve = (s: any) =>
     s < 0 || s > 44 ? 0 : Math.pow(Math.max(s, 0.5) / 7, 0.25) * Math.exp(0.25 * (1 - s / 7)); // Wood-style: peak about week 7, dry after week 44
   groups.forEach(g => {
     g.young = 0;
@@ -69,7 +70,7 @@ export function simulatePasture(cond, stock, weeks, seed) {
     restSum = 0,
     hayStore = 0,
     hayCuts = 0;
-  const series = {
+  const series: PastureSeries = {
     week: [],
     temp: [],
     tmin: [],
@@ -117,17 +118,17 @@ export function simulatePasture(cond, stock, weeks, seed) {
     series.sold[g.sp.id] = [];
     series.batches[g.sp.id] = [];
   });
-  const events = [];
-  const ev = (w, type, text, fx) => events.push({ week: w + 1, type, text, fx });
-  const flags = {};
-  const once = (k, w, type, text) => {
+  const events: SimEvent[] = [];
+  const ev = (w: number, type: string, text: string, fx?: Fx): number => events.push({ week: w + 1, type, text, fx });
+  const flags: Record<string, any> = {};
+  const once = (k: string, w: number, type: string, text: string): void => {
     if (!flags[k]) {
       flags[k] = true;
       ev(w, type, text);
     }
   };
   const okWeeks = { grass: 0, parasites: 0, disease: 0, fed: 0, phase2: 0, rodents: 0 };
-  const totals = {
+  const totals: any = {
     eggsBy: {},
     hayMade: 0,
     pet: 0,
@@ -153,16 +154,16 @@ export function simulatePasture(cond, stock, weeks, seed) {
     poisoned: 0,
     catChicks: 0,
   };
-  const lossBy = {};
+  const lossBy: Record<string, any> = {};
   const mid = (cl.peak + WINTER[cond.climate]) / 2,
     amp = (cl.peak - WINTER[cond.climate]) / 2;
-  const nOf = id => {
+  const nOf = (id: string) => {
     const g = groups.find(x => x.sp.id === id);
     return g ? g.n : 0;
   };
-  const cnt = f => groups.filter(g => g.n > 0 && f(g.sp)).reduce((s, g) => s + g.n, 0);
+  const cnt = (f: any) => groups.filter(g => g.n > 0 && f(g.sp)).reduce((s, g) => s + g.n, 0);
   const growthRate = pastureGrowth; // the s-curve
-  const quality = g =>
+  const quality = (g: any) =>
     g > GRASS.p3 ? clamp(1 - (g - GRASS.p3) / 2200, 0.7, 1) : g < GRASS.bare ? 0.85 : 1;
   for (let w = 0; w < weeks; w++) {
     let T =
@@ -170,7 +171,7 @@ export function simulatePasture(cond, stock, weeks, seed) {
       amp * Math.sin((2 * Math.PI * (w - 3)) / 52) +
       (wrng() - 0.5) * 5 +
       (cond.tempShift || 0) -
-      (1 - cloudF) * 3;
+      (1 - cloudF!) * 3;
     let rainMul = 1;
     const yw = w % 52;
     if (sc === 'drought' && yw >= 14 && yw <= 24) {
@@ -204,18 +205,18 @@ export function simulatePasture(cond, stock, weeks, seed) {
     const flush = yw >= 6 && yw <= 16 ? 1.3 : yw >= 34 && yw <= 42 ? 1.1 : 1;
     const fT =
       (T < 5 ? 0 : T < 15 ? (T - 5) / 10 : T < 26 ? 1 : clamp(1 - (T - 26) / 12, 0.1, 1)) *
-      (0.7 + 0.3 * cloudF) *
+      (0.7 + 0.3 * cloudF!) *
       flush;
     const fM = clamp(S.M / 0.6, 0.1, 1) * (S.M > 1.1 ? 0.7 : 1);
-    const fN = 0.7 + 0.3 * clamp((S.fert + cloverF * 25) / 60, 0, 1);
+    const fN = 0.7 + 0.3 * clamp((S.fert + cloverF! * 25) / 60, 0, 1);
     const env = fT * fM * fN;
     const hiveBonus = nOf('hive') > 0 ? 1.05 : 1;
     let grainDay = 0,
       ratSpoil = 0;
     // --- daily grazing and growth across paddocks (the management core)
-    const lactF = g =>
+    const lactF = (g: any) =>
       g.lastBirth != null && w - g.lastBirth >= 0 && w - g.lastBirth < 14 ? 1.25 : 1;
-    const heads = g => Math.max(0, g.n - g.young) + Math.min(g.young, g.n) * 0.4;
+    const heads = (g: any) => Math.max(0, g.n - g.young) + Math.min(g.young, g.n) * 0.4;
     const cattleD = groups
       .filter(
         g => g.n > 0 && (ptag(g.sp, 'cattle') || ptag(g.sp, 'equine')) && !ptag(g.sp, 'camelid'),
@@ -242,6 +243,7 @@ export function simulatePasture(cond, stock, weeks, seed) {
           !ptag(g.sp, 'camelid'),
       )
       .reduce((s, g) => s + g.n * g.sp.dm, 0);
+    let fromStore: number = 0;
     let feedCover =
       cond.feed === 'always'
         ? 0.6
@@ -254,12 +256,11 @@ export function simulatePasture(cond, stock, weeks, seed) {
       const canCover = clamp(hayStore / (dailyNeed * 7 || 1), 0, 1);
       feedCover = Math.max(feedCover, 0.9 * canCover);
       hayStore = Math.max(0, hayStore - dailyNeed * 7 * canCover);
-      var fromStore = dailyNeed * 7 * canCover;
+      fromStore = dailyNeed * 7 * canCover;
     }
     {
       const need = (cattleD + smallD + otherD) * 7 * feedCover;
-      totals.hay += Math.max(0, need - (typeof fromStore === 'number' ? fromStore : 0));
-      fromStore = 0;
+      totals.hay += Math.max(0, need - fromStore);
       const grainWk = groups.reduce(
         (s, g) =>
           s +
@@ -350,7 +351,7 @@ export function simulatePasture(cond, stock, weeks, seed) {
         }
       }
       // larvae: deposited by small ruminants where they stand, die with time, heat, drought and frost, hoovered up by cattle and horses
-      const smallN = cnt(sp => ptag(sp, 'smallrum'));
+      const smallN = cnt((sp: any) => ptag(sp, 'smallrum'));
       const deadEnd = cattleD > 0;
       for (let i = 0; i < NP; i++) {
         let decay =
@@ -416,8 +417,8 @@ export function simulatePasture(cond, stock, weeks, seed) {
       120,
     );
     // --- worms and disease
-    const smallRum = cnt(sp => ptag(sp, 'smallrum'));
-    const cattleN = cnt(sp => ptag(sp, 'cattle') || ptag(sp, 'equine'));
+    const smallRum = cnt((sp: any) => ptag(sp, 'smallrum'));
+    const cattleN = cnt((sp: any) => ptag(sp, 'cattle') || ptag(sp, 'equine'));
     const guineas = nOf('guinea');
     const infect =
       smallRum > 0 ? (Lv[cur] / 100) * 0.5 * (T > 8 ? 1 : 0.3) * (guineas >= 4 ? 0.85 : 1) : 0;
@@ -440,7 +441,7 @@ export function simulatePasture(cond, stock, weeks, seed) {
       );
     }
     S.P = clamp(S.P, 2, 100);
-    const poultryN = cnt(sp => ptag(sp, 'poultry'));
+    const poultryN = cnt((sp: any) => ptag(sp, 'poultry'));
     // --- rats and mice: the food sets the ceiling; cats hold numbers down but work poorly against a dug-in colony (Elton 1953)
     const nCats = nOf('barncat');
     {
@@ -456,7 +457,7 @@ export function simulatePasture(cond, stock, weeks, seed) {
           0.05,
           1,
         );
-      const catEff = (1 - Math.exp(-1.2 * nCats)) * { none: 0.4, shed: 0.8, barn: 1 }[cond.shelter];
+      const catEff = (1 - Math.exp(-1.2 * nCats)) * ({ none: 0.4, shed: 0.8, barn: 1 } as Record<string, number>)[cond.shelter]!;
       const dug = S.Ro > 50 ? 0.22 : 1;
       const kCat = 0.2 * catEff * dug,
         kTrap = ratCtl === 'traps' ? 0.08 : 0,
@@ -586,7 +587,7 @@ export function simulatePasture(cond, stock, weeks, seed) {
     if (S.D < 40) okWeeks.disease++;
     // --- guardians and predation
     const vulnerableAU = groups.filter(g => g.sp.vuln[1] >= 0.4).reduce((s, g) => s + g.n, 0);
-    const guardEff = [];
+    const guardEff: any[] = [];
     groups.forEach(g => {
       if (!g.sp.guard || g.n <= 0) return;
       let e = g.sp.guard.slice();
@@ -601,7 +602,7 @@ export function simulatePasture(cond, stock, weeks, seed) {
       if (g.sp.alarm) e = e.map(v => v * clamp(g.n / 2, 0, 1));
       guardEff.push({ g, eff: e });
     });
-    const covFor = (sp, c) => {
+    const covFor = (sp: any, c: number) => {
       let p = 1;
       guardEff.forEach(({ g, eff }) => {
         if (g.sp.alarm && !ptag(sp, 'poultry')) return;
@@ -687,13 +688,13 @@ export function simulatePasture(cond, stock, weeks, seed) {
       }
     });
     // --- bloat: ruminants gorging on lush, clover-rich regrowth
-    if (cloverF > 0) {
+    if (cloverF! > 0) {
       groups.forEach(g => {
         if (g.n <= 0 || !(ptag(g.sp, 'cattle') || ptag(g.sp, 'smallrum')) || g.sp.id === 'goat')
           return;
         const lushNow = env > 0.6 && G[cur] > GRASS.p2 + 300 && G[cur] < GRASS.p3 + 300;
         const risk =
-          (cloverF >= 1 ? 0.05 : 0.006) *
+          (cloverF! >= 1 ? 0.05 : 0.006) *
           (lushNow ? 1 : 0.1) *
           (NP > 1 ? 1.3 : 1) *
           (cond.feed === 'always' ? 0.4 : 1) *
@@ -717,7 +718,7 @@ export function simulatePasture(cond, stock, weeks, seed) {
       shelter: NP === 1 || layout === 'lane' || cur === 0,
       water: NP === 1 || layout !== 'corner' || cur === 0,
     };
-    const shelterFor = sp =>
+    const shelterFor = (sp: any) =>
       sp.coop || ptag(sp, 'hutch') || reach.shelter ? cond.shelter : 'none';
     if (!reach.water)
       once('nowater' + Math.floor(w / 6), w, 'bad', 'The mob is in a paddock with no water');
@@ -725,7 +726,7 @@ export function simulatePasture(cond, stock, weeks, seed) {
     groups.forEach(g => {
       const sp = g.sp;
       if (g.n <= 0) return;
-      const st = {};
+      const st: Counts = {};
       const shel = shelterFor(sp);
       st.hunger =
         sp.dm > 0 && !ptag(sp, 'poultry') && !ptag(sp, 'hutch')
@@ -788,7 +789,7 @@ export function simulatePasture(cond, stock, weeks, seed) {
         (sp.id === 'turkey' && nOf('hen') + nOf('rooster') > 0 ? 0.55 : 0);
       st.crowding = stockingRatio > 1.2 ? clamp((stockingRatio - 1.2) * 0.3, 0, 0.5) : 0;
       let agg = 0;
-      if (ptag(sp, 'poultry')) agg += { roomy: -0.05, standard: 0, cramped: 0.25 }[space];
+      if (ptag(sp, 'poultry')) agg += ({ roomy: -0.05, standard: 0, cramped: 0.25 } as Record<string, number>)[space]!;
       if (ptag(sp, 'male') && g.n > 1 && sp.id !== 'rooster') agg += 0.4;
       if (sp.id === 'rooster') {
         const hens = nOf('hen');
@@ -804,7 +805,7 @@ export function simulatePasture(cond, stock, weeks, seed) {
       st.conflict = clamp(agg, 0, 1);
       const total = Math.min(
         1.6,
-        Object.values(st).reduce((a, b) => a + b, 0),
+        Object.values(st).reduce((a: any, b: any) => a + b, 0),
       );
       g.stressMap = st;
       let top = '',
@@ -850,13 +851,13 @@ export function simulatePasture(cond, stock, weeks, seed) {
           : ['goat', 'dairygoat', 'cow', 'dairycow', 'pig'].includes(sp.id);
       if (dam && BW !== undefined && (yw === BW || (sp.id === 'pig' && yw === (BW + 26) % 52))) {
         const litter =
-          { sheep: 1.5, goat: 1.6, dairygoat: 1.7, cow: 0.92, dairycow: 0.92, pig: 8 }[sp.id] *
+          { sheep: 1.5, goat: 1.6, dairygoat: 1.7, cow: 0.92, dairycow: 0.92, pig: 8 }[sp.id]! *
           clamp(0.55 + 0.25 * (g.bcs - 2), 0.45, 1.2);
         births = Math.round(Math.max(0, g.n - g.young) * litter * g.h);
         g.lastBirth = w;
         const harsh = Tmin < 2 || wet;
         const lossF = harsh
-          ? { none: 0.3, shed: 0.1, barn: 0.03 }[shelterFor(sp)] * (sp.au >= 1 ? 0.5 : 1)
+          ? ({ none: 0.3, shed: 0.1, barn: 0.03 } as Record<string, number>)[shelterFor(sp)]! * (sp.au >= 1 ? 0.5 : 1)
           : 0.02;
         if (births > 0 && lossF > 0.025) {
           const lost = Math.round(births * lossF);
@@ -927,7 +928,7 @@ export function simulatePasture(cond, stock, weeks, seed) {
       const len = sp.id === 'broiler' ? 8 : 20;
       if (w > 0 && w % len === 0) {
         const done = g.n;
-        const kg = done * sp.prod.meat * len;
+        const kg = done * sp.prod!.meat! * len;
         g.batches = (g.batches || 0) + 1;
         if (done > 0)
           ev(
@@ -946,7 +947,7 @@ export function simulatePasture(cond, stock, weeks, seed) {
           const k = Math.min(Math.floor((g.chicks || 0) / 2), Math.max(0, g.n - g.n0));
           if (k > 0) {
             g.n -= k;
-            g.chicks -= k;
+            g.chicks! -= k;
             g.sold = (g.sold || 0) + k;
             ev(w, 'good', `${k} young cockerel${k > 1 ? 's' : ''} sold or eaten`, {
               fx: 'sold',
@@ -956,7 +957,7 @@ export function simulatePasture(cond, stock, weeks, seed) {
           }
         }
         if (sp.id === 'rabbit' && g.litters && g.litters.length && w - g.litters[0][0] >= 10) {
-          const k = Math.min(g.litters.shift()[1], Math.max(0, g.n - g.n0));
+          const k = Math.min(g.litters.shift()![1], Math.max(0, g.n - g.n0));
           if (k > 0) {
             g.n -= k;
             g.sold = (g.sold || 0) + k;
@@ -980,8 +981,8 @@ export function simulatePasture(cond, stock, weeks, seed) {
       wool = 0,
       honey = 0,
       meat = 0;
-    const eggsNow = {};
-    const forage = 0.35 + 0.5 * cloverF + (browse ? 0.15 : 0);
+    const eggsNow: Record<string, any> = {};
+    const forage = 0.35 + 0.5 * cloverF! + (browse ? 0.15 : 0);
     groups.forEach(g => {
       const sp = g.sp;
       if (g.n <= 0 || !sp.prod) return;
@@ -994,7 +995,7 @@ export function simulatePasture(cond, stock, weeks, seed) {
         eggsNow[sp.id] = e;
       }
       if (sp.prod.milk) {
-        const lc = lactCurve(w - g.lastBirth);
+        const lc = lactCurve(w - g.lastBirth!);
         milk += sp.prod.milk * Math.min(g.n, g.n0) * f * lc;
         totals.potMilk += sp.prod.milk * g.n0 * lc;
       }
@@ -1080,7 +1081,7 @@ export function simulatePasture(cond, stock, weeks, seed) {
   const pastureHealth =
     ((okWeeks.grass + okWeeks.fed + okWeeks.phase2) / (3 * wn)) * clamp(ownFeed / 0.6, 0, 1); // land that feeds its stock mostly on bought hay is not in balance
   const stability = (okWeeks.parasites + okWeeks.disease) / (2 * wn);
-  const potential = { eggs: 0, milk: 0, wool: 0, honey: 0, meat: 0 };
+  const potential: Record<string, any> = { eggs: 0, milk: 0, wool: 0, honey: 0, meat: 0 };
   groups.forEach(g => {
     const p = g.sp.prod || {};
     if (p.eggs) potential.eggs += p.eggs * g.n0 * wn * 0.78;

@@ -1,6 +1,7 @@
+import type { AqAnimal, AqPlant, CondDef, Preset } from '../sim/types';
 // ===================== DATA =====================
 // Values are typical hobbyist/extension-service ranges, simplified for teaching. temp in °C, gh in °dGH, cm = adult length, bl = waste produced relative to one adult neon tetra.
-export const AQ_ANIMALS = [
+export const AQ_ANIMALS: AqAnimal[] = [
  {id:'neon',grp:'Tetras & rasboras',name:'Neon tetra',kind:'fish',cm:3.5,bl:1,temp:[21,27],ph:[6,7.5],gh:[1,10],school:6,minL:40,tau:120,tags:['small','soft','sensitive'],note:'Tiny schooling fish from soft, acidic blackwater. Needs a mature, stable tank and six or more friends. A snack for anything with a mouth over 10 cm.'},
  {id:'rasbora',grp:'Tetras & rasboras',name:'Harlequin rasbora',kind:'fish',cm:4.5,bl:1.2,temp:[22,28],ph:[6,7.5],gh:[2,12],school:6,minL:60,tau:120,tags:['small'],note:'Hardy schooling fish, more forgiving than neons. Good first school.'},
  {id:'guppy',grp:'Livebearers',name:'Guppy',kind:'fish',cm:4,bl:1.2,temp:[22,28],ph:[7,8.2],gh:[8,20],school:3,minL:40,tau:90,tags:['small','longfin','livebearer','hardwater'],note:'Livebearer that breeds constantly in hard, alkaline water. Flowing tails attract fin-nippers. A trio can become fifty.'},
@@ -116,7 +117,7 @@ export const AQ_ANIMALS = [
  {id:'bluecray',grp:'Shrimp & crayfish',name:'Electric blue crayfish',kind:'invert',cm:12,bl:3,temp:[20,26],ph:[7,8],gh:[6,20],school:1,minL:110,tau:150,tags:['clawed','digger','herbivore','invert','predator'],note:'Ambushes bottom fish, shreds plants, rearranges everything.'},
  {id:'dwarfcray',grp:'Shrimp & crayfish',name:'Dwarf orange crayfish',kind:'invert',cm:4,bl:0.4,temp:[18,26],ph:[6.5,8],gh:[5,20],school:1,minL:30,tau:90,tags:['invert','algae'],note:'Mostly peaceful mini crayfish for nano tanks.'},
 ];
-export const AQ_PLANTS = [
+export const AQ_PLANTS: AqPlant[] = [
  {id:'anubias',grp:'Epiphytes & mosses',name:'Anubias',light:'low',rate:0.3,uptake:0.3,temp:[22,28],gh:[2,20],co2:0,tough:0.9,floating:false,cover:0.3,note:'Slow, tough, low light. Nearly indestructible; a weak nutrient sponge.'},
  {id:'javafern',grp:'Epiphytes & mosses',name:'Java fern',light:'low',rate:0.35,uptake:0.35,temp:[20,28],gh:[2,20],co2:0,tough:0.85,floating:false,cover:0.4,note:'Low-light epiphyte. Grows slowly, tolerates almost everything.'},
  {id:'sword',grp:'Rooted plants',name:'Amazon sword',light:'med',rate:0.6,uptake:0.7,temp:[22,28],gh:[3,15],co2:0.2,tough:0.6,floating:false,cover:0.6,note:'Big rosette plant with a strong appetite for nitrate. Needs medium light.'},
@@ -151,7 +152,7 @@ export const AQ_PLANTS = [
  {id:'banana',grp:'Rooted plants',name:'Banana plant',light:'low',rate:0.4,uptake:0.3,temp:[22,28],gh:[2,15],co2:0,tough:0.6,floating:false,cover:0.3,note:'Odd bulb plant that sends up floating leaves.'},
 ];
 
-export const AQ_CONDITIONS = [
+export const AQ_CONDITIONS: CondDef[] = [
  {id:'volume',label:'Tank volume',min:15,max:1200,step:5,def:110,unit:'L',hint:'Bigger water is more stable water: the same waste is diluted further.'},
  {id:'temp',label:'Temperature',min:14,max:31,step:0.5,def:25,unit:'°C',hint:'Warm water holds less oxygen and speeds up everything, including ammonia production.'},
  {id:'ph',label:'pH',min:5.5,max:8.8,step:0.1,def:7.2,unit:'',hint:'At high pH more of the ammonia is in its toxic free form.'},
@@ -170,7 +171,7 @@ export const AQ_CONDITIONS = [
  {id:'quarantine',label:'Quarantine new fish first',type:'toggle',def:true,hint:'Four weeks in a separate tank catches ich and other hitchhikers before they reach the display. Roughly a third of shop batches carry ich.'},
 ];
 
-export const AQ_PRESETS = [
+export const AQ_PRESETS: Preset[] = [
  {name:'First tank, cycled before fish (100 L)',blurb:'The usual advice that works: a 100 litre (25 gallon) tank, hang-on filter and heater, cycled for a month before any fish go in, hardy fish added in a modest school, easy low-light plants, quarantine, conditioner and a 25% water change every week.',cond:{kh:5,volume:100,temp:25,ph:7.2,gh:8,light:8,filter:'hob',wc:25,feed:'normal',cycled:true,co2:false,quarantine:true,tapTreat:'conditioner',tapNO3:5,airstone:false,scenario:'none'},stock:{rasbora:8,cory:6,nerite:1},plants:{anubias:2,javafern:2,hornwort:3,crypt:2}},
  {name:'Beginner community tank (110 L)',blurb:'A classic stable setup: a school, a bottom crew, snails on glass duty, easy plants, stocking inside what the filter can handle.',cond:{kh:5,volume:110,temp:25,ph:7,gh:8,light:8,filter:'hob',wc:25,feed:'normal',cycled:true,co2:false},stock:{neon:10,cory:5,nerite:2},plants:{anubias:3,javafern:3,vallis:6}},
  {name:'Betta\'s planted nano (30 L)',blurb:'One betta with floating cover, a snail and a shrimp colony it will thin out. Watch the shrimp numbers.',cond:{kh:4,volume:30,temp:27,ph:7,gh:8,light:7,filter:'sponge',wc:30,feed:'sparse',cycled:true,co2:false},stock:{betta:1,cherry:10,nerite:1},plants:{anubias:2,moss:2,frogbit:3}},

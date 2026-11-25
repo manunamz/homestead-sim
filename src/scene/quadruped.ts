@@ -7,7 +7,7 @@ import { GEO, KA, M, R, col } from './stage';
 import { contactShadow, rimMat } from './texture';
 import { clamp } from '../sim/util';
 
-export function quad(o) {
+export function quad(o: any) {
   const L = o.L,
     Hh = o.H,
     W = o.W,
@@ -51,8 +51,8 @@ export function quad(o) {
     ],
     kneeT = [0.5, 0.5, 0.55, 0.55];
   // skeleton: root, body, neck, tail, then hip and knee for each leg (front left, front right, hind left, hind right)
-  const bones = [];
-  const bone = (parent, x, y, z) => {
+  const bones: any[] = [];
+  const bone = (parent: any, x: number, y: number, z: number) => {
     const b = new THREE.Bone();
     b.position.set(x, y, z);
     if (parent) parent.add(b);
@@ -63,8 +63,8 @@ export function quad(o) {
     body = bone(root, 0, 0, 0),
     neck = bone(root, nX, nY, 0),
     tail = bone(root, tX, tY, 0);
-  const hips = [],
-    knees = [];
+  const hips: any[] = [],
+    knees: any[] = [];
   legPos.forEach(([x, z], li) => {
     const h = bone(root, x, legLen, z);
     hips.push(h);
@@ -73,9 +73,9 @@ export function quad(o) {
   const key = 'SQ' + JSON.stringify(o);
   let geo = GEO[key];
   if (!geo) {
-    const prims = [];
-    const E = (c, r, bone, part, rz, k) => prims.push({ t: 'e', c, r, bone, part, rz, k });
-    const Cp = (a2, b2, ra, rb, bone, part, k) =>
+    const prims: any[] = [];
+    const E = (c: any, r: any, bone: number, part: string, rz?: any, k?: any) => prims.push({ t: 'e', c, r, bone, part, rz, k });
+    const Cp = (a2: any, b2: any, ra: number, rb: number, bone: number, part: string, k?: any) =>
       prims.push({ t: 'c', a: a2, b: b2, ra, rb, bone, part, k });
     // torso: ellipsoids sampled along the breed's profile, blended into one barrel
     const T = TORSO[shapeK];
@@ -107,7 +107,7 @@ export function quad(o) {
       'neck',
     );
     const dr = o.headDrop ?? 0.32,
-      ax = t => [nX + hx + hL * t, nY + hy - hH * dr * t, 0],
+      ax = (t: any) => [nX + hx + hL * t, nY + hy - hH * dr * t, 0],
       tilt = Math.atan2(hH * dr, hL);
     if (o.feline) {
       E(ax(0.3), [hL * 0.42, hH * 0.46, hW * 0.48], 2, 'head', -tilt);
@@ -183,7 +183,7 @@ export function quad(o) {
     E([tX + L * 0.025, tY - Hh * 0.04, 0], [L * 0.05, Hh * 0.08, W * 0.1], 1, 'body');
     const hctx = { hx, hy, yb, L, len: lh },
       lctx = { len: legLen, yb: 0, hx: 0, hy: 0 };
-    const paint = (P, x, y, z) => {
+    const paint = (P: any, x: number, y: number, z: any) => {
       switch (P.part) {
         case 'body':
           return coat(o, 'body', x, y, z, { yb, L, len: lh });
@@ -204,7 +204,7 @@ export function quad(o) {
       }
     };
     const bump = o.wool
-      ? (x, y, z, P) =>
+      ? (x: number, y: number, z: number, P: any) =>
           P.part === 'body' ||
           (P.part === 'neck' && !o.topknot) ||
           (P.part === 'leg' && y > legLen * 0.55)
@@ -222,15 +222,15 @@ export function quad(o) {
       bump,
     });
     // small rigid extras on the head and tail bones: eyes, ears, horns, beard, mane, tail
-    const X = [];
-    const head = (geo, c, m) =>
+    const X: any[] = [];
+    const head = (geo: any, c: string, m: any) =>
       X.push({
         geo,
         color: c,
         m: new THREE.Matrix4().makeTranslation(nX, nY, 0).multiply(m),
         w: () => [[2, 1]],
       });
-    const tl = (geo, c, m) =>
+    const tl = (geo: any, c: any, m: any) =>
       X.push({
         geo,
         color: c,
@@ -449,16 +449,16 @@ export function quad(o) {
   return g;
 }
 // merge parts into one skinned geometry; w(x,y,z) gives [[boneIndex,weight],...] for each vertex in model space
-function mergeSkinned(parts) {
-  const pos = [],
-    nor = [],
-    uv = [],
-    cl = [],
-    si = [],
-    sw = [];
+function mergeSkinned(parts: any) {
+  const pos: any[] = [],
+    nor: any[] = [],
+    uv: any[] = [],
+    cl: any[] = [],
+    si: any[] = [],
+    sw: any[] = [];
   const v = new THREE.Vector3(),
     nm = new THREE.Matrix3();
-  parts.forEach(({ geo, m, color, w, nb }) => {
+  parts.forEach(({ geo, m, color, w, nb }: any) => {
     const g = geo.index ? geo.toNonIndexed() : geo;
     const p = g.attributes.position,
       n = g.attributes.normal,
@@ -470,10 +470,10 @@ function mergeSkinned(parts) {
       v.fromBufferAttribute(p, i).applyMatrix4(m);
       pos.push(v.x, v.y, v.z);
       const ws = w(v.x, v.y, v.z)
-        .filter(e => e[1] > 0.001)
-        .sort((a2, b2) => b2[1] - a2[1])
+        .filter((e: any) => e[1] > 0.001)
+        .sort((a2: any, b2: any) => b2[1] - a2[1])
         .slice(0, 4);
-      const tot = ws.reduce((s2, e) => s2 + e[1], 0) || 1;
+      const tot = ws.reduce((s2: any, e: any) => s2 + e[1], 0) || 1;
       for (let k = 0; k < 4; k++) {
         si.push(ws[k] ? ws[k][0] : 0);
         sw.push(ws[k] ? ws[k][1] / tot : 0);

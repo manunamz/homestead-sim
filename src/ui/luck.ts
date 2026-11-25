@@ -4,7 +4,7 @@ import { money } from './money';
 import { MD, book, cur, state } from './state';
 
 // ---------- many kinds of luck: the same setup over 20 seeds, run in small slices so the page stays responsive ----------
-export const verdictOf = m =>
+export const verdictOf = (m: any) =>
   m.empty
     ? ['Nothing here yet', '']
     : m.score >= 80
@@ -18,7 +18,7 @@ let rangeJob = 0;
 export function runRange() {
   const job = ++rangeJob,
     box = $('#range');
-  const res = state.result;
+  const res: any = state.result;
   if (!res || res.metrics.empty) {
     box.replaceChildren();
     return;
@@ -27,7 +27,7 @@ export function runRange() {
     c = { ...cur() },
     w = state.weeks[mode],
     N = 20,
-    out = [],
+    out: any[] = [],
     seed0 = state.seed;
   box.replaceChildren(el('p', { class: 'hint', text: 'Trying 20 runs with different luck…' }));
   const step = () => {

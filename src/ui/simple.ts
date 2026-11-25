@@ -3,7 +3,7 @@ import { LS } from './dom';
 import { state } from './state';
 
 // ---------- simple view: the few settings that matter most ----------
-export const SIMPLE = {
+export const SIMPLE: Record<string, any> = {
     aquarium: ['volume', 'temp', 'filter', 'wc', 'feed', 'cycled'],
     garden: ['area', 'climate', 'rain', 'irrigation', 'compost', 'weeding'],
     pasture: ['area', 'climate', 'fence', 'shelter', 'feed', 'paddocks'],
@@ -18,7 +18,7 @@ export function applySimple() {
       b.setAttribute('aria-pressed', String((b.id === 'view-simple') === state.simple)),
     );
 }
-export function setSimple(on) {
+export function setSimple(on: boolean) {
   state.simple = on;
   LS.set('simple', on);
   applySimple();

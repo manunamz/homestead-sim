@@ -1,4 +1,5 @@
-export const GARDEN_PLANTS = [
+import type { Climate, CondDef, GardenPlant, Preset, Soil } from '../sim/types';
+export const GARDEN_PLANTS: GardenPlant[] = [
  // water: preferred soil-moisture band center (0 dry .. 1 field capacity). frost: temperature that kills (°C). tOpt: comfortable air temp band. sun: hours needed. h: height m. area: m² per plant. n: nitrogen demand per week at full size (negative = fixer). mat: weeks to maturity. poll: dependence on pollinators 0..1. pests: susceptibility.
  {id:'tomato',name:'Tomato',grp:'Vegetables',water:0.6,frost:0,tOpt:[18,30],sun:7,h:1.5,area:0.5,n:3,ph:[6,6.8],mat:11,poll:0.3,yieldKg:4,pests:{aphid:.5,slug:.2,fungal:.7},fam:'nightshade',tags:['blightHost'],note:'Heavy feeder, frost-tender, hates wet leaves. Shares late blight with potatoes.'},
  {id:'basil',name:'Basil',grp:'Herbs',water:0.6,frost:2,tOpt:[20,32],sun:6,h:0.4,area:0.1,n:1,ph:[6,7.5],mat:7,poll:0,yieldKg:0.3,pests:{aphid:.3,slug:.4,fungal:.3},tags:[],repel:0.3,note:'Warmth-loving herb. Its scent confuses some pests; it likes the same water as tomatoes.'},
@@ -63,16 +64,16 @@ export const GARDEN_PLANTS = [
  {id:'alyssum',name:'Sweet alyssum',grp:'Flowers',water:0.5,frost:-3,tOpt:[10,28],sun:5,h:0.1,area:0.1,n:0.3,ph:[6,7.5],mat:6,poll:0,yieldKg:0,pests:{aphid:.2,slug:.2,fungal:.2},tags:['flower','groundcover'],attractBen:0.9,attractPoll:0.6,note:'Living mulch that hoverflies love.'},
  {id:'yarrow',name:'Yarrow',grp:'Flowers',water:0.4,frost:-25,tOpt:[12,30],sun:6,h:0.6,area:0.3,n:0.3,ph:[6,8],mat:12,poll:0,yieldKg:0,pests:{aphid:.1,slug:.1,fungal:.2},tags:['flower','perennial','dryLover','spreads'],attractBen:0.9,attractPoll:0.7,note:'Flat umbels for predators; tough as nails.'},
 ];
-export const GARDEN_GROUPS = ['Vegetables','Fruit','Herbs','Flowers'];
+export const GARDEN_GROUPS: string[] = ['Vegetables','Fruit','Herbs','Flowers'];
 
-export const CLIMATES = {
+export const CLIMATES: Record<string, Climate> = {
  cool:{name:'Cool temperate',spring:11,peak:22,frostFree:20,rain:24,humidity:.6,blurb:'Short season, mild summers, early autumn frost.'},
  temperate:{name:'Temperate',spring:14,peak:27,frostFree:27,rain:20,humidity:.55,blurb:'Six warm months and a real summer.'},
  humid:{name:'Warm humid',spring:18,peak:32,frostFree:52,rain:28,humidity:.8,blurb:'No frost, sticky air, fungal disease pressure.'},
  arid:{name:'Hot arid',spring:18,peak:37,frostFree:52,rain:6,humidity:.25,blurb:'Scorching, dry, and merciless without irrigation.'},
 };
-export const SOILS = { sandy:{name:'Sandy',cap:60,drain:0.95,leach:1.6,blurb:'Drains fast, holds little water or nitrogen.'}, loam:{name:'Loam',cap:120,drain:0.8,leach:1,blurb:'The gardener\'s dream: holds water, drains excess.'}, clay:{name:'Clay',cap:160,drain:0.4,leach:0.6,blurb:'Holds water and nutrients, waterlogs easily, forks root crops.'} };
-export const GARDEN_CONDITIONS = [
+export const SOILS: Record<string, Soil> = { sandy:{name:'Sandy',cap:60,drain:0.95,leach:1.6,blurb:'Drains fast, holds little water or nitrogen.'}, loam:{name:'Loam',cap:120,drain:0.8,leach:1,blurb:'The gardener\'s dream: holds water, drains excess.'}, clay:{name:'Clay',cap:160,drain:0.4,leach:0.6,blurb:'Holds water and nutrients, waterlogs easily, forks root crops.'} };
+export const GARDEN_CONDITIONS: CondDef[] = [
  {id:'area',label:'Bed area',min:1,max:40,step:1,def:8,unit:'m²',hint:'Plants that outgrow the bed shade and starve each other.'},
  {id:'climate',label:'Climate',type:'select',opts:Object.entries(CLIMATES).map(([k,v])=>[k,v.name]),def:'temperate',hint:'Sets the temperature curve, frost dates and humidity, and moves the rainfall slider to what is typical there.'},
  {id:'rain',label:'Rainfall',min:0,max:60,step:2,def:20,unit:'mm/week',hint:'Average weekly rain. Real weeks vary a lot around it.'},
@@ -94,7 +95,7 @@ export const GARDEN_CONDITIONS = [
  {id:'pest',label:'Pest control',type:'seg',opts:[['none','None'],['organic','Organic'],['spray','Insecticide']],def:'none',hint:'Soap and hand-picking knock aphids back. Broad-spectrum sprays kill the pollinators and predators too.'},
  {id:'habitat',label:'Wild habitat nearby',type:'seg',opts:[['low','Little'],['med','Some'],['high','Lots']],def:'med',hint:'Hedges and meadows nearby supply the bees and ladybirds that your flowers then keep around.'},
 ];
-export const GARDEN_PRESETS = [
+export const GARDEN_PRESETS: Preset[] = [
  {name:'First raised bed (4 m²)',blurb:'What extension services tell first-time gardeners: one small raised bed in full sun, compost-rich soil, mulch, a drip line, and a handful of forgiving crops. Two tomatoes, a zucchini, bush beans, lettuce and radishes sown by the calendar, with basil, marigolds and a borage for the bees and the predators.',cond:{area:4,climate:'temperate',rain:20,irrigation:'drip',sun:8,soil:'loam',ph:6.5,compost:'lots',mulch:true,weeding:'weekly',pest:'organic',habitat:'med',bed:'raised',planting:'succession',cover:'none',wildlife:'low'},stock:{tomato:2,zucchini:1,bushbean:6,lettuce:6,radish:10,basil:2,marigold:2,borage:1}},
  {name:'Three Sisters (12 m²)',blurb:'Corn holds up the beans and squash shades the soil. A thousand-year-old polyculture. The beans feed themselves, and their nitrogen mostly helps next year.',cond:{area:12,climate:'temperate',rain:20,irrigation:'none',sun:8,soil:'loam',ph:6.5,compost:'some',mulch:false,pest:'none',habitat:'med'},stock:{corn:16,bean:12,squash:3,borage:2}},
  {name:'Classic tomato bed (8 m²)',blurb:'Tomatoes with basil, marigolds, borage and onions underneath. Companion planting as the books describe it.',cond:{area:8,climate:'temperate',rain:18,irrigation:'drip',sun:8,soil:'loam',ph:6.5,compost:'lots',mulch:true,pest:'none',habitat:'med'},stock:{tomato:6,basil:6,marigold:6,borage:2,onion:20}},

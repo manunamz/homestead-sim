@@ -7,7 +7,7 @@ import { afterChange } from './run';
 import { MD, colorFor, isAq, isPa, speciesOf, state } from './state';
 
 // ---------- roster & picker ----------
-function reqText(sp) {
+function reqText(sp: any) {
   if (isPa())
     return `${sp.au} animal units · ${sp.dm} kg grass/day · group of ${sp.social}+ · ${sp.cold} to ${sp.heat} °C${sp.coop ? ' · needs a coop' : sp.shelter ? ' · needs shelter' : ''}${sp.guard && !sp.alarm ? ' · guardian' : ''}`;
   if (isAq()) {
@@ -20,12 +20,12 @@ function reqText(sp) {
 export function allStocked() {
   return isAq() ? { ...state.stock.aquarium, ...state.plants.aquarium } : state.stock[state.mode];
 }
-function setCount(id, n) {
+function setCount(id: string, n: number) {
   n = Math.max(0, Math.min(400, Math.round(n) || 0));
   const bag = isAq() && AQ_P[id] ? state.plants.aquarium : state.stock[state.mode];
   if (n === 0) {
     delete bag[id];
-    state.order[state.mode] = state.order[state.mode].filter(x => x !== id);
+    state.order[state.mode] = state.order[state.mode].filter((x: any) => x !== id);
   } else {
     if (!(id in bag)) state.order[state.mode].push(id);
     bag[id] = n;
@@ -33,7 +33,7 @@ function setCount(id, n) {
   renderRoster();
   afterChange();
 }
-function defaultCount(sp) {
+function defaultCount(sp: any) {
   if (isPa()) return sp.id === 'hen' ? 6 : sp.id === 'sheep' ? 6 : Math.max(1, sp.social);
   if (isAq()) return sp.cm !== undefined ? Math.max(1, sp.school) : sp.floating ? 3 : 2;
   return Math.max(1, Math.min(20, Math.round(0.6 / sp.area)));
@@ -42,11 +42,11 @@ export function renderRoster() {
   const r = $('#roster');
   r.replaceChildren();
   const bag = allStocked();
-  const ids = state.order[state.mode].filter(id => bag[id] > 0);
+  const ids = state.order[state.mode].filter((id: any) => bag[id] > 0);
   $('#roster-title').textContent = MD().rosterTitle;
   $('#roster-count').textContent = `${ids.length} species`;
   if (!ids.length) r.append(el('div', { class: 'empty', text: MD().empty }));
-  ids.forEach(id => {
+  ids.forEach((id: any) => {
     const sp = speciesOf(id);
     const n = bag[id];
     const inp = el('input', {
@@ -140,10 +140,10 @@ export function renderRoster() {
   search.addEventListener('input', () => {
     state.search = search.value;
     const q = search.value.trim().toLowerCase();
-    pk.querySelectorAll('.chip').forEach(c => {
+    pk.querySelectorAll('.chip').forEach((c: any) => {
       c.hidden = !!q && !c.dataset.name.includes(q);
     });
-    pk.querySelectorAll('.group-title').forEach(t => {
+    pk.querySelectorAll('.group-title').forEach((t: any) => {
       let any = false;
       let n = t.nextElementSibling;
       if (n) any = [...n.children].some(c => !c.hidden);
@@ -156,7 +156,7 @@ export function renderRoster() {
     if (!list.length) return;
     pk.append(el('div', { class: 'group-title', text: title }));
     const chips = el('div', { class: 'chips' });
-    list.forEach(sp => {
+    (list as any).forEach((sp: any) => {
       const inBag = bag[sp.id] > 0;
       chips.append(
         el(

@@ -5,22 +5,22 @@ import { MD, cur, speciesOf, state } from './state';
 export function renderMatrix() {
   const box = $('#matrix');
   box.replaceChildren();
-  const ids = state.order[state.mode].filter(id => allStocked()[id] > 0);
+  const ids = state.order[state.mode].filter((id: any) => allStocked()[id] > 0);
   if (ids.length < 2) {
     box.append(
       el('div', { class: 'empty', text: 'Add two or more species to see how they get on.' }),
     );
     return;
   }
-  const name = id => speciesOf(id).name;
+  const name = (id: any) => speciesOf(id).name;
   const t = el('table');
   const hr = el('tr', {}, el('th'));
-  ids.forEach(id => hr.append(el('th', { class: 'col' }, el('span', { text: name(id) }))));
+  ids.forEach((id: any) => hr.append(el('th', { class: 'col' }, el('span', { text: name(id) }))));
   t.append(el('thead', {}, hr));
   const tb = el('tbody');
-  ids.forEach(a => {
+  ids.forEach((a: any) => {
     const tr = el('tr', {}, el('th', { class: 'row', text: name(a) }));
-    ids.forEach(b => {
+    ids.forEach((b: any) => {
       const r = MD().compat(a, b, cur());
       const cell = el('i', {
         class: a === b && r.cls === 'n' ? 'self' : r.cls,

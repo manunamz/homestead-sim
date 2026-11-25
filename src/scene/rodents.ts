@@ -6,9 +6,9 @@ import { M, R, V3, fish, stage } from './stage';
 import { state } from '../ui/state';
 
 // rats and mice: small scurrying figures round the buildings and the feed, as many as the index says
-function ratModel(c, s) {
-  const P = [];
-  const push = (geo, cc, m) => P.push({ geo, color: cc, m });
+function ratModel(c: string, s: number) {
+  const P: any[] = [];
+  const push = (geo: any, cc: string, m: any) => P.push({ geo, color: cc, m });
   push(unit.sph(), c, M(-0.03, 0.07, 0, 0, 0, 0, 0.13, 0.075, 0.08));
   push(unit.sph(), c, M(0.1, 0.075, 0, 0, 0, -0.2, 0.085, 0.052, 0.055));
   push(unit.sph(), '#d8a0a0', M(0.182, 0.062, 0, 0, 0, 0, 0.014, 0.014, 0.014));
@@ -40,7 +40,7 @@ function ratModel(c, s) {
   g.rotation.order = 'YXZ';
   return g;
 }
-export function buildRodents(sx, sz, sh) {
+export function buildRodents(sx: number, sz: number, sh: string) {
   const bw = sh === 'barn' ? 4 : 3,
     bd = sh === 'barn' ? 3 : 2,
     x0 = sx - bw / 2,
@@ -85,7 +85,7 @@ export function buildRodents(sx, sz, sh) {
       [m.position.x - 0.3, m.position.z + 0.4],
     );
   } else if (state.cond.pasture.feed !== 'none') {
-    const P = [];
+    const P: any[] = [];
     [
       [0, 0],
       [0.62, 0.05],
@@ -116,7 +116,7 @@ export function buildRodents(sx, sz, sh) {
 }
 export function stepRats() {
   const cats = fish.filter(g => g.visible && g.userData.id === 'barncat');
-  stage.rats.forEach(g => {
+  stage.rats.forEach((g: any) => {
     if (!g.visible || g.userData.fxLock) return;
     const u = g.userData;
     const near = cats.find(

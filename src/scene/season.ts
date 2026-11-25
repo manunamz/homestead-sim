@@ -3,9 +3,9 @@ import * as THREE from 'three';
 import { col, stage, trees } from './stage';
 import { clamp } from '../sim/util';
 
-export function seasonAt(S, t) {
+export function seasonAt(S: any, t: number) {
   const T = S.temp,
-    avgOf = (a, b) => {
+    avgOf = (a: number, b: number) => {
       let s2 = 0,
         k = 0;
       for (let i = Math.max(0, a); i <= Math.max(0, b); i++) {
@@ -46,7 +46,7 @@ export function seasonAt(S, t) {
   return { avg, leaf, autumn, spring, snow, frost, dry, T: T[t], wet: (S.rain[t] || 0) > 15 };
 }
 const AUTUMN = ['#c8742a', '#d6a22c', '#a8422a'].map(c => new THREE.Color(c).convertSRGBToLinear());
-export function grassColour(se) {
+export function grassColour(se: any) {
   return col('#5a8a3a')
     .lerp(col('#7cb447'), se.spring * 0.6)
     .lerp(col('#8a8058'), (1 - se.leaf) * 0.85)
@@ -54,7 +54,7 @@ export function grassColour(se) {
     .lerp(col('#c8d2d6'), se.frost * 0.6)
     .lerp(col('#f4f6f8'), se.snow * 0.92);
 }
-export function applySeason(se, groundTint) {
+export function applySeason(se: any, groundTint?: any) {
   const snowC = col('#f6f8fa');
   const g = grassColour(se);
   if (groundTint) g.multiply(groundTint);
@@ -90,7 +90,7 @@ export function applySeason(se, groundTint) {
     Math.cos(el) * Math.sin(az) * 22,
   );
   stage.sun.color.copy(col('#ffd2a0').lerp(col('#fff2dc'), clamp((se.avg - 2) / 18, 0, 1)));
-  stage.roofMats.forEach(m => {
+  stage.roofMats.forEach((m: any) => {
     m.emissiveIntensity = se.snow * 0.55;
     m.roughness = 0.55 + se.snow * 0.4;
   });

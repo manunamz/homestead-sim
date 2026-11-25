@@ -1,13 +1,15 @@
+import type { AqAnimal, ByOption } from '../sim/types';
+import type { MoneyChoices, MoneySettings, PriceBook, PriceRow } from './types';
 // ===================== MONEY (pure, no DOM) =====================
 // Every price is a default that scales with one anchor, the shelf price of a 50 lb bag of layer feed. It is easy to look up and it moves with
 // farm costs, so it stands in for local prices and inflation when nothing else is set. Any price can also be set on its own.
 // src: a link where the default was checked (November 2026); 'estimate' means a rough US figure nobody has checked.
-const ANCHOR = {
+const ANCHOR: any = {
   def: 24.49,
   label: '50 lb bag of layer feed',
   src: 'https://www.tractorsupply.com/tsc/brand/Purina/poultry-feed',
 };
-export const CROP_PRICE = {
+export const CROP_PRICE: ByOption = {
   tomato: 5,
   pepper: 7,
   eggplant: 5,
@@ -53,7 +55,7 @@ export const CROP_PRICE = {
   oregano: 35,
   lavender: 30,
 };
-const ANIMAL_PRICE = {
+const ANIMAL_PRICE: ByOption = {
   cow: 3000,
   dairycow: 3000,
   bull: 4500,
@@ -82,7 +84,7 @@ const ANIMAL_PRICE = {
   lgd: 1500,
   barncat: 0,
 };
-const YOUNG_PRICE = {
+const YOUNG_PRICE: ByOption = {
   sheep: 200,
   goat: 170,
   dairygoat: 120,
@@ -92,7 +94,7 @@ const YOUNG_PRICE = {
   rabbit: 15,
   pig: 100,
 };
-export const CULL_PRICE = {
+export const CULL_PRICE: ByOption = {
     cow: 1600,
     dairycow: 1600,
     bull: 2200,
@@ -102,7 +104,7 @@ export const CULL_PRICE = {
     dairygoat: 120,
     pig: 150,
   },
-  WORK_YEARS = {
+  WORK_YEARS: ByOption = {
     cow: 8,
     dairycow: 5,
     bull: 4,
@@ -147,8 +149,8 @@ export const TRANSPLANT = [
   'raspberry',
   'leek',
 ];
-export const fishBase = sp =>
-  ({
+export const fishBase = (sp: AqAnimal): number =>
+  (({
     discus: 65,
     betta: 15,
     axolotl: 45,
@@ -162,9 +164,9 @@ export const fishBase = sp =>
     sterbai: 9,
     pleco: 25,
     bristlenose: 12,
-  })[sp.id] ?? (sp.kind !== 'fish' ? 4 : sp.cm < 4 ? 3 : sp.cm < 8 ? 5 : sp.cm < 15 ? 12 : 35);
+  }) as Record<string, number>)[sp.id] ?? (sp.kind !== 'fish' ? 4 : sp.cm < 4 ? 3 : sp.cm < 8 ? 5 : sp.cm < 15 ? 12 : 35);
 export const KG_PER_BAG = 22.68;
-export const PRICES = [
+export const PRICES: [string, PriceRow[]][] = [
   [
     'Feed',
     [
@@ -258,8 +260,8 @@ export const PRICES = [
     Object.entries(CROP_PRICE).map(([k, v]) => ['crop.' + k, k, 'kg', v, 'estimate']),
   ],
 ];
-const PRICE_DEF = Object.fromEntries(PRICES.flatMap(([, rows]) => rows.map(r => [r[0], r[3]])));
-export const MONEY_DEFAULTS = {
+const PRICE_DEF: Record<string, number> = Object.fromEntries(PRICES.flatMap(([, rows]) => rows.map(r => [r[0], r[3]])));
+export const MONEY_DEFAULTS: MoneySettings = {
   anchor: ANCHOR.def,
   inflation: 0,
   over: {},
@@ -270,10 +272,10 @@ export const MONEY_DEFAULTS = {
   wear: false,
 };
 // scale: how far general prices sit from the defaults. A price the user typed is used as typed.
-export function priceBook(m) {
+export function priceBook(m: MoneyChoices): PriceBook {
   const set = { ...MONEY_DEFAULTS, ...m };
   const scale = (set.anchor / ANCHOR.def) * (1 + set.inflation / 100);
-  const p = k =>
+  const p = (k: any) =>
     set.over[k] != null
       ? set.over[k]
       : k === 'feed'
@@ -282,7 +284,7 @@ export function priceBook(m) {
   return { ...set, scale, p };
 }
 // What a household uses in a year, per person; the rest is worth only what it would sell for (a share of the shop price).
-export const HOME_USE = {
+export const HOME_USE: ByOption = {
     eggs: 21,
     quaileggs: 5,
     milk: 110,
@@ -293,7 +295,7 @@ export const HOME_USE = {
     fruit: 50,
     herbs: 1,
   },
-  SELL_SHARE = {
+  SELL_SHARE: ByOption = {
     eggs: 0.8,
     quaileggs: 0.8,
     milk: 0.35,
@@ -304,7 +306,7 @@ export const HOME_USE = {
     fruit: 0.6,
     herbs: 0.3,
   };
-export const usd = n => {
+export const usd = (n: number): string => {
   const a = Math.abs(n);
   return (n < 0 ? '−' : '') + '$' + (a < 10 ? a.toFixed(2) : Math.round(a).toLocaleString('en-US'));
 };

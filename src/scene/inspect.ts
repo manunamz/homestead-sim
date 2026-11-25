@@ -7,14 +7,14 @@ import { stopPlayback, tick } from '../ui/run';
 import { state } from '../ui/state';
 
 // camera override for close-up checks: Scene3D.cam(theta,phi,dist,x,y,z)
-export function cam(t, p, d, x, y, z) {
+export function cam(t: any, p: any, d: any, x: any, y: any, z: any) {
   stage.theta = t;
   stage.phi = p;
   stage.dist = d;
   if (x != null) stage.target.set(x, y, z);
   render();
 }
-export function focus(id, d = 4, ph = 1.2) {
+export function focus(id: any, d = 4, ph = 1.2) {
   const all = [...fish, ...plantMeshes];
   const f = all.find(g => g.userData.id === id && g.visible);
   if (!f) return false;
@@ -27,10 +27,10 @@ export function focus(id, d = 4, ph = 1.2) {
   render();
   return true;
 }
-function showcase(id, st = 'walk', th = 0, ph = 1.45, d = 2.6) {
+function showcase(id: any, st = 'walk', th = 0, ph = 1.45, d = 2.6) {
   const f = fish.find(g => g.userData.id === id && g.visible);
   if (!f) return false;
-  stage.root.children.forEach(c => {
+  stage.root.children.forEach((c: any) => {
     if (
       c !== f &&
       c !== stage.outdoorGround &&
@@ -52,12 +52,12 @@ function showcase(id, st = 'walk', th = 0, ph = 1.45, d = 2.6) {
   render();
   return true;
 }
-window.BB3D = {
+(window as any).BB3D = {
   cam,
   focus,
   showcase,
   result: () => state.result,
-  stepTo: i => {
+  stepTo: (i: any) => {
     stopPlayback();
     state.t = Math.max(0, i - 1);
     tick();
@@ -71,8 +71,8 @@ window.BB3D = {
   locked: () =>
     [...fish, ...plantMeshes, ...stage.predatorFigs, ...stage.rats].filter(m => m.userData.fxLock)
       .length,
-  fire: e => spawnFx(e, state.t),
-  post: on => {
+  fire: (e: any) => spawnFx(e, state.t),
+  post: (on: any) => {
     stage.postOn = on;
     render();
   },

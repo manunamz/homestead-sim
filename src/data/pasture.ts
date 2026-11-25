@@ -1,9 +1,10 @@
+import type { CondDef, PastureAnimal, Preset } from '../sim/types';
 import { CLIMATES } from './garden';
 
 // === SIM END
 // ===================== PASTURE (LIVESTOCK) DATA + ENGINE =====================
 // au = animal units (one 450 kg cow = 1). dm = dry matter eaten from pasture, kg/day. social = comfortable minimum group. cold/heat = night-low / day-high comfort limits in °C. vuln = chance share taken by small (fox, hawk, raccoon, weasel), medium (coyote, loose dogs) and large (wolf, cougar, bear) predators. guard = protection offered against each class.
-export const PASTURE_ANIMALS = [
+export const PASTURE_ANIMALS: PastureAnimal[] = [
  {id:'cow',grp:'Cattle',name:'Beef cow',au:1,dm:12,social:2,cold:-20,heat:32,vuln:[0.02,0.1,0.3],tags:['grazer','cattle'],note:'Hardy grazer. Breaks the sheep parasite cycle when the two graze together. One cow needs about half a hectare of good pasture.'},
  {id:'dairycow',grp:'Cattle',name:'Dairy cow',au:1.3,dm:20,social:2,cold:-15,heat:28,shelter:true,vuln:[0.02,0.1,0.3],tags:['grazer','cattle','dairy'],prod:{milk:150},note:'Eats 20 kg of dry matter a day in milk, needs shade, shelter and milking twice a day. Milk peaks about seven weeks after calving and stops in the dry period before the next calf: no calf, no milk.'},
  {id:'bull',grp:'Cattle',name:'Bull',au:1.5,dm:14,social:1,cold:-20,heat:32,vuln:[0,0.05,0.2],tags:['grazer','cattle','male','dangerous'],note:'One per herd. Two bulls fight; one bull is dangerous enough.'},
@@ -32,7 +33,7 @@ export const PASTURE_ANIMALS = [
  {id:'lgd',grp:'Guardians & helpers',name:'Livestock guardian dog',au:0.05,dm:0,social:1,cold:-25,heat:32,vuln:[0,0,0.15],guard:[0.8,0.95,0.6],tags:['dog','guardian'],note:'Great Pyrenees, Anatolian, Maremma: bred to live with the flock and face down anything. Wolves need two dogs. Donkeys and llamas attack them.'},
  {id:'barncat',grp:'Guardians & helpers',name:'Barn cat',au:0.01,dm:0,social:1,cold:-15,heat:35,vuln:[0.06,0.12,0.1],tags:['cat','rodentControl'],note:'Keeps a clean barn clear of rats and mice, so less feed, fewer eggs and fewer chicks go missing. Struggles once a big colony is dug in. Wants a dry barn and a daily meal, and may take a chick or a quail but leaves grown hens alone.'},
 ];
-export const PASTURE_CONDITIONS = [
+export const PASTURE_CONDITIONS: CondDef[] = [
  {id:'area',label:'Pasture area',min:0.2,max:20,step:0.2,def:2,unit:'ha',hint:'Carrying capacity scales with grass, not goodwill. About two cow-equivalents per hectare on good temperate pasture, less than half that in dry country.'},
  {id:'climate',label:'Climate',type:'select',opts:Object.entries(CLIMATES).map(([k,v])=>[k,v.name]),def:'temperate',hint:'Sets grass growth, winter length and heat stress, and moves the rainfall slider to what is typical there.'},
  {id:'rain',label:'Rainfall',min:0,max:60,step:2,def:22,unit:'mm/week',hint:'Grass needs it. Too much makes mud, foot rot and parasites.'},
@@ -59,7 +60,7 @@ export const PASTURE_CONDITIONS = [
  {id:'coopSpace',label:'Poultry space',type:'seg',opts:[['roomy','Roomy'],['standard','Standard'],['cramped','Cramped']],def:'standard',hint:'Guides ask for about 0.4 m² of coop and 1 m² of run per hen. Crowded birds peck each other, lay less and get sick.'},
  {id:'vet',label:'Worming and vet care',type:'seg',opts:[['minimal','Minimal'],['blanket','Blanket worming'],['targeted','Targeted (egg counts)']],def:'targeted',hint:'Blanket worming every eight weeks breeds resistant worms within a few years. Treating only the animals that need it keeps the drug working.'},
 ];
-export const PASTURE_PRESETS = [
+export const PASTURE_PRESETS: Preset[] = [
  {name:'First smallholding (1 ha)',blurb:'How most new smallholders start: six laying hens with no rooster in a locked coop, and four ewes without a ram for the first year to learn the routine. A predator-proof perimeter, temporary fencing that splits the field into eight cells so each rests four weeks, a hay cut from the spare cells, winter hay and targeted worming.',cond:{storage:'bins',area:1,climate:'temperate',rain:22,fence:'proof',shelter:'barn',feed:'winter',water:'trough',predators:'low',paddocks:'8',stay:4,layout:'lane',haycut:true,browse:false,vet:'targeted',birthing:'none',clover:'some',coopSpace:'roomy'},stock:{hen:6,sheep:4}},
  {name:'Small homestead (2 ha)',blurb:'Eight ewes and a ram, a dozen hens with a rooster, and one guardian dog behind electric fence with a barn, two barn cats, winter hay and eight paddocks so each rests four weeks. The way it is meant to go.',cond:{storage:'bins',area:2,climate:'temperate',rain:22,fence:'electric',shelter:'barn',feed:'winter',water:'trough',predators:'med',haycut:true,paddocks:'8',stay:4,vet:'targeted'},stock:{sheep:8,ram:1,hen:12,rooster:1,lgd:1,barncat:2}},
  {name:'Sheep in coyote country, no guardian (3 ha)',blurb:'Fifteen ewes behind post and wire with coyotes around and nothing to stop them.',cond:{area:3,climate:'temperate',rain:22,fence:'basic',shelter:'shed',feed:'winter',water:'trough',predators:'high',paddocks:'1',stay:7,vet:'blanket'},stock:{sheep:15}},
@@ -83,7 +84,7 @@ export const PASTURE_PRESETS = [
  {name:'Barn cats on patrol (0.5 ha)',blurb:'The same hens and the same open sacks with two barn cats from day one. Now set the rats to dug in at the start: the cats catch plenty and the colony stays.',cond:{area:0.5,climate:'temperate',rain:20,fence:'proof',shelter:'barn',feed:'always',water:'trough',predators:'low',paddocks:'1',stay:7,vet:'targeted',storage:'open'},stock:{hen:24,rooster:2,quail:12,barncat:2}},
  {name:'Poisoned bait and barn cats (0.5 ha)',blurb:'A dug-in colony. Bait knocks it down fast, but the cats and the dog eat rats that have eaten it.',cond:{area:0.5,climate:'temperate',rain:20,fence:'proof',shelter:'barn',feed:'always',water:'trough',predators:'low',paddocks:'1',stay:7,vet:'targeted',storage:'open',rodents:'bait',ratStart:'dug'},stock:{hen:24,rooster:2,barncat:3,lgd:1}},
 ];
-export const PASTURE_NOTES=[
+export const PASTURE_NOTES: string[][]=[
  ['Rats, mice and barn cats','Grain brings rodents: a rat eats roughly 10 kg of feed a year and spoils about as much again, takes eggs, kills chicks, and carries disease such as salmonella. Take the food away first with lidded metal bins and swept spills. Cats hold a clean barn better than they clear an infested one: the classic 1953 farm study (Elton) found cats could keep buildings free of rats once they had been cleared, with no evidence they could end a large infestation. Later reviews note how thin the evidence is. Feed the cats (a fed cat stays, and still hunts), neuter them, and keep them away from bait: anticoagulants pass from poisoned rats to whatever eats them.'],
  ['Carrying capacity','Grass grows about as fast as rain and warmth allow and not one bite faster. An animal unit (one cow) needs roughly half a hectare of good temperate pasture, and nothing grows below 5 °C. Hay fills the gap or the animals eat the sward to the roots.'],
  ['Guardians have rules','A guardian dog lives with the flock and will face a coyote; two dogs will face a wolf. A single donkey, mule or gelded llama bonds with the flock and runs off a lone coyote or dog, but surveys rate them well below dogs and they do little against packs, wolves or cougars. Two of them bond with each other and watch the show. Donkeys and llamas treat guardian dogs as the enemy.'],

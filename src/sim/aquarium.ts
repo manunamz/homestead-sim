@@ -1,18 +1,19 @@
+import type { AqCond, AqGroup, AqResult, AqSeries, AqStand, ByOption, Counts, Fx, SimEvent } from './types';
 import { AQ_A, AQ_P } from './lookup';
 import { binom, clamp, has, mulberry32, plural, rangeGap } from './util';
 import { freeAmmonia } from './water';
 
-export const FILTER = {
+export const FILTER: Record<string, Record<string, number>> = {
   none: { cap: 0.06, aer: 0.0 },
   sponge: { cap: 0.14, aer: 0.12 },
   hob: { cap: 0.2, aer: 0.08 },
   canister: { cap: 0.3, aer: 0.05 },
 };
-export const FEED = { sparse: 0.7, normal: 1, heavy: 1.6 };
+export const FEED: ByOption = { sparse: 0.7, normal: 1, heavy: 1.6 };
 
 // ---------- AQUARIUM ----------
 export const ROOM_C = 21; // room temperature, also used for the heating bill
-export function simulateAquarium(cond, stock, plants, weeks, seed) {
+export function simulateAquarium(cond: AqCond, stock: Counts, plants: Counts, weeks: number, seed: number): AqResult {
   const rng = mulberry32(seed || 1);
   const V = cond.volume,
     T0 = cond.temp,
@@ -23,7 +24,7 @@ export function simulateAquarium(cond, stock, plants, weeks, seed) {
     tapNO3 = cond.tapNO3 == null ? 0 : cond.tapNO3;
   let Tcur = T0;
   const days = weeks * 7;
-  const groups = Object.entries(stock)
+  const groups: AqGroup[] = Object.entries(stock)
     .filter(([id, n]) => n > 0 && AQ_A[id])
     .map(([id, n]) => ({
       sp: AQ_A[id],
@@ -37,15 +38,15 @@ export function simulateAquarium(cond, stock, plants, weeks, seed) {
       born: 0,
       stress: 0,
     }));
-  const stands = Object.entries(plants)
+  const stands: AqStand[] = Object.entries(plants)
     .filter(([id, n]) => n > 0 && AQ_P[id])
     .map(([id, n]) => ({ sp: AQ_P[id], count: n, B: 0.25 }));
   const capUnits = V * f0.cap;
-  const bioloadOf = g => g.n * g.sp.bl * Math.pow(g.size / g.sp.cm, 1.5);
+  const bioloadOf = (g: AqGroup): number => g.n * g.sp.bl * Math.pow(g.size / g.sp.cm, 1.5);
   let TB0 = groups.reduce((s, g) => s + bioloadOf(g), 0) * feedF0;
   const KH0 = cond.kh == null ? 4 : cond.kh;
   const irng = mulberry32((seed || 1) + 313);
-  const S = {
+  const S: Record<string, number> = {
     nh3: 0,
     no2: 0,
     no3: 5,
@@ -72,7 +73,7 @@ export function simulateAquarium(cond, stock, plants, weeks, seed) {
   const NO2_PER_NH3 = 2.7,
     NO3_PER_NO2 = 1.35,
     NO3_PER_NH3 = 3.65; // molecular weights: NH3 17, NO2 46, NO3 62
-  const series = {
+  const series: AqSeries = {
     day: [],
     nh3: [],
     fnh3: [],
@@ -99,8 +100,8 @@ export function simulateAquarium(cond, stock, plants, weeks, seed) {
   stands.forEach(s => {
     series.plantB[s.sp.id] = [];
   });
-  const events = [];
-  const ev = (d, type, text, fx) =>
+  const events: SimEvent[] = [];
+  const ev = (d: number, type: string, text: string, fx?: Fx): number =>
     events.push({ week: Math.floor(d / 7) + 1, day: d, type, text, fx });
   if (ichCarried && cond.quarantine !== false)
     ev(
@@ -108,7 +109,7 @@ export function simulateAquarium(cond, stock, plants, weeks, seed) {
       'good',
       'Quarantine tank caught ich on the new fish; they were treated before joining the display',
     );
-  const flags = {
+  const flags: Record<string, boolean> = {
     amm: false,
     nit: false,
     no3a: false,
@@ -118,16 +119,16 @@ export function simulateAquarium(cond, stock, plants, weeks, seed) {
     phcrash: false,
     o2: false,
   };
-  const okDays = { amm: 0, nit: 0, no3: 0, o2: 0, algae: 0, disease: 0 };
+  const okDays: Counts = { amm: 0, nit: 0, no3: 0, o2: 0, algae: 0, disease: 0 };
   let outbreakDay = -99;
-  const weekly = { deaths: {}, eaten: {}, born: {} };
-  const flushWeekly = d => {
+  const weekly: Record<string, Counts> = { deaths: {}, eaten: {}, born: {} };
+  const flushWeekly = (d: any) => {
     for (const [id, n] of Object.entries(weekly.deaths))
       if (n > 0)
         ev(
           d,
           'death',
-          `${n} ${plural(AQ_A[id].name, n)} died (${groups.find(g => g.sp.id === id).top || 'stress'})`,
+          `${n} ${plural(AQ_A[id].name, n)} died (${groups.find(g => g.sp.id === id)!.top || 'stress'})`,
           { fx: 'die', sp: id, n },
         );
     for (const [k, n] of Object.entries(weekly.eaten))
@@ -258,7 +259,7 @@ export function simulateAquarium(cond, stock, plants, weeks, seed) {
     S.nh3 -= ra;
     S.no2 += ra * NO2_PER_NH3;
     // bacteria live on what they process: they grow while more than 40% busy and starve back when less, so a filter carries a modest reserve and no more
-    const colony = (busy, rate) =>
+    const colony = (busy: number, rate: number) =>
       busy > 0.4 ? (rate * (busy - 0.4)) / 0.6 : (0.06 * (busy - 0.4)) / 0.4;
     S.bactA += S.bactA * colony(uA, 0.46) * tempQ * phBact * (uA > 0.4 ? 1 - S.bactA / K : 1);
     S.bactA = Math.max(S.bactA, 0.02);
@@ -439,7 +440,7 @@ export function simulateAquarium(cond, stock, plants, weeks, seed) {
     const tankLen = 10 * Math.cbrt(V) * 1.7;
     groups.forEach(g => {
       const sp = g.sp;
-      const st = {};
+      const st: Counts = {};
       st.ammonia =
         clamp((fnh3 - 0.005) / 0.05, 0, 1) *
         (has(sp, 'sensitive') ? 1.3 : 1) *
@@ -701,7 +702,7 @@ export function simulateAquarium(cond, stock, plants, weeks, seed) {
     stands.forEach(st => series.plantB[st.sp.id].push(st.B));
   }
   flushWeekly(days);
-  events.sort((a, b) => a.day - b.day);
+  events.sort((a, b) => a.day! - b.day!);
   // metrics
   const n0 = groups.reduce((s, g) => s + g.n0, 0);
   const pooled = n0 ? groups.reduce((s, g) => s + Math.min(g.n, g.n0), 0) / n0 : 1;
@@ -710,7 +711,7 @@ export function simulateAquarium(cond, stock, plants, weeks, seed) {
     : 1;
   const survival = 0.5 * pooled + 0.5 * perSp;
   const extinct = groups.filter(g => g.n === 0).map(g => g.sp.name);
-  const meanOf = a => a.reduce((x, y) => x + y, 0) / a.length;
+  const meanOf = (a: any) => a.reduce((x: any, y: any) => x + y, 0) / a.length;
   const healthW = groups.length ? meanOf(groups.map(g => meanOf(series.health[g.sp.id]))) : 0; // over the whole run, so a bad month is not forgotten by the end
   const dn = days + 1;
   const stability =

@@ -4,7 +4,7 @@ import { GEO, col } from './stage';
 import { clamp } from '../sim/util';
 
 // scene units per metre for animals (symbolic scale: the paddock is drawn at a fixed size)
-function legGeo(len, r, hoofC, c, o, hind) {
+function legGeo(len: number, r: number, hoofC: string, c: string, o: any, hind: any) {
   const key =
     'leg' + len.toFixed(3) + r.toFixed(3) + hoofC + c + ((o && o.coat) || '') + (hind ? 'h' : '');
   if (GEO[key]) return GEO[key];
@@ -42,7 +42,7 @@ function legGeo(len, r, hoofC, c, o, hind) {
     sub: 3,
     sq: 2,
     ao: 0.25,
-    paint: (x, y, z) =>
+    paint: (x: any, y: number, z: any) =>
       y < -len * 0.93
         ? hc
         : o && o.coat
@@ -56,15 +56,15 @@ function legGeo(len, r, hoofC, c, o, hind) {
 // ---------- smooth swept bodies ----------
 // loft: sweep a superellipse cross-section along a 2D path in the XY plane. stations: [x,y,ry,rz] (ry across the path in XY, rz sideways).
 // paint(x,y,z) gives each vertex a coat colour; bump(x,y,z) roughens the surface (wool).
-export const snoise = (x, y, z) =>
+export const snoise = (x: number, y: number, z: number) =>
   Math.sin(x * 1.7 + Math.sin(z * 1.3)) * Math.cos(y * 2.1 + x * 0.7) +
   0.5 * Math.sin(z * 2.9 - y * 1.1 + Math.cos(x * 2.3)) +
   0.25 * Math.sin(x * 5.1 + y * 4.3 + z * 3.7);
 export function loft(
-  st,
-  { seg = 18, sub = 4, sq = 2.2, paint = null, bump = null, color = '#888888', ao = 0 } = {},
+  st: any,
+  { seg = 18, sub = 4, sq = 2.2, paint = null, bump = null, color = '#888888', ao = 0 }: any = {},
 ) {
-  const P = [];
+  const P: any[] = [];
   for (let i = 0; i < st.length - 1; i++) {
     const a = st[Math.max(0, i - 1)],
       b = st[i],
@@ -76,7 +76,7 @@ export function loft(
         t3 = t2 * t;
       P.push(
         b.map(
-          (_, j) =>
+          (_: any, j: any) =>
             0.5 *
             (2 * b[j] +
               (-a[j] + c[j]) * t +
@@ -87,12 +87,12 @@ export function loft(
     }
   }
   P.push(st[st.length - 1].slice());
-  const pos = [],
-    cl = [],
+  const pos: any[] = [],
+    cl: any[] = [],
     idx = [];
   const base = col(color);
   const e = 2 / sq;
-  const pw = v => Math.sign(v) * Math.pow(Math.abs(v), e);
+  const pw = (v: any) => Math.sign(v) * Math.pow(Math.abs(v), e);
   P.forEach((p, i) => {
     const q = P[Math.min(P.length - 1, i + 1)],
       o = P[Math.max(0, i - 1)];
@@ -159,7 +159,7 @@ export function loft(
   return g;
 }
 // torso profiles: [x/L, y/H offset, ry/H, rz/W] from rump to brisket
-export const TORSO = {
+export const TORSO: Record<string, any> = {
   cattle: [
     [-0.56, 0.16, 0.06, 0.08],
     [-0.545, 0.15, 0.2, 0.26],
@@ -245,7 +245,7 @@ export const TORSO = {
   ],
 };
 // coat colours by region; part is 'body', 'neck', 'head' or 'leg'; h is the head/limb context
-export function coat(o, part, x, y, z, h) {
+export function coat(o: any, part: string, x: number, y: number, z: number, h: any) {
   const c = o.coat,
     base = o.c,
     n = snoise(x * 2.4, y * 2.4, z * 2.4);
@@ -350,20 +350,20 @@ export function coat(o, part, x, y, z, h) {
   }
 }
 // tails: curved, tapering tubes swept along a path from the dock (x back is negative), one shape per kind of animal
-export function tailGeos(T, cBase) {
+export function tailGeos(T: any, cBase: any) {
   const len = T.len,
     r = T.r || 0.03,
     c = T.c || cBase,
     hc = T.hairC || c,
-    out = [];
-  const tube = (pts, col, opts = {}) =>
+    out: any[] = [];
+  const tube = (pts: any, col: any, opts = {}) =>
     out.push(
       loft(
-        pts.map(([x, y, ry, rz]) => [x * len, y * len, ry, rz]),
+        pts.map(([x, y, ry, rz]: any) => [x * len, y * len, ry, rz]),
         { seg: 10, sub: 4, color: col, ...opts },
       ),
     );
-  const hair = (x, y, z) => r * 0.18 * Math.sin(z * 260 + y * 40) * Math.cos(x * 90);
+  const hair = (x: number, y: number, z: number) => r * 0.18 * Math.sin(z * 260 + y * 40) * Math.cos(x * 90);
   switch (T.style || 'hang') {
     case 'horse':
       tube(
@@ -427,7 +427,7 @@ export function tailGeos(T, cBase) {
           [-0.12, 0.97, r * 0.3, r * 0.3],
         ],
         c,
-        { bump: (x, y, z) => r * 0.35 * Math.max(0, snoise(x * 60, y * 60, z * 60)) },
+        { bump: (x: number, y: number, z: number) => r * 0.35 * Math.max(0, snoise(x * 60, y * 60, z * 60)) },
       );
       break;
     case 'cat':
@@ -452,7 +452,7 @@ export function tailGeos(T, cBase) {
           [-0.62, -0.12, r * 0.4, r * 0.4],
         ],
         c,
-        { bump: (x, y, z) => r * 0.25 * Math.max(0, snoise(x * 90, y * 90, z * 90)) },
+        { bump: (x: number, y: number, z: number) => r * 0.25 * Math.max(0, snoise(x * 90, y * 90, z * 90)) },
       );
       break;
     default:

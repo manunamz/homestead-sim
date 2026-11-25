@@ -34,7 +34,7 @@ function animate() {
     const hw = stage.tank.w / 2 - 0.7,
       hd = stage.tank.d / 2 - 0.6,
       top = stage.tank.h * 0.85;
-    const bySp = {};
+    const bySp: Record<string, any> = {};
     fish.forEach(f => {
       if (f.visible) (bySp[f.userData.id] = bySp[f.userData.id] || []).push(f);
     });
@@ -76,9 +76,9 @@ function animate() {
         const mates = bySp[u.id] || [];
         if (mates.length > 2) {
           const near = mates
-            .filter(o => o !== f)
-            .map(o => [o, o.position.distanceToSquared(f.position)])
-            .sort((a, b) => a[1] - b[1])
+            .filter((o: any) => o !== f)
+            .map((o: any) => [o, o.position.distanceToSquared(f.position)])
+            .sort((a: any, b: any) => a[1] - b[1])
             .slice(0, 6);
           let ax = 0,
             ay = 0,
@@ -87,7 +87,7 @@ function animate() {
             cy = 0,
             cz = 0,
             n = 0;
-          near.forEach(([o, d2]) => {
+          near.forEach(([o, d2]: any) => {
             const d = Math.sqrt(d2) / BL;
             if (d < 0.8) {
               v.x += (f.position.x - o.position.x) * 0.004;
@@ -159,7 +159,7 @@ function animate() {
       mp.offset.y = stage.frame * 0.0007;
     }
     if (stage.particles.shafts)
-      stage.particles.shafts.forEach(sh => {
+      stage.particles.shafts.forEach((sh: any) => {
         sh.material.opacity =
           (sh.userData.base ?? 0.07) *
           (0.65 + 0.35 * Math.sin(stage.frame * 0.012 + sh.userData.phase));
@@ -202,11 +202,11 @@ function animate() {
       }
       a.needsUpdate = true;
     }
-    stage.clouds.forEach(cl => {
+    stage.clouds.forEach((cl: any) => {
       cl.position.x += cl.userData.speed;
       if (cl.position.x > 55) cl.position.x = -55;
     });
-    stage.bees.forEach((b, i) => {
+    stage.bees.forEach((b: any, i: any) => {
       if (!b.visible) return;
       const u = b.userData;
       u.ang += 0.03;

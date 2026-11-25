@@ -11,8 +11,8 @@ import { renderVerdict } from './verdict';
 import { renderHud } from './viewer';
 
 // ---------- change pipeline ----------
-let debounce = null;
-export function afterChange(force) {
+let debounce: any = null;
+export function afterChange(force?: any) {
   renderStatic();
   Scene3D.sync();
   if (force || $('#autorun').checked) {
@@ -85,7 +85,7 @@ export function stopPlayback() {
     $('#status-badge').textContent = state.t >= Number($('#scrub').max) ? 'Finished' : 'Paused';
 }
 export function tick() {
-  const res = state.result;
+  const res: any = state.result;
   if (!res) return;
   $('#scrub').value = state.t;
   const d = isAq() ? res.series.day[state.t] : res.series.week[state.t] * 7;
@@ -104,12 +104,12 @@ export function tick() {
       : 'Resume';
   if (state.t >= Number($('#scrub').max) && state.playing) stopPlayback();
 }
-export const MAX_WEEKS = { aquarium: 156, garden: 52, pasture: 312 },
-  weeksText = w => (w > 52 ? `${w} weeks (${fmt(w / 52, 1)} years)` : `${w} weeks`);
+export const MAX_WEEKS: Record<string, any> = { aquarium: 156, garden: 52, pasture: 312 },
+  weeksText = (w: any) => (w > 52 ? `${w} weeks (${fmt(w / 52, 1)} years)` : `${w} weeks`);
 export const SPEED_MULT = [0, 0.1, 0.25, 0.5, 1, 2, 4],
   SPEED_LABEL = ['', '0.1×', '0.25×', '0.5×', '1×', '2×', '4×', 'Skip to end'],
   SPEED_SKIP = 7;
-export function setSpeed(v) {
+export function setSpeed(v: number) {
   state.speed = v;
   $('#speed').value = v;
   $('#speed-val').textContent = SPEED_LABEL[v];

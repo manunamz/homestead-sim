@@ -4,11 +4,11 @@ import { $, el, fmt } from './dom';
 import { cur, isAq, isPa, state } from './state';
 
 // ---------- tiles ----------
-export const statusOf = (v, bands) => {
+export const statusOf = (v: number, bands: any) => {
   for (const [lim, cls] of bands) if (v <= lim) return cls;
   return bands[bands.length - 1][1];
 };
-function spentTile(t) {
+function spentTile(t: number) {
   const L = state.ledger;
   if (!L || L.spent[t] == null) return document.createTextNode('');
   const e = L.earned[t] || 0;
@@ -20,7 +20,7 @@ function spentTile(t) {
     e > 0 ? `produce worth $${fmt(e, 0)}` : '',
   );
 }
-function tile(l, v, unit, cls, note) {
+function tile(l: string, v: string, unit: string, cls?: any, note?: any) {
   return el(
     'div',
     { class: 'tile' },
@@ -31,13 +31,13 @@ function tile(l, v, unit, cls, note) {
           'div',
           { class: 's st-' + cls },
           el('i', { class: 'dot ' + cls }),
-          note || { good: 'fine', warn: 'watch', serious: 'stressful', critical: 'dangerous' }[cls],
+          note || ({ good: 'fine', warn: 'watch', serious: 'stressful', critical: 'dangerous' } as Record<string, string>)[cls],
         )
       : null,
   );
 }
 export function renderTiles() {
-  const res = state.result,
+  const res: any = state.result,
     t = state.t,
     box = $('#tiles');
   if (!res) {
@@ -49,7 +49,7 @@ export function renderTiles() {
   box.replaceChildren();
   if (isAq()) {
     const fn = S.fnh3[t] * 1000;
-    const alive = Object.values(S.pop).reduce((s, a) => s + a[t], 0);
+    const alive = Object.values(S.pop).reduce((s, a: any) => s + a[t], 0);
     box.append(
       spentTile(t),
       tile(
@@ -167,7 +167,7 @@ export function renderTiles() {
       tile(
         'Plant mass',
         fmt(
-          (Object.values(S.plantB).reduce((s, a) => s + a[t], 0) * 100) /
+          ((Object.values(S.plantB).reduce((s, a: any) => s + a[t], 0) as any) * 100) /
             Math.max(1, Object.keys(S.plantB).length),
           0,
         ),
@@ -175,7 +175,7 @@ export function renderTiles() {
       ),
     );
   } else {
-    const alive = Object.values(S.alive).reduce((s, a) => s + a[t], 0);
+    const alive = Object.values(S.alive).reduce((s, a: any) => s + a[t], 0);
     box.append(
       spentTile(t),
       tile(
@@ -321,12 +321,12 @@ function renderTilesPasture() {
   const res = state.result,
     t = state.t,
     box = $('#tiles');
-  const S = res.series;
+  const S = res!.series;
   box.replaceChildren();
   box.append(spentTile(t));
-  const alive = Object.values(S.alive).reduce((s, a) => s + a[t], 0);
+  const alive = Object.values(S.alive).reduce((s, a: any) => s + a[t], 0);
   const gp = S.paddocks[t][S.occupied[t]];
-  const NP = res.metrics.paddocks;
+  const NP = res!.metrics.paddocks;
   box.append(
     tile(
       NP > 1 ? `Grass, paddock ${S.occupied[t] + 1} of ${NP}` : 'Grass',
@@ -429,7 +429,7 @@ function renderTilesPasture() {
       ['honey', 'Honey', S.honey[t], 'kg so far', 1],
       ['meat', 'Meat', S.meat[t], 'kg so far', 0],
     ]
-      .filter(r => res.metrics.potential[r[0]] > 0)
+      .filter(r => res!.metrics.potential[r[0]] > 0)
       .map(([k, l, v, u, d]) => tile(l, fmt(v, d), u)),
     tile('Hay bought', fmt(S.hay[t] / 1000, 1), 't so far'),
     tile('Grain bought', fmt(S.grain[t] / 1000, 2), 't so far'),

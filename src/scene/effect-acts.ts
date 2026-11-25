@@ -21,7 +21,7 @@ import { ptag } from '../sim/pasture-rules';
 import { clamp } from '../sim/util';
 
 // ---------- pasture ----------
-function fxPred(e, i) {
+function fxPred(e: any, i: any) {
   const { sp, c } = e.fx,
     vic = leaving(sp, i, 3).filter(grab);
   if (!vic.length) return callout(e);
@@ -40,7 +40,7 @@ function fxPred(e, i) {
       f: 0,
       dur: 230,
       keep: [stage.hawk, ...vic],
-      step(f, x) {
+      step(f: number, x: any) {
         if (f <= 75) {
           const k = ease(f / 75);
           stage.hawk.position.lerpVectors(start, low, k);
@@ -89,7 +89,7 @@ function fxPred(e, i) {
     f: 0,
     dur: 280,
     keep: [fig, ...vic],
-    step(f, x) {
+    step(f: number, x: any) {
       if (f <= 90) {
         const k = ease(f / 90);
         vic.forEach((m, j) => {
@@ -142,7 +142,7 @@ function fxPred(e, i) {
     },
   });
 }
-function fxDie(e, i) {
+function fxDie(e: any, i: any) {
   const vic = leaving(e.fx.sp, i, 3).filter(grab);
   if (!vic.length) return callout(e);
   vic.forEach(m => (m.visible = true));
@@ -154,7 +154,7 @@ function fxDie(e, i) {
       f: 0,
       dur: 240,
       keep: vic,
-      step(f) {
+      step(f: number) {
         vic.forEach(m => {
           const s = m.userData.fxSave;
           m.rotation.x = Math.PI * ease(f / 45);
@@ -174,7 +174,7 @@ function fxDie(e, i) {
       f: 0,
       dur: 170,
       keep: vic,
-      step(f) {
+      step(f: number) {
         vic.forEach(m => {
           const s = m.userData.fxSave;
           m.rotation.z = 0.9 * ease(f / 80);
@@ -194,7 +194,7 @@ function fxDie(e, i) {
     f: 0,
     dur: 220,
     keep: vic,
-    step(f) {
+    step(f: number) {
       vic.forEach((m, j) => {
         const s = m.userData.fxSave;
         if (bloat)
@@ -211,7 +211,7 @@ function fxDie(e, i) {
     },
   });
 }
-function fxLeave(e, i, how) {
+function fxLeave(e: any, i: any, how: string) {
   const vic = leaving(e.fx.sp, i, 6).filter(grab);
   if (!vic.length) return callout(e);
   vic.forEach(m => (m.visible = true));
@@ -231,7 +231,7 @@ function fxLeave(e, i, how) {
     f: 0,
     dur: 260,
     keep: vic,
-    step(f) {
+    step(f: number) {
       vic.forEach((m, j) => {
         const s = m.userData.fxSave.p,
           d = dest
@@ -249,7 +249,7 @@ function fxLeave(e, i, how) {
     },
   });
 }
-function fxBirth(e, i) {
+function fxBirth(e: any, i: any) {
   const kids = arriving(e.fx.sp, i, 6).filter(grab);
   const mums = meshesOf(e.fx.sp).filter(m => m.visible && !m.userData.young && !m.userData.fxLock);
   kids.forEach((m, j) => {
@@ -280,7 +280,7 @@ function fxBirth(e, i) {
   stage.FX.push({
     f: 0,
     dur: 110,
-    step(f) {
+    step(f: number) {
       kids.forEach(m => {
         const s = m.userData.fxSave;
         if (!s) return;
@@ -295,12 +295,12 @@ function fxBirth(e, i) {
     },
   });
 }
-function fxHunt(e, i) {
+function fxHunt(e: any, i: any) {
   const cat = meshesOf('barncat').find(m => m.visible && !m.userData.fxLock);
   if (!cat || !stage.rats.length || !grab(cat)) return callout(e);
   const rat =
-    stage.rats.find(r => r.visible && !r.userData.fxLock) ||
-    stage.rats.find(r => !r.userData.fxLock);
+    stage.rats.find((r: any) => r.visible && !r.userData.fxLock) ||
+    stage.rats.find((r: any) => !r.userData.fxLock);
   if (!rat || !grab(rat)) {
     letGo(cat, false, true);
     return callout(e);
@@ -309,7 +309,7 @@ function fxHunt(e, i) {
     ud = cat.userData;
   let sp = stage.ratSpots[0],
     bd = 1e9;
-  stage.ratSpots.forEach(q => {
+  stage.ratSpots.forEach((q: any) => {
     if (q[1] < c0.z - 2.4) return;
     const d = Math.abs(Math.hypot(q[0] - c0.x, q[1] - c0.z) - 2.2);
     if (d < bd) {
@@ -333,7 +333,7 @@ function fxHunt(e, i) {
     f: 0,
     dur: 230,
     keep: [cat, rat],
-    step(f, x) {
+    step(f: number, x: any) {
       const body = ud.fxSave.p.y;
       if (f <= 80) {
         const k = ease(f / 80);
@@ -360,7 +360,7 @@ function fxHunt(e, i) {
         cat.position.y = body + Math.sin(k * Math.PI) * 0.45;
         face(cat, dir.x, dir.z);
         cat.rotation.z = 0.35 * Math.cos(k * Math.PI);
-        (ud.legs || []).forEach((l, j) => {
+        (ud.legs || []).forEach((l: any, j: number) => {
           l.rotation.z = (j < 2 ? 0.9 : -0.7) * Math.sin(k * Math.PI);
         });
       } else {
@@ -401,9 +401,9 @@ function fxHunt(e, i) {
     },
   });
 }
-function fxRats(e, i) {
+function fxRats(e: any, i: any) {
   const g = stage.rats
-    .filter(r => !r.userData.fxLock)
+    .filter((r: any) => !r.userData.fxLock)
     .slice(0, clamp(e.fx.n || 5, 4, 9))
     .filter(grab);
   if (!g.length) return callout(e);
@@ -413,7 +413,7 @@ function fxRats(e, i) {
     Bp = V3(last[0], 0, last[1]);
   callout(e, g[0], 0.7);
   hold(2000);
-  const pts = g.map((r, j) => ({
+  const pts = g.map((r: any, j: number) => ({
     a: A.clone().add(V3(R(-0.9, 0.9), 0, R(-0.1, 0.5))),
     b: Bp.clone().add(V3(R(-0.6, 0.6), 0, R(-0.1, 0.6))),
     d: j * 7,
@@ -422,8 +422,8 @@ function fxRats(e, i) {
     f: 0,
     dur: 210,
     keep: g,
-    step(f) {
-      g.forEach((r, j) => {
+    step(f: number) {
+      g.forEach((r: any, j: number) => {
         const p = pts[j],
           k = clamp((f - p.d) / 70, 0, 1),
           back = ease((f - 160) / 45);
@@ -439,13 +439,13 @@ function fxRats(e, i) {
       });
     },
     end() {
-      g.forEach(r => {
+      g.forEach((r: any) => {
         letGo(r, r.userData.i >= stage.ratN);
       });
     },
   });
 }
-function fxSmallKill(e, i, who) {
+function fxSmallKill(e: any, i: any, who: string) {
   const vic = leaving(e.fx.sp, i, 2).filter(grab);
   if (!vic.length) return callout(e);
   vic.forEach(m => (m.visible = true));
@@ -456,11 +456,11 @@ function fxSmallKill(e, i, who) {
       ? meshesOf('barncat')
           .filter(m => m.visible && !m.userData.fxLock)
           .slice(0, 1)
-      : stage.rats.filter(r => !r.userData.fxLock).slice(0, 3)
+      : stage.rats.filter((r: any) => !r.userData.fxLock).slice(0, 3)
   ).filter(grab);
   callout(e, v0, 0.7);
   hold(1700);
-  const from = hunters.map((h, j) => {
+  const from = hunters.map((h: any, j: number) => {
     if (who === 'cat') return h.position.clone();
     const s = stage.ratSpots[j % stage.ratSpots.length];
     return V3(s[0], 0, s[1]);
@@ -469,8 +469,8 @@ function fxSmallKill(e, i, who) {
     f: 0,
     dur: 190,
     keep: [...vic, ...hunters],
-    step(f, x) {
-      hunters.forEach((h, j) => {
+    step(f: number, x: any) {
+      hunters.forEach((h: any, j: number) => {
         const a = j * 2.1,
           tgt = vp
             .clone()
@@ -514,7 +514,7 @@ function fxSmallKill(e, i, who) {
     },
     end() {
       vic.forEach(m => letGo(m, true));
-      hunters.forEach(h => letGo(h, h.userData.rat && h.userData.i >= stage.ratN));
+      hunters.forEach((h: any) => letGo(h, h.userData.rat && h.userData.i >= stage.ratN));
     },
   });
 }
@@ -534,7 +534,7 @@ function bedBounds() {
   });
   return { x0: x0 - 0.4, x1: x1 + 0.4, z0: z0 - 0.4, z1: z1 + 0.4, y };
 }
-function fxGrazer(e, i, kind) {
+function fxGrazer(e: any, i: any, kind: string) {
   const deer = kind === 'deer';
   const vic = (
     deer
@@ -575,7 +575,7 @@ function fxGrazer(e, i, kind) {
     : ANIMAL_LOOK.rabbit();
   a.rotation.order = 'YXZ';
   a.scale.multiplyScalar(deer ? 6 : 4);
-  a.traverse(m => {
+  a.traverse((m: any) => {
     if (m.isMesh) m.castShadow = !m.userData.keepMat;
   });
   stage.root.add(a);
@@ -593,7 +593,7 @@ function fxGrazer(e, i, kind) {
     f: 0,
     dur: 300,
     keep: vic,
-    step(f, x) {
+    step(f: number, x: any) {
       if (f <= 90) {
         const k = ease(f / 90),
           prev = a.position.clone();
@@ -636,7 +636,7 @@ function fxGrazer(e, i, kind) {
     },
   });
 }
-function fxPlants(e, kind) {
+function fxPlants(e: any, kind: string) {
   const vic = meshesOf(e.fx.sp)
     .filter(m => m.visible)
     .slice(0, kind === 'harvest' ? 6 : 4)
@@ -661,7 +661,7 @@ function fxPlants(e, kind) {
     f: 0,
     dur: 120,
     keep: vic,
-    step(f) {
+    step(f: number) {
       vic.forEach(m => {
         const s = m.userData.fxSave.s;
         if (kind === 'bolt') m.scale.set(s.x * 0.85, s.y * (1 + 0.9 * ease(f / 60)), s.z * 0.85);
@@ -678,7 +678,7 @@ function fxPlants(e, kind) {
     },
   });
 }
-function fxFrost(e, i) {
+function fxFrost(e: any, i: any) {
   const B = bedBounds();
   for (let k = 0; k < 4; k++)
     burst(V3(R(B.x0, B.x1), B.y + 0.6, R(B.z0, B.z1)), 24, '#dff1ff', {
@@ -695,7 +695,7 @@ function fxStorm() {
   stage.FX.push({
     f: 0,
     dur: 60,
-    step(f) {
+    step(f: number) {
       stage.renderer.toneMappingExposure =
         base * (f < 4 || (f > 14 && f < 18) ? 2.3 : f < 30 ? 1 + 0.3 * (1 - f / 30) : 1);
     },
@@ -705,7 +705,7 @@ function fxStorm() {
   });
 }
 // ---------- aquarium ----------
-function fxEat(e, i) {
+function fxEat(e: any, i: any) {
   const prey = leaving(e.fx.sp, i, 1).filter(grab);
   const pred = meshesOf(e.fx.pred).find(m => m.visible && !m.userData.fxLock);
   if (!prey.length || !pred || !grab(pred)) {
@@ -721,7 +721,7 @@ function fxEat(e, i) {
     f: 0,
     dur: 70,
     keep: [py, pred],
-    step(f, x) {
+    step(f: number, x: any) {
       const tgt = py.position;
       if (f <= 32) {
         const k = ease(f / 32),
@@ -749,7 +749,7 @@ function fxEat(e, i) {
     },
   });
 }
-function fxSchool(e, kind) {
+function fxSchool(e: any, kind: string) {
   callout(e);
   hold(kind === 'power' ? 1400 : 700);
   const lamp = stage.hood && stage.hood.userData.lamp;
@@ -757,7 +757,7 @@ function fxSchool(e, kind) {
   stage.FX.push({
     f: 0,
     dur: kind === 'power' ? 240 : 150,
-    step(f) {
+    step(f: number) {
       if (kind === 'power' && lamp) {
         lamp.intensity = f < 30 && f % 6 < 3 ? 1.4 : 0;
       }
@@ -806,7 +806,7 @@ function fxSchool(e, kind) {
     end() {},
   });
 }
-export function spawnFx(e, i) {
+export function spawnFx(e: any, i: number) {
   const k = e.fx && e.fx.fx;
   try {
     if (!k) return callout(e);
@@ -846,8 +846,8 @@ export function fxTick() {
   newEvents().forEach(([e, i]) => spawnFx(e, i));
 }
 export function fxKeep() {
-  stage.FX.forEach(x => {
-    (x.keep || []).forEach(m => {
+  stage.FX.forEach((x: any) => {
+    (x.keep || []).forEach((m: any) => {
       m.visible = true;
     });
     if (x.keep && x.step) x.step(x.f, x);
@@ -856,9 +856,9 @@ export function fxKeep() {
 }
 export function stepFx() {
   if (!stage.FX.length) return;
-  const done = [],
+  const done: any[] = [],
     now = performance.now();
-  stage.FX.forEach(x => {
+  stage.FX.forEach((x: any) => {
     if (x.t0 === undefined) x.t0 = now;
     x.f = (now - x.t0) * 0.06;
     if (x.step) x.step(x.f, x);

@@ -53,14 +53,14 @@ export function init() {
   stage.target = V3(0, 1.5, 0);
   new ResizeObserver(() => resize()).observe(box);
   resize();
-  let drag = null;
-  box.addEventListener('pointerdown', e => {
+  let drag: any = null;
+  box.addEventListener('pointerdown', (e: any) => {
     if (e.target.closest('button,.hud,.scene-labels')) return;
     drag = { x: e.clientX, y: e.clientY };
     box.setPointerCapture(e.pointerId);
     box.style.cursor = 'grabbing';
   });
-  box.addEventListener('pointermove', e => {
+  box.addEventListener('pointermove', (e: any) => {
     if (!drag) return;
     stage.theta -= (e.clientX - drag.x) * 0.008;
     stage.phi = clamp(stage.phi - (e.clientY - drag.y) * 0.006, 0.2, 1.5);
@@ -73,7 +73,7 @@ export function init() {
   });
   box.addEventListener(
     'wheel',
-    e => {
+    (e: any) => {
       e.preventDefault();
       stage.dist = clamp(stage.dist + e.deltaY * 0.02, 5, 60);
       render();
@@ -133,9 +133,9 @@ let builtSig = '',
 const sceneSig = () =>
   stage.mode +
   '|' +
-  JSON.stringify(state.cond[stage.mode]) +
+  JSON.stringify((state.cond as any)[stage.mode]) +
   '|' +
-  JSON.stringify(state.stock[stage.mode]) +
+  JSON.stringify((state.stock as any)[stage.mode]) +
   (stage.mode === 'aquarium' ? '|' + JSON.stringify(state.plants.aquarium) : '');
 const sizeSig = () =>
   stage.mode +
@@ -145,7 +145,7 @@ const sizeSig = () =>
     : stage.mode === 'garden'
       ? state.cond.garden.area
       : state.cond.pasture.area);
-export function setMode(m) {
+export function setMode(m: any) {
   stage.mode = m;
   if (!stage.scene) return;
   clear();

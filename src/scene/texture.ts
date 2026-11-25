@@ -2,7 +2,7 @@ import * as THREE from 'three';
 
 import { GEO, stage } from './stage';
 
-export function canvasTex(w, h, draw, repeat) {
+export function canvasTex(w: number, h: number, draw: any, repeat?: any) {
   const c = document.createElement('canvas');
   c.width = w;
   c.height = h;
@@ -16,7 +16,7 @@ export function canvasTex(w, h, draw, repeat) {
   }
   return t;
 }
-export const noise = (x, w, h, colors, n, r) => {
+export const noise = (x: any, w: number, h: number, colors: any, n: number, r: number) => {
   for (let i = 0; i < n; i++) {
     x.fillStyle = colors[Math.floor(stage.rng() * colors.length)];
     x.globalAlpha = 0.25 + stage.rng() * 0.5;
@@ -28,15 +28,15 @@ export const noise = (x, w, h, colors, n, r) => {
 };
 
 // ---------- shared outdoor environment: ground, horizon, trees, loose grass ----------
-export const lowNoise = (x, z) =>
+export const lowNoise = (x: any, z: number) =>
   Math.sin(x * 0.11 + 1.3) * Math.cos(z * 0.13 - 0.7) +
   0.6 * Math.sin(x * 0.27 - z * 0.21 + 2.1) +
   0.35 * Math.cos(x * 0.53 + z * 0.47);
-export function grassTexture(repeat) {
+export function grassTexture(repeat: any) {
   return canvasTex(
     512,
     512,
-    (x, W, H) => {
+    (x: any, W: number, H: number) => {
       x.fillStyle = '#d0d0d0';
       x.fillRect(0, 0, W, H);
       noise(x, W, H, ['#b4b4b4', '#e2e2e2', '#c2c2c2', '#ececec', '#d8d8d8'], 2400, 4);
@@ -64,7 +64,7 @@ export function grassTexture(repeat) {
     [repeat, repeat],
   );
 }
-export const blobGeo = k =>
+export const blobGeo = (k: any) =>
   GEO['blob' + k] ||
   (GEO['blob' + k] = (() => {
     const g = new THREE.SphereGeometry(1, 18, 13);
@@ -86,8 +86,8 @@ export const blobGeo = k =>
     return g;
   })());
 // soft rim light: hides and fleeces catch light at their silhouette edges
-export function rimMat(m, k) {
-  m.onBeforeCompile = sh => {
+export function rimMat(m: any, k: any) {
+  m.onBeforeCompile = (sh: any) => {
     sh.fragmentShader = sh.fragmentShader.replace(
       '#include <emissivemap_fragment>',
       `#include <emissivemap_fragment>
@@ -97,11 +97,11 @@ export function rimMat(m, k) {
   m.customProgramCacheKey = () => 'rim' + k;
   return m;
 }
-let shadowTex = null;
-export function contactShadow(l, w) {
+let shadowTex: any = null;
+export function contactShadow(l: any, w: any) {
   shadowTex =
     shadowTex ||
-    canvasTex(64, 64, (x, W, H) => {
+    canvasTex(64, 64, (x: any, W: number, H: number) => {
       const g = x.createRadialGradient(W / 2, H / 2, 0, W / 2, H / 2, W / 2);
       g.addColorStop(0, 'rgba(0,0,0,0.55)');
       g.addColorStop(0.6, 'rgba(0,0,0,0.25)');

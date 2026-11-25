@@ -10,22 +10,22 @@ import { state } from '../ui/state';
 
 // ====================== NOTABLE EVENTS ======================
 // Engine events carry an fx tag. When playback reaches one, the scene acts it out (a predator runs in and carries one off, a hawk stoops, the dead lie down and sink away, births grow in, sold stock walks off, rabbits and deer nibble, fish gulp and float belly-up) and a callout names it. Playback holds briefly so the moment can be seen.
-let callBox = null;
-export const ease = k => {
+let callBox: any = null;
+export const ease = (k: any) => {
   k = clamp(k, 0, 1);
   return k * k * (3 - 2 * k);
 };
-export const face = (g, dx, dz) => {
+export const face = (g: any, dx: number, dz: number) => {
   if (Math.abs(dx) + Math.abs(dz) > 1e-5) g.rotation.y = Math.atan2(-dz, dx);
 };
-export const stride = (g, ph, amp) => {
-  (g.userData.legs || []).forEach((leg, i) => {
+export const stride = (g: any, ph: number, amp: number) => {
+  (g.userData.legs || []).forEach((leg: any, i: number) => {
     leg.rotation.z = Math.sin(ph + (i === 0 || i === 3 ? 0 : Math.PI)) * amp;
   });
 };
 const fxDot = () =>
   GEO.fxDot ||
-  (GEO.fxDot = canvasTex(32, 32, (x, W, H) => {
+  (GEO.fxDot = canvasTex(32, 32, (x: any, W: number, H: number) => {
     const gr = x.createRadialGradient(W / 2, H / 2, 0, W / 2, H / 2, W / 2);
     gr.addColorStop(0, 'rgba(255,255,255,1)');
     gr.addColorStop(0.6, 'rgba(255,255,255,0.6)');
@@ -33,7 +33,7 @@ const fxDot = () =>
     x.fillStyle = gr;
     x.fillRect(0, 0, W, H);
   }));
-export function grab(m) {
+export function grab(m: any) {
   const u = m.userData;
   if (u.fxLock) return false;
   u.fxLock = true;
@@ -41,7 +41,7 @@ export function grab(m) {
   m.rotation.order = 'YXZ';
   return true;
 }
-export function letGo(m, gone, keepPos) {
+export function letGo(m: any, gone?: any, keepPos?: any) {
   const u = m.userData;
   if (!u.fxSave) return;
   if (!keepPos) m.position.copy(u.fxSave.p);
@@ -51,14 +51,14 @@ export function letGo(m, gone, keepPos) {
   u.fxLock = false;
   if (gone) m.visible = false;
 }
-export function burst(pos, n, color, o = {}) {
+export function burst(pos: any, n: number, color: string, o: any = {}) {
   const spread = o.spread ?? 0.6,
     up = o.up ?? 0.5,
     grav = o.g ?? -0.0025,
     life = o.life ?? 70;
   const p = new Float32Array(n * 3),
-    p0 = [],
-    v = [];
+    p0: any[] = [],
+    v: any[] = [];
   for (let i = 0; i < n; i++) {
     p0.push([pos.x + R(-0.05, 0.05), pos.y, pos.z + R(-0.05, 0.05)]);
     p.set(p0[i], i * 3);
@@ -80,7 +80,7 @@ export function burst(pos, n, color, o = {}) {
   stage.FX.push({
     f: 0,
     dur: life,
-    step(f) {
+    step(f: number) {
       const a = geo.attributes.position,
         dr = (1 - Math.pow(0.97, f)) / 0.03;
       for (let i = 0; i < n; i++)
@@ -100,7 +100,7 @@ export function burst(pos, n, color, o = {}) {
     },
   });
 }
-const CALL_DOT = {
+const CALL_DOT: Record<string, any> = {
   death: 'critical',
   bad: 'serious',
   eaten: 'serious',
@@ -109,7 +109,7 @@ const CALL_DOT = {
   birth: 'good',
   info: '',
 };
-export function callout(e, anchor, lift) {
+export function callout(e: any, anchor?: any, lift?: any) {
   if (!callBox) {
     callBox = el('div', { class: 'fx-calls' });
     box.append(callBox);
@@ -122,8 +122,8 @@ export function callout(e, anchor, lift) {
     txt,
   );
   callBox.append(d);
-  const calls = stage.FX.filter(x => x.call);
-  calls.slice(0, Math.max(0, calls.length - 3)).forEach(x => {
+  const calls = stage.FX.filter((x: any) => x.call);
+  calls.slice(0, Math.max(0, calls.length - 3)).forEach((x: any) => {
     x.t0 = -1e9;
   });
   const free = !anchor;
@@ -131,10 +131,10 @@ export function callout(e, anchor, lift) {
     call: true,
     f: 0,
     dur: 260,
-    step(f) {
+    step(f: number) {
       d.style.opacity = String(Math.min(1, f / 12, (260 - f) / 40));
       if (free) {
-        const k = stage.FX.filter(x => x.call && !x.anchor).indexOf(this);
+        const k = stage.FX.filter((x: any) => x.call && !x.anchor).indexOf(this);
         d.style.left = '50%';
         d.style.top = 12 + Math.max(0, k) * 30 + 'px';
         d.style.transform = 'translate(-50%,0)';
@@ -149,7 +149,7 @@ export function callout(e, anchor, lift) {
       }
       const W = box.clientWidth,
         H = box.clientHeight,
-        k = stage.FX.filter(x => x.call && x.anchor).indexOf(this);
+        k = stage.FX.filter((x: any) => x.call && x.anchor).indexOf(this);
       const hw = d.offsetWidth / 2 + 8;
       d.style.left = clamp(((v.x + 1) / 2) * W, hw, Math.max(hw, W - hw)) + 'px';
       d.style.top = clamp(((1 - v.y) / 2) * H - Math.max(0, k) * 30, 40, H - 30) + 'px';
@@ -161,7 +161,7 @@ export function callout(e, anchor, lift) {
   });
 }
 export function fxReset() {
-  stage.FX.forEach(x => {
+  stage.FX.forEach((x: any) => {
     try {
       x.end && x.end();
     } catch (err) {}
@@ -170,11 +170,11 @@ export function fxReset() {
   stage.holdUntil = 0;
   if (callBox) callBox.replaceChildren();
 }
-export function hold(ms) {
+export function hold(ms: number) {
   const k = Math.max(1, SPEED_MULT[state.speed] || 1);
   stage.holdUntil = Math.max(stage.holdUntil, performance.now() + ms / k);
 }
-const capFor = id =>
+const capFor = (id: any) =>
   stage.mode === 'pasture'
     ? PA[id].au >= 1
       ? 8
@@ -188,18 +188,18 @@ const capFor = id =>
         : GP[id].area >= 0.3
           ? 10
           : 18;
-const aliveAt = (id, i) => {
-  const S = state.result.series,
+const aliveAt = (id: any, i: number) => {
+  const S = state.result!.series,
     a = stage.mode === 'aquarium' ? S.pop[id] : S.alive[id];
-  if (i < 0) return (state.stock[stage.mode] || {})[id] || (a ? a[0] : 0);
+  if (i < 0) return ((state.stock as any)[stage.mode] || {})[id] || (a ? a[0] : 0);
   return a ? a[Math.min(i, a.length - 1)] : 0;
 };
-export const meshesOf = id =>
+export const meshesOf = (id: string) =>
   (stage.mode === 'garden' ? plantMeshes : fish).filter(
     m => m.userData.id === id && !m.userData.isTufts,
   );
 /* the meshes that leave (or arrive) between two steps, the same ones the count-based visibility hides (or shows) */
-export function leaving(id, i, max) {
+export function leaving(id: any, i: number, max: number) {
   const c = capFor(id),
     o = Math.min(aliveAt(id, i - (stage.mode === 'aquarium' ? 7 : 1)), c),
     nw = Math.min(aliveAt(id, i), c);
@@ -208,7 +208,7 @@ export function leaving(id, i, max) {
     .sort((a, b) => a.userData.i - b.userData.i)
     .slice(0, max || 3);
 }
-export function arriving(id, i, max) {
+export function arriving(id: any, i: number, max: number) {
   const c = capFor(id),
     o = Math.min(aliveAt(id, i - (stage.mode === 'aquarium' ? 7 : 1)), c),
     nw = Math.min(aliveAt(id, i), c);
@@ -216,13 +216,13 @@ export function arriving(id, i, max) {
     .filter(m => m.userData.i >= o && m.userData.i < nw)
     .slice(0, max || 6);
 }
-export const lieDown = (m, k, side) => {
+export const lieDown = (m: any, k: number, side?: any) => {
   m.rotation.x = (side || 1) * 1.45 * k;
   m.position.y = (m.userData.fxSave ? m.userData.fxSave.p.y : 0) + 0.12 * m.scale.y * k;
 };
-let evRes = null;
+let evRes: any = null;
 export function newEvents() {
-  const res = state.result,
+  const res: any = state.result,
     t = state.t;
   if (!res) {
     stage.evT = -1;
@@ -243,10 +243,10 @@ export function newEvents() {
   }
   const S = res.series,
     aq = res.mode === 'aquarium',
-    out = [];
+    out: any[] = [];
   for (let i = stage.evT + 1; i <= t; i++) {
     const key = aq ? S.day[i] : S.week[i];
-    res.events.forEach(e => {
+    res.events.forEach((e: any) => {
       if ((aq ? e.day : e.week - 1) === key) out.push([e, i]);
     });
   }

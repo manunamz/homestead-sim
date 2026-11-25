@@ -13,7 +13,7 @@ import { colorFor, state } from '../ui/state';
 // ====================== UPDATE ======================
 export function update() {
   if (!stage.scene) return;
-  const res = state.result,
+  const res: any = state.result,
     t = state.t;
   if (!res) {
     render();
@@ -56,7 +56,7 @@ export function update() {
     if (stage.particles.caustics)
       stage.particles.caustics.material.opacity = light > 0 ? 0.1 + lk * 0.22 : 0;
     if (stage.particles.shafts)
-      stage.particles.shafts.forEach(sh => (sh.userData.base = light > 0 ? 0.03 + lk * 0.07 : 0));
+      stage.particles.shafts.forEach((sh: any) => (sh.userData.base = light > 0 ? 0.03 + lk * 0.07 : 0));
     if (stage.hood) stage.hood.userData.strip.material.color.setScalar(light > 0 ? 1 : 0.15);
     plantMeshes.forEach(g => {
       const B = S.plantB[g.userData.id] ? S.plantB[g.userData.id][t] : 0.3;
@@ -68,14 +68,14 @@ export function update() {
         m.color = col('#ffffff').lerp(col('#a08a50'), B < 0.15 ? 0.7 : 0);
       }
     });
-    const counts = {};
+    const counts: Record<string, any> = {};
     fish.forEach(f => {
       const id = f.userData.id;
       const alive = S.pop[id] ? S.pop[id][t] : 0;
       counts[id] = alive;
       f.visible = f.userData.i < Math.min(alive, 24);
       const h = S.health[id] ? S.health[id][t] : 1;
-      f.traverse(m => {
+      f.traverse((m: any) => {
         if (m.material && m.material.color) {
           if (!m.userData.base) m.userData.base = m.material.color.clone();
           m.material.color.copy(m.userData.base).lerp(col('#7a7a7a'), (1 - h) * 0.7);
@@ -113,10 +113,10 @@ export function update() {
     paintSky();
     applySeason(seasonAt(S, t));
     const P = S.pollinators[t];
-    stage.bees.forEach((b, i) => (b.visible = i < Math.round((P / 100) * 14)));
+    stage.bees.forEach((b: any, i: number) => (b.visible = i < Math.round((P / 100) * 14)));
     stage.particles.aphids.visible = S.aphids[t] > 30;
-    stage.clouds.forEach(cl => (cl.material.opacity = rain > 15 ? 0.95 : 0.75));
-    const counts = {};
+    stage.clouds.forEach((cl: any) => (cl.material.opacity = rain > 15 ? 0.95 : 0.75));
+    const counts: Record<string, any> = {};
     plantMeshes.forEach(g => {
       const id = g.userData.id;
       const B = S.biomass[id] ? S.biomass[id][t] : 0.1,
@@ -131,7 +131,7 @@ export function update() {
         g.userData.k * (0.08 + B * 0.92),
       );
       g.rotation.z = (1 - H) * 0.12;
-      const pl = res.plants.find(p => p.sp.id === id);
+      const pl = res.plants.find((p: any) => p.sp.id === id);
       if (g.userData.fruit) g.userData.fruit.visible = B > 0.6 && pl && pl.Y > 0;
       if (g.userData.flower) g.userData.flower.visible = B > 0.5;
     });

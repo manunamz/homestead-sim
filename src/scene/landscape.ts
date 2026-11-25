@@ -8,7 +8,7 @@ import { clamp } from '../sim/util';
 import { state } from '../ui/state';
 
 // a big ground sheet: flat in the working area, rising into gentle hills beyond it, with patchy colour so it never reads as one flat green
-export function makeGround(size, flatR, repeat) {
+export function makeGround(size: any, flatR: number, repeat: number) {
   const seg = 110;
   const g = new THREE.PlaneGeometry(size, size, seg, seg);
   g.rotateX(-Math.PI / 2);
@@ -49,9 +49,9 @@ export function makeGround(size, flatR, repeat) {
   return m;
 }
 // a broadleaf tree: tapered trunk, a few limbs and a crown of lumpy foliage clusters, darker underneath
-export function makeTree(h, tint = 0) {
-  const parts = [];
-  const push = (geo, c, m) => parts.push({ geo, color: c, m });
+export function makeTree(h: number, tint = 0) {
+  const parts: any[] = [];
+  const push = (geo: any, c: string, m: any) => parts.push({ geo, color: c, m });
   const bark = ['#4a3626', '#55402c', '#3f2f22'][tint % 3];
   const greens = [
     ['#2f5a26', '#3d6e2f', '#4a7d36', '#567f3a'],
@@ -113,7 +113,7 @@ export function makeTree(h, tint = 0) {
   return g;
 }
 // distant tree line and hills on a ring, softened by fog
-export function makeHorizon(R0) {
+export function makeHorizon(R0: number) {
   const parts = [];
   for (let i = 0; i < 70; i++) {
     const a = (i / 70) * 6.28 + R(-0.04, 0.04),
@@ -145,7 +145,7 @@ export function makeHorizon(R0) {
 }
 // loose grass blades as one instanced mesh, scattered in a ring that avoids the working area
 // dense grass for one paddock: one instanced mesh whose height and colour follow that paddock's grass mass
-export function cellGrass(x0, x1, z0, z1, n) {
+export function cellGrass(x0: number, x1: number, z0: number, z1: number, n: number) {
   const g = leaf(0.11, 0.014, 0.35, 0.25, 4, 0);
   const im = new THREE.InstancedMesh(
     g,
@@ -170,7 +170,7 @@ export function cellGrass(x0, x1, z0, z1, n) {
   im.receiveShadow = true;
   return im;
 }
-export function grassBlades(n, inner, outer, avoid) {
+export function grassBlades(n: number, inner: number, outer: number, avoid: any) {
   const g = leaf(0.22, 0.025, 0.35, 0.2, 4, 0);
   const im = new THREE.InstancedMesh(
     g,
@@ -204,7 +204,7 @@ export function grassBlades(n, inner, outer, avoid) {
   return im;
 }
 // ---------- seasons in the view: leaves, grass colour, frost, snow and the height of the sun, all read off the run's weather ----------
-export function snowPoints(span) {
+export function snowPoints(span: number) {
   const n = 700,
     pos = new Float32Array(n * 3);
   for (let i = 0; i < n; i++) {
@@ -214,7 +214,7 @@ export function snowPoints(span) {
   }
   const g = new THREE.BufferGeometry();
   g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
-  const flake = canvasTex(32, 32, (x, W, H) => {
+  const flake = canvasTex(32, 32, (x: any, W: number, H: number) => {
     const gr = x.createRadialGradient(W / 2, H / 2, 0, W / 2, H / 2, W / 2);
     gr.addColorStop(0, 'rgba(255,255,255,1)');
     gr.addColorStop(0.5, 'rgba(255,255,255,0.7)');
@@ -240,8 +240,8 @@ export function snowPoints(span) {
 export function paintSky() {
   if (!stage.sky) return;
   const dark = isDark();
-  const T = state.result && state.result.series.temp ? state.result.series.temp[state.t] : 18;
-  const rain = state.result && state.result.series.rain ? state.result.series.rain[state.t] : 0;
+  const T = state.result && (state.result as any).series.temp ? (state.result as any).series.temp[state.t] : 18;
+  const rain = state.result && (state.result as any).series.rain ? (state.result as any).series.rain[state.t] : 0;
   const top = col(
       dark ? '#15283a' : rain > 15 ? '#8aa0b4' : T > 28 ? '#4a8fd8' : T < 4 ? '#8fa6bc' : '#4f9be6',
     ),

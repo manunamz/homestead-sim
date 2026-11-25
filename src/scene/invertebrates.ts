@@ -5,14 +5,14 @@ import { leaf, merge, unit, vmat } from './geometry';
 import { M } from './stage';
 import { canvasTex, noise } from './texture';
 
-const SHRIMP_LOOK = {
+const SHRIMP_LOOK: Record<string, any> = {
   cherry: { c: '#e0263a' },
   amano: { c: '#bdb59b', alpha: 0.8 },
   ghost: { c: '#d8d8c8', alpha: 0.55 },
   bamboo: { c: '#a06a4a', fans: true },
   crs: { c: '#e02a2a', band: '#f4f4f4' },
 };
-export function makeShrimp(sp, s) {
+export function makeShrimp(sp: any, s: number) {
   const g = new THREE.Group();
   const parts = [];
   const lk = SHRIMP_LOOK[sp.id] || { c: '#c8c0a8' };
@@ -72,7 +72,7 @@ export function makeShrimp(sp, s) {
   g.userData.baseScale = s;
   return g;
 }
-export function makeCrayfish(sp, s) {
+export function makeCrayfish(sp: any, s: number) {
   const g = new THREE.Group();
   const parts = [];
   const c = sp.id === 'bluecray' ? '#2a5ad8' : '#f08a2a';
@@ -119,7 +119,7 @@ export function makeCrayfish(sp, s) {
   g.userData.baseScale = s;
   return g;
 }
-export function makeAxolotl(sp, s) {
+export function makeAxolotl(sp: any, s: number) {
   const g = new THREE.Group();
   const parts = [];
   const c = '#f2c4c4';
@@ -156,7 +156,7 @@ export function makeAxolotl(sp, s) {
   g.userData.baseScale = s;
   return g;
 }
-export function makeFrog(sp, s) {
+export function makeFrog(sp: any, s: number) {
   const g = new THREE.Group();
   const parts = [];
   const c = '#6a8a4a';
@@ -181,7 +181,7 @@ export function makeFrog(sp, s) {
   g.userData.baseScale = s;
   return g;
 }
-const SNAIL_LOOK = {
+const SNAIL_LOOK: Record<string, any> = {
   nerite: { c: '#e8c04a', stripes: true },
   bladder: { c: '#b89a6a', alpha: 0.85 },
   mystery: { c: '#e0b040', sc: 1.5 },
@@ -190,11 +190,11 @@ const SNAIL_LOOK = {
   assassin: { c: '#e0c040', stripes: true },
   rabbitsnail: { c: '#3a2a1a', cone: true, sc: 1.6 },
 };
-export function makeSnail(sp, s) {
+export function makeSnail(sp: any, s: number) {
   const g = new THREE.Group();
   const lk = SNAIL_LOOK[sp.id] || { c: '#b89a6a' };
   const nerite = !!lk.stripes;
-  const tex = canvasTex(128, 64, (x, w, h) => {
+  const tex = canvasTex(128, 64, (x: any, w: any, h: any) => {
     x.fillStyle = lk.c;
     x.fillRect(0, 0, w, h);
     if (nerite) {

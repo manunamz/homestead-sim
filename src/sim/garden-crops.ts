@@ -1,6 +1,7 @@
+import type { GardenPlant, PestTaste } from './types';
 // ===================== SIM ENGINE (pure, no DOM) =====================
 // Fruit set: [coldest night, hottest day, hottest night] in °C outside which flowers drop or pollen fails (extension guidance).
-export const FRUITSET = {
+export const FRUITSET: Record<string, number[]> = {
   tomato: [13, 32, 22],
   pepper: [15, 32, 24],
   eggplant: [16, 35, 26],
@@ -15,8 +16,8 @@ export const FRUITSET = {
   corn: [10, 35, 26],
 };
 // Soil temperature (°C) a crop needs to germinate or root in; cool crops 5, most tender crops 12-16.
-export const GERM = sp =>
-  ({
+export const GERM = (sp: GardenPlant): number =>
+  (({
     pea: 5,
     lettuce: 4,
     spinach: 4,
@@ -39,7 +40,7 @@ export const GERM = sp =>
     pepper: 16,
     eggplant: 18,
     basil: 16,
-  })[sp.id] || (sp.frost < 0 ? 6 : 12);
+  }) as Record<string, number>)[sp.id] || (sp.frost < 0 ? 6 : 12);
 export const DIRECT_SOWN = [
   'bean',
   'bushbean',
@@ -58,7 +59,7 @@ export const DIRECT_SOWN = [
   'spinach',
 ];
 // Extra pest appetites: caterpillars (cabbage white, hornworm), flea beetles (seedlings), browsing by rabbits and deer
-export const PEST2 = sp => {
+export const PEST2 = (sp: GardenPlant): PestTaste => {
   const o = {
     cat:
       sp.fam === 'brassica' ? 0.9 : sp.id === 'tomato' ? 0.4 : sp.fam === 'nightshade' ? 0.2 : 0.05,

@@ -5,7 +5,7 @@ import { clamp } from '../sim/util';
 
 // ---------- living-diorama finish ----------
 // The scene renders into a target with a depth texture, then two full-screen passes: (1) ambient occlusion from depth and a per-mode colour grade, (2) miniature depth of field focused on the orbit target, FXAA, vignette and fine grain
-const POST_LOOK = {
+const POST_LOOK: Record<string, any> = {
   garden: {
     lift: [0.012, 0.008, 0],
     gain: [1.04, 1.0, 0.93],
@@ -44,7 +44,7 @@ export function makePost() {
     !stage.renderer.extensions.get('WEBGL_depth_texture')
   )
     return null;
-  const rt = depth => {
+  const rt = (depth: boolean) => {
     const t = new THREE.WebGLRenderTarget(1, 1, {
       minFilter: THREE.LinearFilter,
       magFilter: THREE.LinearFilter,

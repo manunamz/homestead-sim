@@ -8,18 +8,18 @@ import { renderTiles } from './tiles';
 
 function renderNotes() {
   const box = $('#notes');
-  box.replaceChildren(...MD().notes.map(([h, b]) => el('p', {}, el('b', { text: h + '. ' }), b)));
+  box.replaceChildren(...MD().notes.map(([h, b]: any) => el('p', {}, el('b', { text: h + '. ' }), b)));
 }
 
 // ---------- mode switching ----------
-export function setMode(mode) {
+export function setMode(mode: string) {
   stopPlayback();
   state.mode = mode;
   state.result = null;
   document.documentElement.setAttribute('data-mode', mode);
   document
     .querySelectorAll('.modes button')
-    .forEach(b => b.setAttribute('aria-pressed', String(b.dataset.mode === mode)));
+    .forEach((b: any) => b.setAttribute('aria-pressed', String(b.dataset.mode === mode)));
   if (location.hash !== '#' + mode) history.replaceState(null, '', '#' + mode);
   $('#weeks').max = MAX_WEEKS[mode];
   $('#weeks').value = state.weeks[mode];

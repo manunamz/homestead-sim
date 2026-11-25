@@ -9,7 +9,7 @@ import { MD, cur, isAq, isPa, speciesOf, state } from './state';
 export function snapshot() {
   const r = state.result,
     L = state.ledger,
-    m = r.metrics;
+    m = r!.metrics;
   return {
     mode: state.mode,
     cond: { ...cur() },
@@ -41,12 +41,12 @@ export function renderCompare() {
   }
   const B = snapshot();
   box.hidden = false;
-  const show = (v, u) => (u === '$' ? money(v) : fmt(v, 0) + u);
-  const nm = id => (speciesOf(id) || {}).name || id;
+  const show = (v: number, u: string) => (u === '$' ? money(v) : fmt(v, 0) + u);
+  const nm = (id: string) => (speciesOf(id) || {}).name || id;
   const defs = MD().conditions,
-    lab = (d, v) =>
+    lab = (d: any, v: any) =>
       d.opts
-        ? (d.opts.find(o => o[0] === v) || [])[1] || v
+        ? (d.opts.find((o: any) => o[0] === v) || [])[1] || v
         : d.type === 'toggle'
           ? v
             ? 'on'
@@ -54,14 +54,14 @@ export function renderCompare() {
           : fmtCond(d, v);
   const diff = [
     ...defs
-      .filter(d => A.cond[d.id] !== B.cond[d.id])
-      .map(d => [d.label, lab(d, A.cond[d.id]), lab(d, B.cond[d.id])]),
+      .filter((d: any) => A.cond[d.id] !== B.cond[d.id])
+      .map((d: any) => [d.label, lab(d, A.cond[d.id]), lab(d, B.cond[d.id])]),
     ...[...new Set([...Object.keys(A.stock), ...Object.keys(B.stock)])]
       .filter(k => (A.stock[k] || 0) !== (B.stock[k] || 0))
       .map(k => [nm(k), String(A.stock[k] || 0), String(B.stock[k] || 0)]),
     ...(A.weeks !== B.weeks ? [['Weeks', String(A.weeks), String(B.weeks)]] : []),
   ];
-  const row = (h, a, b, c) =>
+  const row = (h: string, a: any, b: any, c?: any) =>
     el(
       'tr',
       {},
@@ -93,7 +93,7 @@ export function renderCompare() {
           'tbody',
           {},
           row('Verdict', A.cat[0], B.cat[0]),
-          ...A.rows.map(([l, v, u], i) => {
+          ...A.rows.map(([l, v, u]: any, i: any) => {
             const d = B.rows[i][1] - v;
             return row(
               l,
@@ -111,7 +111,7 @@ export function renderCompare() {
                 ),
               ]
             : []),
-          ...diff.map(d => row(...d)),
+          ...diff.map((d: any) => row(d[0], d[1], d[2])),
         ),
       ),
     ),

@@ -5,14 +5,14 @@ import { $ } from '../ui/dom';
 
 export const box = $('#scene');
 export const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
-export const fish = [],
-  plantMeshes = [],
-  speciesMat = {},
-  trees = [];
+export const fish: any[] = [],
+  plantMeshes: any[] = [],
+  speciesMat: Record<string, any> = {},
+  trees: any[] = [];
 // ---------- small helpers ----------
-export const col = h => new THREE.Color(h).convertSRGBToLinear();
-export const V3 = (x, y, z) => new THREE.Vector3(x, y, z);
-export const M = (x = 0, y = 0, z = 0, rx = 0, ry = 0, rz = 0, sx = 1, sy = sx, sz = sx) => {
+export const col = (h: any): THREE.Color => new THREE.Color(h).convertSRGBToLinear();
+export const V3 = (x?: number, y?: number, z?: number): THREE.Vector3 => new THREE.Vector3(x, y, z);
+export const M = (x: number = 0, y: number = 0, z: number = 0, rx: number = 0, ry: number = 0, rz: number = 0, sx: number = 1, sy: number = sx, sz: number = sx): THREE.Matrix4 => {
   const m = new THREE.Matrix4().makeTranslation(x, y, z);
   m.multiply(new THREE.Matrix4().makeRotationY(ry));
   m.multiply(new THREE.Matrix4().makeRotationX(rx));
@@ -20,8 +20,8 @@ export const M = (x = 0, y = 0, z = 0, rx = 0, ry = 0, rz = 0, sx = 1, sy = sx, 
   m.multiply(new THREE.Matrix4().makeScale(sx, sy, sz));
   return m;
 };
-export const R = (a, b) => a + stage.rng() * (b - a);
-export const GEO = {};
+export const R = (a: number, b: number): number => a + stage.rng() * (b - a);
+export const GEO: Record<string, any> = {};
 // ---------- living materials: shader time shared by every animated material ----------
 export const UT = { value: 0 };
 
@@ -29,7 +29,7 @@ export const UT = { value: 0 };
 
 export const KA = 0.36;
 
-export const stage = {
+export const stage: Record<string, any> = {
   renderer: undefined,
   scene: undefined,
   camera: undefined,

@@ -7,9 +7,9 @@ import { state } from '../ui/state';
 export function animatePasture() {
   stepRats();
   const occ =
-    state.result && state.result.series.occupied ? state.result.series.occupied[state.t] : 0;
+    state.result && (state.result as any).series.occupied ? (state.result as any).series.occupied[state.t] : 0;
   const b = cellBounds(occ);
-  const threat = stage.predatorFigs.find(g => g.visible);
+  const threat = stage.predatorFigs.find((g: any) => g.visible);
   fish.forEach(g => {
     if (!g.visible) return;
     const u = g.userData;
@@ -46,7 +46,7 @@ export function animatePasture() {
       if (u.timer <= 0) {
         u.state = u.state === 'walk' ? (Math.random() < 0.4 ? 'rest' : 'alert') : 'walk';
         u.timer = u.state === 'walk' ? R(120, 300) : R(150, 420);
-        const seen = stage.rats.filter(r => r.visible && !r.userData.fxLock);
+        const seen = stage.rats.filter((r: any) => r.visible && !r.userData.fxLock);
         if (u.state === 'walk' && seen.length) {
           const r = seen[Math.floor(Math.random() * seen.length)];
           u.heading = Math.atan2(-(r.position.z - g.position.z), r.position.x - g.position.x);
@@ -135,7 +135,7 @@ export function animatePasture() {
       const rf = u.restF;
       const PH = [Math.PI * 0.5, Math.PI * 1.5, 0, Math.PI];
       /* four-beat lateral walk: left hind, left fore, right hind, right fore */ u.legs.forEach(
-        (leg, i) => {
+        (leg: any, i: number) => {
           const swing = Math.sin(u.gait + PH[i]) * walkAmp * (1 - rf);
           const lift = moving ? Math.max(0, Math.cos(u.gait + PH[i])) : 0;
           leg.rotation.z = swing + rf * (i < 2 ? 1.5 : -1.5);
@@ -155,7 +155,7 @@ export function animatePasture() {
         u.head.userData.y0 === undefined
           ? (u.head.userData.y0 = u.head.position.y)
           : u.head.userData.y0 - u.legLen * 0.55 * rf;
-      u.legs.forEach(l => (l.visible = true));
+      u.legs.forEach((l: any) => (l.visible = true));
       const target =
         u.state === 'graze' && !moving
           ? -(u.neckAng + 0.55)
@@ -191,7 +191,7 @@ export function animatePasture() {
         Math.sin(tt * 1.26 + ph0) * 0.09 + Math.sin(tt * 6.283 * 1.0 + ph0) * 0.7 * burst;
       u.tail.rotation.z = moving ? Math.sin(u.gait) * 0.1 : 0;
     } else {
-      u.legs.forEach((leg, i) => {
+      u.legs.forEach((leg: any, i: any) => {
         leg.rotation.z = Math.sin(u.gait + (i ? Math.PI : 0)) * walkAmp * 1.4;
       });
       const peck =
@@ -223,11 +223,11 @@ export function animatePasture() {
     }
     a.needsUpdate = true;
   }
-  stage.clouds.forEach(cl => {
+  stage.clouds.forEach((cl: any) => {
     cl.position.x += cl.userData.speed;
     if (cl.position.x > 55) cl.position.x = -55;
   });
-  stage.predatorFigs.forEach((g, c) => {
+  stage.predatorFigs.forEach((g: any, c: number) => {
     if (!g.visible || g.userData.fxLock) return;
     const u = g.userData.pred;
     u.t++;
@@ -257,7 +257,7 @@ export function animatePasture() {
     }
     const ud = g.userData;
     ud.gait = (ud.gait || 0) + (mv * 14) / (ud.legLen || 0.3);
-    ud.legs.forEach((leg, i) => {
+    ud.legs.forEach((leg: any, i: number) => {
       leg.rotation.z =
         Math.sin(ud.gait + (i === 0 || i === 3 ? 0 : Math.PI)) * (mv > 0.004 ? 0.45 : 0.15);
     });

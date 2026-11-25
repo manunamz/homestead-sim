@@ -4,30 +4,30 @@ import { cur, isAq, state } from './state';
 
 // ---------- checklist explainers ----------
 // Each entry returns {why, fix, detail}. `detail` uses the user's own numbers so a failed item says what is wrong here, not in general.
-const ROLE_INFO = {
+const ROLE_INFO: Record<string, any> = {
   // aquarium
-  'Nitrate sink (fast plants)': x => ({
+  'Nitrate sink (fast plants)': (x: any) => ({
     why: `Nitrate is the end of the nitrogen cycle. It only leaves the tank through water changes or plants. Fast growers pull it out as they grow and starve algae of it.`,
     fix: `Add a few fast-growing plants such as hornwort, vallisneria, water wisteria or a floating plant. Anubias and java fern give cover but take up little.`,
   }),
-  'Algae grazer': x => ({
+  'Algae grazer': (x: any) => ({
     why: `Otocinclus, nerite snails, amano shrimp and bristlenose plecos keep glass and leaves clean between your maintenance. They polish; they do not fix the light and nutrient surplus that grows algae.`,
     fix: `Add a grazer that suits your water and tank size.`,
   }),
-  'Clean-up crew': x => ({
+  'Clean-up crew': (x: any) => ({
     why: `Bottom dwellers and invertebrates eat leftover food before it rots into ammonia.`,
     fix: `Add corydoras, shrimp or snails that suit your water.`,
   }),
-  Filtration: x => ({
+  Filtration: (x: any) => ({
     why: `Filter media is where the nitrifying bacteria live. With no filter, ammonia has nowhere to go but the fish.`,
     fix: `Even a sponge filter on an air pump changes everything.`,
   }),
-  'Regular water changes': x => ({
+  'Regular water changes': (x: any) => ({
     detail: `You change ${x.c.wc}% a week.`,
     why: `Water changes are the only way nitrate leaves an unplanted tank, and they replace the minerals that hold pH steady.`,
     fix: `Change at least 15% a week; 25 to 50% is typical.`,
   }),
-  'Stocking within filter capacity': x => {
+  'Stocking within filter capacity': (x: any) => {
     const r = x.m.TB0 / Math.max(x.m.capUnits, 0.5);
     return {
       detail: `Your fish will produce about ${fmt(r, 1)}× the waste this filter and volume can process once they are adult.`,
@@ -35,17 +35,17 @@ const ROLE_INFO = {
       fix: `Stock for the adult sizes: fewer or smaller fish, a bigger tank, or a stronger filter.`,
     };
   },
-  'KH buffer for the pH': x => ({
+  'KH buffer for the pH': (x: any) => ({
     detail: `KH ${x.c.kh} °dKH with ${x.c.wc}% weekly changes${x.m.peak && x.m.peak.ph < 6.2 ? `: the pH fell to ${fmt(x.m.peak.ph, 1)}` : ''}.`,
     why: `Nitrifying bacteria turn ammonia into acid and use up carbonate hardness (KH) as they go. While KH lasts, pH barely moves. When it runs out, pH drops fast, the bacteria stall below about 6.2 and ammonia and nitrite climb.`,
     fix: `Change more water each week, since each change brings KH back up to your tap's level. Or add crushed coral or aragonite to the filter for a steady buffer. Blackwater fish that want a low pH need large changes, not zero KH.`,
   }),
-  'Tap water treated': x => ({
+  'Tap water treated': (x: any) => ({
     detail: `Water goes in untreated, carrying ${x.c.tapTreat}.`,
     why: `Utilities add chlorine or chloramine to kill bacteria in the pipes. In a tank they kill the filter bacteria too, and burn the gills of fish and shrimp. Chlorine gasses off in a day; chloramine does not.`,
     fix: `Add water conditioner (dechlorinator) to every bucket of new water. It costs pennies per change.`,
   }),
-  'Quarantine for new fish': x => ({
+  'Quarantine for new fish': (x: any) => ({
     detail: x.m.ichCarried
       ? `This batch was carrying ich, and it went straight into the display tank.`
       : `This batch went straight into the display tank. It happened to be clean this time.`,
@@ -53,22 +53,22 @@ const ROLE_INFO = {
     fix: `Keep new fish in a bare quarantine tank with a sponge filter for four weeks before they join the others. To treat ich, raise the temperature to 30 °C for ten days (if every species can take it) or use a medication, and keep it up for two cycles after the last spot.`,
   }),
   // garden
-  'Fenced where rabbits or deer visit': x => ({
+  'Fenced where rabbits or deer visit': (x: any) => ({
     detail: `${x.c.wildlife === 'deer' ? 'Deer and rabbits' : 'Rabbits'} come to this garden and the bed has no fence.`,
     why: `A rabbit eats seedlings to the ground in a night; deer strip the tops off beans, chard, lettuce and brassicas. Neither cares how well the soil was prepared.`,
     fix: `Chicken wire about 1 m high and buried 20 cm keeps rabbits out. Deer need 2 m, or a double fence they cannot judge. Turn on Crop protection: Fence.`,
   }),
-  'Sown when the soil is warm enough': x => ({
+  'Sown when the soil is warm enough': (x: any) => ({
     detail: `Everything went in on day one, including crops whose seed rots in cold soil or that die at the first frost.`,
     why: `Seeds germinate on soil temperature, not the calendar. Peas and lettuce sprout at about 5 °C; beans, squash and cucumbers need 16 °C and rot below about 12. Tender transplants die at 0 °C.`,
     fix: `Set Planting plan to By the calendar: hardy crops go in as the soil warms, tender ones after the last frost. A raised bed warms a week or two earlier.`,
   }),
-  'Nitrogen supply': x => ({
+  'Nitrogen supply': (x: any) => ({
     detail: `Hungry crops with no compost: nitrogen will run short by midsummer.`,
     why: `Nitrogen is the nutrient plants use most and rain washes out fastest. Beans and peas fix their own but pass little to neighbours during the season; most of it leaves in the pods you pick.`,
     fix: `Add compost or well-rotted manure, or grow clover as a living mulch. Dig bean and pea plants back in after harvest to feed next year's bed.`,
   }),
-  'Pollinator flowers': x => {
+  'Pollinator flowers': (x: any) => {
     const crops = Object.keys(x.stock)
       .filter(id => GP[id] && GP[id].poll >= 0.5)
       .map(id => GP[id].name);
@@ -78,21 +78,21 @@ const ROLE_INFO = {
       fix: `Plant borage, lavender, clover, sunflowers, zinnias or cosmos near the bee-dependent crops.`,
     };
   },
-  'Predator habitat (umbels, marigold)': x => ({
+  'Predator habitat (umbels, marigold)': (x: any) => ({
     why: `Ladybirds, hoverflies, lacewings and parasitic wasps eat aphids, but the adults need nectar and pollen first. Small open flowers keep them around.`,
     fix: `Add dill, fennel (in its own corner), sweet alyssum, marigold, yarrow or cosmos.`,
   }),
-  'Soil cover (mulch or groundcover)': x => ({
+  'Soil cover (mulch or groundcover)': (x: any) => ({
     why: `Bare soil loses water to evaporation, overheats and grows weeds that take your crops' water and nitrogen.`,
     fix: `Turn on mulch (5 to 7 cm), or grow a groundcover such as clover, squash or sweet alyssum.`,
   }),
-  'No broad-spectrum spray': x => ({
+  'No broad-spectrum spray': (x: any) => ({
     why: `Insecticide kills the bees and the aphid-eating predators along with the aphids. Aphids bounce back within weeks; their predators take months, so the next outbreak is worse.`,
     fix: `Switch pest control to organic (soap and hand-picking) or none.`,
   }),
-  'Bed not overplanted': x => {
+  'Bed not overplanted': (x: any) => {
     const used = Object.entries(x.stock).reduce(
-      (s, [id, n]) => s + (GP[id] ? n * GP[id].area : 0),
+      (s, [id, n]) => s + (GP[id] ? (n as any) * GP[id].area : 0),
       0,
     );
     return {
@@ -102,11 +102,11 @@ const ROLE_INFO = {
     };
   },
   // pasture
-  'Guardian for vulnerable stock': x => ({
+  'Guardian for vulnerable stock': (x: any) => ({
     why: `Sheep, goats, alpacas and poultry cannot defend themselves against coyotes and dogs. Fences slow predators down; guardian animals stop them.`,
     fix: `Add a livestock guardian dog (two against wolves or cougars), or for a small flock facing the odd coyote, a single donkey, mule or gelded llama. Those deter lone canids, not packs or big cats.`,
   }),
-  'Fencing suits the stock': x => {
+  'Fencing suits the stock': (x: any) => {
     const esc = Object.keys(x.stock)
       .filter(id => PA[id] && (PA[id].tags.includes('escapes') || PA[id].tags.includes('rooter')))
       .map(id => PA[id].name);
@@ -121,7 +121,7 @@ const ROLE_INFO = {
       fix: `Use electric or predator-proof fencing.`,
     };
   },
-  'Shelter and coop': x => ({
+  'Shelter and coop': (x: any) => ({
     detail:
       x.c.shelter === 'none'
         ? `There is no shelter.`
@@ -133,7 +133,7 @@ const ROLE_INFO = {
     why: `Poultry need a locked coop at night. Pigs, alpacas and rabbits need shade in heat, and goats need cover from rain.`,
     fix: `Build a barn and coop, and if you rotate, a lane so every paddock reaches it.`,
   }),
-  'Water reachable from every paddock': x => ({
+  'Water reachable from every paddock': (x: any) => ({
     detail:
       x.c.water === 'none'
         ? `There is no water at all.`
@@ -141,15 +141,15 @@ const ROLE_INFO = {
     why: `A cow drinks 30 to 80 litres a day and more in heat; sheep and goats several litres each. Animals without water stop eating within a day and go downhill fast.`,
     fix: `Set the paddock layout to a lane to shelter and water, or a trough in each paddock.`,
   }),
-  'Stocking within capacity': x => {
-    const au = Object.entries(x.stock).reduce((s, [id, n]) => s + (PA[id] ? n * PA[id].au : 0), 0);
+  'Stocking within capacity': (x: any) => {
+    const au = Object.entries(x.stock).reduce((s, [id, n]) => s + (PA[id] ? (n as any) * PA[id].au : 0), 0);
     return {
       detail: `${fmt(au, 1)} animal units on ${x.c.area} ha is ${fmt(x.m.stockingRatio, 1)}× what this pasture can carry.`,
       why: `An animal unit is one cow; about five ewes make one. Good temperate pasture carries roughly two per hectare, dry country far less. Overstock and the grass is eaten to the roots, grows back slowly, and the worm load climbs.`,
       fix: `Fewer animals, more land, or plan on buying hay.`,
     };
   },
-  'Paddocks rested (rotation)': x => {
+  'Paddocks rested (rotation)': (x: any) => {
     const rest = (x.m.paddocks - 1) * x.m.stay;
     return {
       detail:
@@ -160,7 +160,7 @@ const ROLE_INFO = {
       fix: `Use more paddocks or longer stays so each rests at least 21 days: rest = (paddocks − 1) × days per paddock.`,
     };
   },
-  'Parasite cycle broken': x => {
+  'Parasite cycle broken': (x: any) => {
     const rest = (x.m.paddocks - 1) * x.m.stay;
     return {
       detail:
@@ -171,26 +171,26 @@ const ROLE_INFO = {
       fix: `Rest each paddock at least four weeks (longer in cool, damp climates, where larvae can survive for months), or graze adult cattle or horses with or after the flock.`,
     };
   },
-  'Companionship met': x => {
+  'Companionship met': (x: any) => {
     const lonely = x.res.groups
       .filter(
-        g =>
+        (g: any) =>
           g.n0 < g.sp.social &&
           !(
             g.sp.tags.includes('camelid') &&
-            x.res.groups.filter(o => o.sp.tags.includes('camelid')).reduce((s, o) => s + o.n0, 0) >=
+            x.res.groups.filter((o: any) => o.sp.tags.includes('camelid')).reduce((s: any, o: any) => s + o.n0, 0) >=
               2
           ) &&
-          !(g.sp.id === 'horse' && x.res.groups.some(o => o !== g && o.sp.tags.includes('equine'))),
+          !(g.sp.id === 'horse' && x.res.groups.some((o: any) => o !== g && o.sp.tags.includes('equine'))),
       )
-      .map(g => `${g.n0} ${g.sp.name.toLowerCase()} (needs ${g.sp.social}+)`);
+      .map((g: any) => `${g.n0} ${g.sp.name.toLowerCase()} (needs ${g.sp.social}+)`);
     return {
       detail: lonely.length ? `Too few: ${lonely.join(', ')}.` : '',
       why: `Horses, cattle, sheep, goats, alpacas and poultry are herd or flock animals. A lone one paces, calls and goes off its feed. Guardians are the exception: they should bond with the stock, not with each other.`,
       fix: `Keep at least the group size shown for each species. A donkey is good company for a single horse.`,
     };
   },
-  'Birthing matched to grass and shelter': x => ({
+  'Birthing matched to grass and shelter': (x: any) => ({
     detail:
       x.c.birthing === 'none'
         ? `Dairy animals with no breeding: the milk stops when this lactation ends.`
@@ -200,17 +200,17 @@ const ROLE_INFO = {
     why: `A mother's feed needs double in the weeks after giving birth, and newborns die of cold and wet within hours. Spring births meet the grass flush with the most food and the mildest weather. Milk only flows after a birth: a cow or doe milks for about ten months, then needs a dry spell and a new pregnancy.`,
     fix: `Time births for spring, or give late-winter births a barn and good hay. Breed dairy animals every year.`,
   }),
-  'Feed kept from rats': x => ({
+  'Feed kept from rats': (x: any) => ({
     detail: `Feed is in open sacks, with no cats, traps or bins.`,
     why: `Stored grain is what rats and mice live on. They eat and foul it, steal eggs, kill chicks and carry disease.`,
     fix: `Store feed in lidded metal bins, and keep a pair of neutered barn cats or run traps from the start.`,
   }),
-  'Worming that keeps working': x => ({
+  'Worming that keeps working': (x: any) => ({
     why: `Worming the whole flock on a calendar kills the worms the drug can kill and leaves the resistant ones to breed. Within a few years the drug stops working.`,
     fix: `Switch worming to targeted: treat only the animals that need it, judged by egg counts or eyelid colour. The untreated worms dilute the resistant ones.`,
   }),
 };
-export function renderRoles(box, res) {
+export function renderRoles(box: any, res: any) {
   const m = res.metrics;
   const x = {
     c: cur(),

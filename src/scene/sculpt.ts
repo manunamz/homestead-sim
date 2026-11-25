@@ -5,7 +5,7 @@ import { clamp } from '../sim/util';
 
 // ---------- sculpted bodies: signed-distance primitives smoothly unioned into one surface, meshed with surface nets ----------
 // Approach after threejs-procedural-animals (MIT, majidmanzarpour): no separate limbs glued on, so there are no seams at joints.
-const sdEll = (px, py, pz, P) => {
+const sdEll = (px: number, py: number, pz: number, P: any) => {
   let x = px - P.c[0],
     y = py - P.c[1],
     z = pz - P.c[2];
@@ -21,7 +21,7 @@ const sdEll = (px, py, pz, P) => {
     k1 = Math.hypot(x / (r[0] * r[0]), y / (r[1] * r[1]), z / (r[2] * r[2]));
   return k1 > 1e-9 ? (k0 * (k0 - 1)) / k1 : -Math.min(r[0], r[1], r[2]);
 };
-const sdCap = (px, py, pz, P) => {
+const sdCap = (px: number, py: number, pz: number, P: any) => {
   const [ax, ay, az] = P.a,
     bx = P.b[0] - ax,
     by = P.b[1] - ay,
@@ -32,9 +32,9 @@ const sdCap = (px, py, pz, P) => {
   const h = clamp((qx * bx + qy * by + qz * bz) / (bx * bx + by * by + bz * bz), 0, 1);
   return Math.hypot(qx - bx * h, qy - by * h, qz - bz * h) - (P.ra + (P.rb - P.ra) * h);
 };
-const sdPrim = (x, y, z, P) => (P.t === 'e' ? sdEll(x, y, z, P) : sdCap(x, y, z, P));
-function sdfField(prims, k) {
-  return (x, y, z) => {
+const sdPrim = (x: any, y: any, z: any, P: any) => (P.t === 'e' ? sdEll(x, y, z, P) : sdCap(x, y, z, P));
+function sdfField(prims: any, k: any) {
+  return (x: any, y: any, z: any) => {
     let d = 1e9;
     for (const P of prims) {
       const di = sdPrim(x, y, z, P),
@@ -49,18 +49,18 @@ function sdfField(prims, k) {
   };
 }
 // surface nets: one vertex per surface-crossing cell (average of edge crossings), quads across each crossing edge
-function surfaceNets(f, bmin, bmax, cell) {
+function surfaceNets(f: any, bmin: any, bmax: any, cell: number) {
   const nx = Math.ceil((bmax[0] - bmin[0]) / cell) + 1,
     ny = Math.ceil((bmax[1] - bmin[1]) / cell) + 1,
     nz = Math.ceil((bmax[2] - bmin[2]) / cell) + 1;
   const V = new Float32Array(nx * ny * nz);
-  const id = (i, j, k) => i + nx * (j + ny * k);
+  const id = (i: number, j: number, k: number) => i + nx * (j + ny * k);
   for (let k = 0; k < nz; k++)
     for (let j = 0; j < ny; j++)
       for (let i = 0; i < nx; i++)
         V[id(i, j, k)] = f(bmin[0] + i * cell, bmin[1] + j * cell, bmin[2] + k * cell);
   const vix = new Int32Array((nx - 1) * (ny - 1) * (nz - 1)).fill(-1);
-  const cid = (i, j, k) => i + (nx - 1) * (j + (ny - 1) * k);
+  const cid = (i: number, j: number, k: number) => i + (nx - 1) * (j + (ny - 1) * k);
   const pos = [];
   const C8 = [
       [0, 0, 0],
@@ -118,8 +118,8 @@ function surfaceNets(f, bmin, bmax, cell) {
           bmin[2] + (k + sz / n) * cell,
         );
       }
-  const idx = [];
-  const quad = (a, b, c, d, flip) => {
+  const idx: any[] = [];
+  const quad = (a: number, b: number, c: number, d: number, flip: boolean) => {
     if (a < 0 || b < 0 || c < 0 || d < 0) return;
     if (!flip) idx.push(a, c, b, a, d, c);
     else idx.push(a, b, c, a, c, d);
@@ -169,11 +169,11 @@ function surfaceNets(f, bmin, bmax, cell) {
   return { pos, idx };
 }
 // build a skinned surface: weights per bone come from how close each primitive of that bone is (soft over a blend width), colours from the nearest primitive's part
-export function sculptMesh(prims, { k, cell, blend, nBones, paint, bump }) {
+export function sculptMesh(prims: any, { k, cell, blend, nBones, paint, bump }: any) {
   const f = sdfField(prims, k);
   const bmin = [1e9, 1e9, 1e9],
     bmax = [-1e9, -1e9, -1e9];
-  prims.forEach(P => {
+  prims.forEach((P: any) => {
     const pts =
       P.t === 'e'
         ? [
@@ -220,13 +220,13 @@ export function sculptMesh(prims, { k, cell, blend, nBones, paint, bump }) {
     nor[v * 3] = gx;
     nor[v * 3 + 1] = gy;
     nor[v * 3 + 2] = gz;
-    const ds = prims.map(P => sdPrim(x, y, z, P));
+    const ds = prims.map((P: any) => sdPrim(x, y, z, P));
     let best = 0;
-    ds.forEach((d, i) => {
+    ds.forEach((d: number, i: number) => {
       if (d < ds[best]) best = i;
     });
     const bw = new Float32Array(nBones);
-    ds.forEach((d, i) => {
+    ds.forEach((d: number, i: any) => {
       bw[prims[i].bone] += Math.exp(-(d - ds[best]) / blend);
     });
     const order = [...bw.keys()].sort((a, b) => bw[b] - bw[a]).slice(0, 4);
@@ -250,7 +250,7 @@ export function sculptMesh(prims, { k, cell, blend, nBones, paint, bump }) {
   return { pos, idx, nor, cl, si, sw };
 }
 // join the sculpted surface with small rigid extras (ears, horns, eyes, tail hair) into one skinned geometry
-export function joinSkinned(sc, extra) {
+export function joinSkinned(sc: any, extra: any) {
   const pos = [...sc.pos],
     nor = [...sc.nor],
     cl = [...sc.cl],

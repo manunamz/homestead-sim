@@ -23,7 +23,7 @@ import { clamp } from '../sim/util';
 import { $, el } from '../ui/dom';
 import { colorFor, state } from '../ui/state';
 
-export function cellBounds(i) {
+export function cellBounds(i: number) {
   const { cols, rows, lane = 0 } = stage.paddockGrid;
   const { w, d } = stage.paddock;
   const c = i % cols,
@@ -62,7 +62,7 @@ export function buildPasture() {
       3400,
       Math.max(w, d) * 0.5,
       Math.max(w, d) * 1.5 + 6,
-      (x, z) => Math.abs(x) < w / 2 + 0.3 && Math.abs(z) < d / 2 + 0.3,
+      (x: any, z: number) => Math.abs(x) < w / 2 + 0.3 && Math.abs(z) < d / 2 + 0.3,
     )),
   );
   // tufts inside the paddock
@@ -114,8 +114,8 @@ export function buildPasture() {
   // fence
   const f = state.cond.pasture.fence;
   if (f !== 'none') {
-    const posts = [];
-    const push = (geo, c, m) => posts.push({ geo, color: c, m });
+    const posts: any[] = [];
+    const push = (geo: any, c: string, m: any) => posts.push({ geo, color: c, m });
     const pts = [];
     const step = 1.25;
     for (let x = -w / 2; x <= w / 2 + 0.01; x += step) {
@@ -279,8 +279,8 @@ export function buildPasture() {
     sz = lane ? -d / 2 + 0.6 : -d / 2 + lane + 1.6;
   if (sh !== 'none') {
     const big = sh === 'barn';
-    const parts = [];
-    const push = (geo, c, m) => parts.push({ geo, color: c, m });
+    const parts: any[] = [];
+    const push = (geo: any, c: string, m: any) => parts.push({ geo, color: c, m });
     const bw = big ? 4 : 3,
       bh = big ? 2.4 : 1.7,
       bd = big ? 3 : 2;
@@ -306,7 +306,7 @@ export function buildPasture() {
     const boards = canvasTex(
       256,
       128,
-      (x, W, H) => {
+      (x: any, W: number, H: number) => {
         x.fillStyle = big ? '#9a3426' : '#8a6a48';
         x.fillRect(0, 0, W, H);
         for (let b = 0; b < W; b += 16) {
@@ -333,7 +333,7 @@ export function buildPasture() {
     const tin = canvasTex(
       128,
       128,
-      (x, W, H) => {
+      (x: any, W: number, H: number) => {
         x.fillStyle = '#6d7478';
         x.fillRect(0, 0, W, H);
         for (let b = 0; b < W; b += 8) {
@@ -371,8 +371,8 @@ export function buildPasture() {
       stage.shelterObjs.push(r);
     });
     if (big) {
-      const cp = [];
-      const push2 = (geo, c, m) => cp.push({ geo, color: c, m });
+      const cp: any[] = [];
+      const push2 = (geo: any, c: string, m: any) => cp.push({ geo, color: c, m });
       push2(new THREE.BoxGeometry(1.3, 1.0, 1.0), '#c8b088', M(0, 0.75, 0));
       push2(new THREE.BoxGeometry(1.4, 0.08, 1.15), '#4a3a30', M(0, 1.3, 0, 0.2));
       push2(new THREE.BoxGeometry(0.3, 0.3, 0.04), '#2a2420', M(0.3, 0.5, 0.52));
@@ -386,7 +386,7 @@ export function buildPasture() {
       const coopT = canvasTex(
         128,
         128,
-        (x, W, H) => {
+        (x: any, W: number, H: number) => {
           x.fillStyle = '#ffffff';
           x.fillRect(0, 0, W, H);
           for (let b = 0; b < H; b += 12) {
@@ -462,8 +462,8 @@ export function buildPasture() {
   }
   // gate, worn ground, dung, hedges
   {
-    const gp = [];
-    const push = (geo, c, m) => gp.push({ geo, color: c, m });
+    const gp: any[] = [];
+    const push = (geo: any, c: string, m: any) => gp.push({ geo, color: c, m });
     const gx = w / 2,
       gz = d / 2 - 2.4;
     push(unit.cyl(), '#5a4a34', M(gx, 0, gz - 0.7, 0, 0, 0, 0.07, 1.15, 0.07));
@@ -556,8 +556,8 @@ export function buildPasture() {
     stage.root.add(t);
   }
   // animals
-  const entries = Object.entries(state.stock.pasture).filter(([id, n]) => PA[id] && n > 0);
-  let hutch = null;
+  const entries = Object.entries(state.stock.pasture).filter(([id, n]) => PA[id] && (n as any) > 0);
+  let hutch: any = null;
   const catHome = [sx + 0.4, sz + (sh === 'barn' ? 2.4 : sh === 'shed' ? 1.9 : 0.6)];
   buildRodents(sx, sz, sh);
   entries.forEach(([id, n]) => {
@@ -568,18 +568,18 @@ export function buildPasture() {
     const breeds =
       ['sheep', 'goat', 'dairygoat', 'cow', 'dairycow', 'rabbit'].includes(id) &&
       (state.cond.pasture.birthing || 'spring') !== 'none';
-    const total = Math.min(cap, breeds ? n + Math.ceil(n * (id === 'rabbit' ? 6 : 1.7)) : n);
+    const total = Math.min(cap, breeds ? (n as any) + Math.ceil((n as any) * (id === 'rabbit' ? 6 : 1.7)) : n);
     for (let i = 0; i < total; i++) {
       const g = maker(i);
       if (id === 'barncat') g.scale.multiplyScalar(2);
-      if (i >= n) {
+      if (i >= (n as any)) {
         g.scale.multiplyScalar(id === 'rabbit' ? 0.7 : 0.55);
         g.userData.young = true;
       }
       /* spare, smaller bodies for this year's young */ if (!speciesMat['a:' + id])
         speciesMat['a:' + id] = g.children[0].material;
       else
-        g.traverse(m => {
+        g.traverse((m: any) => {
           if (m.material && !m.userData.keepMat) m.material = speciesMat['a:' + id];
         });
       const poultry = ptag(sp, 'poultry'),
@@ -674,7 +674,7 @@ export function buildPasture() {
 export function updatePasture() {
   const res = state.result,
     t = state.t;
-  const S = res.series;
+  const S = res!.series;
   const G = S.grass[t],
     T = S.temp[t],
     rain = S.rain[t],
@@ -717,18 +717,18 @@ export function updatePasture() {
   stage.sun.intensity = 2.1 * (rain > 15 ? 0.4 : 1) * (isDark() ? 0.8 : 1);
   stage.hemi.intensity = rain > 15 ? 0.6 : 0.5;
   paintSky();
-  stage.clouds.forEach(cl => (cl.material.opacity = rain > 15 ? 0.95 : 0.75));
+  stage.clouds.forEach((cl: any) => (cl.material.opacity = rain > 15 ? 0.95 : 0.75));
   stage.ratN = S.rodents
     ? S.rodents[t] < 15
       ? 0
       : Math.min(stage.rats.length, Math.round((S.rodents[t] - 8) / 6))
     : 0;
-  stage.rats.forEach((g, i) => {
+  stage.rats.forEach((g: any, i: number) => {
     if (!g.userData.fxLock) g.visible = i < stage.ratN;
   });
-  stage.hayBales.forEach(b => (b.visible = T < 8 || state.cond.pasture.feed === 'always'));
+  stage.hayBales.forEach((b: any) => (b.visible = T < 8 || state.cond.pasture.feed === 'always'));
   const atk = S.attack ? S.attack[t] : -1;
-  stage.predatorFigs.forEach((g, c) => {
+  stage.predatorFigs.forEach((g: any, c: any) => {
     const was = g.visible;
     g.visible = atk === c;
     if (g.visible && !was) {
@@ -738,13 +738,13 @@ export function updatePasture() {
   });
   if (stage.hawk) {
     const poultry = Object.keys(state.stock.pasture).some(
-      id => PA[id] && PA[id].tags.includes('poultry') && state.stock.pasture[id] > 0,
+      id => PA[id] && PA[id].tags.includes('poultry') && (state.stock.pasture as any)[id] > 0,
     );
     const show = atk === 0 && poultry;
     if (show && !stage.hawk.visible) stage.hawk.userData.t = 0;
     stage.hawk.visible = show;
   }
-  const counts = {};
+  const counts: Record<string, any> = {};
   fish.forEach(g => {
     const id = g.userData.id;
     const alive = S.alive[id] ? S.alive[id][t] : 0;

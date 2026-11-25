@@ -4,10 +4,10 @@ import { vmat } from './geometry';
 import { UT } from './stage';
 import { canvasTex } from './texture';
 
-let leafTex = null;
+let leafTex: any = null;
 const veinTexture = () =>
   leafTex ||
-  (leafTex = canvasTex(128, 256, (x, W, H) => {
+  (leafTex = canvasTex(128, 256, (x: any, W: number, H: number) => {
     x.fillStyle = '#ffffff';
     x.fillRect(0, 0, W, H);
     const g = x.createLinearGradient(0, 0, W, 0);
@@ -41,7 +41,7 @@ const veinTexture = () =>
     }
   }));
 // leaf cards: each crop's real leaf outline is cut from a texture (alpha-tested), the way SeedThree does foliage
-export const LEAF_SHAPE = {
+export const LEAF_SHAPE: Record<string, any> = {
   tomato: 'serrated',
   potato: 'serrated',
   strawberry: 'serrated',
@@ -88,17 +88,17 @@ export const LEAF_SHAPE = {
   hornwort: 'pinnate',
   cabomba: 'pinnate',
 };
-const leafTexCache = {};
-function leafTexture(shape) {
+const leafTexCache: Record<string, any> = {};
+function leafTexture(shape: string) {
   if (leafTexCache[shape]) return leafTexCache[shape];
   const W = 128,
     H = 256;
-  const t = canvasTex(W, H, x => {
+  const t = canvasTex(W, H, (x: any) => {
     x.clearRect(0, 0, W, H);
     const cx = W / 2;
     x.fillStyle = '#e6e6e6';
     x.beginPath();
-    const outline = fw => {
+    const outline = (fw: any) => {
       x.moveTo(cx, H);
       for (let i = 0; i <= 40; i++) {
         const v = i / 40,
@@ -111,7 +111,7 @@ function leafTexture(shape) {
         x.lineTo(cx - fw(v) * W * 0.5, y);
       }
     };
-    const ovate = v => Math.sin(Math.PI * Math.pow(v, 0.7)) * 0.96;
+    const ovate = (v: any) => Math.sin(Math.PI * Math.pow(v, 0.7)) * 0.96;
     if (shape === 'palmate') {
       x.moveTo(cx, H);
       for (let k = 0; k <= 5; k++) {
@@ -133,29 +133,29 @@ function leafTexture(shape) {
     } else if (shape === 'pinnate') {
       x.fillStyle = 'rgba(0,0,0,0)';
     } else if (shape === 'strap')
-      outline(v => (v < 0.85 ? 0.92 : 0.92 * (1 - (v - 0.85) / 0.15) * 1.0));
+      outline((v: any) => (v < 0.85 ? 0.92 : 0.92 * (1 - (v - 0.85) / 0.15) * 1.0));
     else if (shape === 'serrated')
-      outline(v => ovate(v) * (0.86 + 0.14 * Math.abs(Math.sin(v * 44))));
+      outline((v: any) => ovate(v) * (0.86 + 0.14 * Math.abs(Math.sin(v * 44))));
     else if (shape === 'ruffled')
       outline(
-        v =>
+        (v: number) =>
           Math.min(1, Math.sin(Math.PI * Math.pow(v, 0.55)) * 1.05) *
           (0.88 + 0.12 * Math.sin(v * 70)),
       );
     else if (shape === 'lobed')
       outline(
-        v => Math.sin(Math.PI * Math.pow(v, 0.6)) * (0.78 + 0.22 * Math.abs(Math.sin(v * 16))),
+        (v: number) => Math.sin(Math.PI * Math.pow(v, 0.6)) * (0.78 + 0.22 * Math.abs(Math.sin(v * 16))),
       );
     else if (shape === 'curly')
       outline(
-        v =>
+        (v: number) =>
           Math.sin(Math.PI * Math.pow(v, 0.6)) *
           (0.7 + 0.3 * Math.abs(Math.sin(v * 38))) *
           (0.9 + 0.1 * Math.sin(v * 90)),
       );
-    else if (shape === 'heart') outline(v => Math.sin(Math.PI * Math.pow(v, 0.45)) * 0.98);
+    else if (shape === 'heart') outline((v: any) => Math.sin(Math.PI * Math.pow(v, 0.45)) * 0.98);
     else if (shape === 'round')
-      outline(v => Math.sqrt(Math.max(0, 1 - Math.pow(2 * v - 1, 2))) * 0.98);
+      outline((v: any) => Math.sqrt(Math.max(0, 1 - Math.pow(2 * v - 1, 2))) * 0.98);
     else outline(ovate);
     x.fill();
     if (shape === 'pinnate') {
@@ -221,8 +221,8 @@ function leafTexture(shape) {
 }
 // foliage: two-level wind sway (whole-plant bend plus leaf flutter, phase from the plant's position), light through the backs of leaves, vein detail
 export function foliageMat(
-  h,
-  { amp = 0.03, freq = 1.3, bias = 0, flutter = 1, veins = true, shape = 'ovate', ...opts } = {},
+  h: any,
+  { amp = 0.03, freq = 1.3, bias = 0, flutter = 1, veins = true, shape = 'ovate', ...opts }: any = {},
 ) {
   const m = vmat({ ...opts, ...(veins ? { map: leafTexture(shape) } : {}) });
   const H = Math.max(0.05, h);

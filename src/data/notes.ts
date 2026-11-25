@@ -1,4 +1,4 @@
-export const NOTES = {
+export const NOTES: Record<string, string[][]> = {
  aquarium:[
   ['The nitrogen cycle','Fish waste and uneaten food become ammonia. One group of bacteria turns ammonia into nitrite, another turns nitrite into nitrate. Both are toxic; nitrate is only mildly so. A new tank has almost no bacteria, so ammonia then nitrite spike for weeks: "new tank syndrome". Cycle first or stock slowly.'],
   ['pH and ammonia toxicity','Ammonia exists as toxic NH₃ and harmless NH₄⁺. At 25 °C and pH 7 about 0.6% is toxic; at pH 8.4 about 12% is. The same reading can be harmless in one tank and lethal in another.'],

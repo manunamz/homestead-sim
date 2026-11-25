@@ -12,7 +12,7 @@ const VALUE_AS = [
   ['shop', 'Shop price for all of it'],
   ['sell', 'What it would sell for'],
 ];
-let moneyTimer = null;
+let moneyTimer: any = null;
 function moneyChanged() {
   LS.set('money', state.money);
   clearTimeout(moneyTimer);
@@ -27,7 +27,7 @@ function moneyChanged() {
     renderPriceHints();
   }, 200);
 }
-function numField(id, label, value, opt, on) {
+function numField(id: string, label: string, value: any, opt: any, on: any) {
   const inp = el('input', {
     type: 'number',
     id,
@@ -57,7 +57,7 @@ function renderPriceHints() {
       Math.abs(b.scale - 1) < 0.005
         ? 'All prices at their defaults.'
         : `Prices you have not set are ${b.scale > 1 ? 'up' : 'down'} ${fmt(Math.abs(b.scale - 1) * 100, 0)}% on the defaults.`;
-  document.querySelectorAll('#price-list input[data-k]').forEach(i => {
+  document.querySelectorAll('#price-list input[data-k]').forEach((i: any) => {
     if (state.money.over[i.dataset.k] == null) i.placeholder = b.p(i.dataset.k).toFixed(2);
   });
 }
@@ -70,7 +70,7 @@ export function renderPrices() {
       '50 lb bag of layer feed',
       m.anchor,
       { min: 1, step: 0.5, unit: '$ at your store' },
-      v => {
+      (v: any) => {
         m.anchor = v;
         moneyChanged();
       },
@@ -95,7 +95,7 @@ export function renderPrices() {
         sel,
       );
     })(),
-    numField('pr-people', 'People in the household', m.people, { min: 0, max: 50, step: 1 }, v => {
+    numField('pr-people', 'People in the household', m.people, { min: 0, max: 50, step: 1 }, (v: any) => {
       m.people = v;
       moneyChanged();
     }),
@@ -108,16 +108,16 @@ export function renderPrices() {
         'Inflation since November 2026',
         m.inflation,
         { min: -50, max: 500, step: 1, unit: '%' },
-        v => {
+        (v: any) => {
           m.inflation = v;
           moneyChanged();
         },
       ),
-      numField('pr-wage', 'Your time', m.wage, { step: 1, unit: '$/hour' }, v => {
+      numField('pr-wage', 'Your time', m.wage, { step: 1, unit: '$/hour' }, (v: any) => {
         m.wage = v;
         moneyChanged();
       }),
-      numField('pr-rent', 'Land rent', m.rent, { step: 10, unit: '$/ha a year' }, v => {
+      numField('pr-rent', 'Land rent', m.rent, { step: 10, unit: '$/ha a year' }, (v: any) => {
         m.rent = v;
         moneyChanged();
       }),

@@ -21,7 +21,7 @@ export function buildBed() {
     Math.max(
       0.6,
       ...Object.keys(state.stock.garden)
-        .filter(id => GP[id] && state.stock.garden[id] > 0)
+        .filter(id => GP[id] && (state.stock.garden as any)[id] > 0)
         .map(id => GP[id].h),
     ) * k;
   stage.dist = Math.max(w * 0.9, maxH * 1.6) + 4;
@@ -57,13 +57,13 @@ export function buildBed() {
       2600,
       Math.max(w, d) * 0.45,
       Math.max(w, d) * 1.4 + 4,
-      (x, z) => Math.abs(x) < w / 2 + 0.5 && Math.abs(z) < d / 2 + 0.5,
+      (x: any, z: number) => Math.abs(x) < w / 2 + 0.5 && Math.abs(z) < d / 2 + 0.5,
     )),
   );
   const woodT = canvasTex(
     256,
     64,
-    (x, W, H) => {
+    (x: any, W: number, H: number) => {
       x.fillStyle = '#8a6a48';
       x.fillRect(0, 0, W, H);
       for (let i = 0; i < 60; i++) {
@@ -230,10 +230,10 @@ export function buildBed() {
   sb.position.y = (hB - 0.1) / 2;
   stage.root.add(sb);
   // plants laid out in rows
-  const entries = Object.entries(state.stock.garden).filter(([id, n]) => GP[id] && n > 0);
+  const entries = Object.entries(state.stock.garden).filter(([id, n]) => GP[id] && (n as any) > 0);
   const hasSupport = entries.some(([id]) => GP[id].tags.includes('support'));
-  const cap = id =>
-    Math.min(state.stock.garden[id], GP[id].area >= 0.8 ? 6 : GP[id].area >= 0.3 ? 10 : 18);
+  const cap = (id: string) =>
+    Math.min((state.stock.garden as any)[id], GP[id].area >= 0.8 ? 6 : GP[id].area >= 0.3 ? 10 : 18);
   const total = entries.reduce((s, [id]) => s + cap(id), 0);
   let placed = 0;
   const cols = Math.max(1, Math.ceil(Math.sqrt(total * (w / d)))),

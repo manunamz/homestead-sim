@@ -2,8 +2,8 @@ import { leaf, merge, unit } from './geometry';
 import { GEO, M, R, stage } from './stage';
 
 // aquatic plant recipes (units: scene; a stand ~1–2.6 tall)
-const AQPLANT = {
-  anubias: P => {
+const AQPLANT: Record<string, any> = {
+  anubias: (P: any) => {
     for (let i = 0; i < 7; i++) {
       const a = (i / 7) * 6.28 + R(-0.3, 0.3),
         e = R(0.35, 0.9),
@@ -17,7 +17,7 @@ const AQPLANT = {
     }
     P.add(unit.cyl(), '#5a4a30', M(0, 0, 0, Math.PI / 2, 0, 0, 0.06, 0.5, 0.06));
   },
-  javafern: P => {
+  javafern: (P: any) => {
     for (let i = 0; i < 9; i++) {
       const a = (i / 9) * 6.28 + R(-0.2, 0.2);
       P.rad(
@@ -31,7 +31,7 @@ const AQPLANT = {
       );
     }
   },
-  sword: P => {
+  sword: (P: any) => {
     for (let i = 0; i < 10; i++) {
       const a = (i / 10) * 6.28 + R(-0.2, 0.2);
       P.rad(
@@ -45,7 +45,7 @@ const AQPLANT = {
       );
     }
   },
-  vallis: P => {
+  vallis: (P: any) => {
     for (let i = 0; i < 9; i++) {
       const a = stage.rng() * 6.28;
       P.rad(
@@ -59,7 +59,7 @@ const AQPLANT = {
       );
     }
   },
-  hornwort: P => {
+  hornwort: (P: any) => {
     for (let s = 0; s < 3; s++) {
       const x = R(-0.25, 0.25),
         z = R(-0.25, 0.25),
@@ -88,7 +88,7 @@ const AQPLANT = {
       }
     }
   },
-  frogbit: P => {
+  frogbit: (P: any) => {
     for (let i = 0; i < 6; i++) {
       const a = (i / 6) * 6.28;
       P.add(
@@ -115,7 +115,7 @@ const AQPLANT = {
       );
     }
   },
-  moss: P => {
+  moss: (P: any) => {
     for (let i = 0; i < 40; i++) {
       const a = stage.rng() * 6.28,
         r = stage.rng() * 0.45;
@@ -134,7 +134,7 @@ const AQPLANT = {
     }
     P.add(unit.sph(), '#2a5a24', M(0, 0, 0, 0, 0, 0, 0.45, 0.18, 0.45));
   },
-  hairgrass: P => {
+  hairgrass: (P: any) => {
     for (let i = 0; i < 45; i++) {
       const a = stage.rng() * 6.28,
         r = stage.rng() * 0.3;
@@ -145,7 +145,7 @@ const AQPLANT = {
       );
     }
   },
-  crypt: P => {
+  crypt: (P: any) => {
     for (let i = 0; i < 7; i++) {
       const a = (i / 7) * 6.28 + R(-0.2, 0.2);
       P.rad(
@@ -159,7 +159,7 @@ const AQPLANT = {
       );
     }
   },
-  duckweed: P => {
+  duckweed: (P: any) => {
     for (let i = 0; i < 14; i++) {
       P.add(
         unit.disc(),
@@ -168,7 +168,7 @@ const AQPLANT = {
       );
     }
   },
-  rotala: P => {
+  rotala: (P: any) => {
     for (let s = 0; s < 4; s++) {
       const x = R(-0.2, 0.2),
         z = R(-0.2, 0.2),
@@ -187,8 +187,8 @@ const AQPLANT = {
 };
 // generic archetypes
 const stemPlant = (
-  P,
-  { stems = 4, h = 1.6, ll = 0.2, lw = 0.1, c = '#4a9a3a', top = null, gap = 0.14, disc = false },
+  P: any,
+  { stems = 4, h = 1.6, ll = 0.2, lw = 0.1, c = '#4a9a3a', top = null, gap = 0.14, disc = false }: any,
 ) => {
   for (let s = 0; s < stems; s++) {
     const x = R(-0.2, 0.2),
@@ -222,8 +222,8 @@ const stemPlant = (
   }
 };
 const whorlPlant = (
-  P,
-  { stems = 3, h = 1.8, needle = 0.22, n = 8, c = '#4aa33a', top = null, gap = 0.17 },
+  P: any,
+  { stems = 3, h = 1.8, needle = 0.22, n = 8, c = '#4aa33a', top = null, gap = 0.17 }: any,
 ) => {
   for (let s = 0; s < stems; s++) {
     const x = R(-0.25, 0.25),
@@ -254,7 +254,7 @@ const whorlPlant = (
   }
 };
 const floater = (
-  P,
+  P: any,
   {
     n = 6,
     r = 0.3,
@@ -264,7 +264,7 @@ const floater = (
     rootLen = [0.6, 1.2],
     cup = 0,
     frond = false,
-  },
+  }: any,
 ) => {
   for (let i = 0; i < n; i++) {
     const a = (i / n) * 6.28;
@@ -300,8 +300,8 @@ const floater = (
   }
 };
 const carpet = (
-  P,
-  { n = 45, len = [0.5, 0.75], w = 0.025, c = '#6fcf4a', spread = 0.3, disc = false },
+  P: any,
+  { n = 45, len = [0.5, 0.75], w = 0.025, c = '#6fcf4a', spread = 0.3, disc = false }: any,
 ) => {
   for (let i = 0; i < n; i++) {
     const a = stage.rng() * 6.28,
@@ -331,20 +331,20 @@ const carpet = (
   }
 };
 Object.assign(AQPLANT, {
-  wisteria: P => stemPlant(P, { stems: 4, h: 1.8, ll: 0.3, lw: 0.14, c: '#5aa83a' }),
-  bacopa: P =>
+  wisteria: (P: any) => stemPlant(P, { stems: 4, h: 1.8, ll: 0.3, lw: 0.14, c: '#5aa83a' }),
+  bacopa: (P: any) =>
     stemPlant(P, { stems: 5, h: 1.4, ll: 0.15, lw: 0.12, c: '#4a9a3a', disc: true, gap: 0.12 }),
-  ludwigia: P => stemPlant(P, { stems: 4, h: 1.6, ll: 0.2, lw: 0.1, c: '#4a8a3a', top: '#c0503a' }),
-  limnophila: P => whorlPlant(P, { stems: 3, h: 1.8, needle: 0.2, n: 10, c: '#6ac04a' }),
-  cabomba: P => whorlPlant(P, { stems: 3, h: 1.7, needle: 0.16, n: 12, c: '#4a9a5a' }),
-  elodea: P => whorlPlant(P, { stems: 4, h: 1.9, needle: 0.12, n: 6, c: '#3a8a3a', gap: 0.1 }),
-  pogostemon: P =>
+  ludwigia: (P: any) => stemPlant(P, { stems: 4, h: 1.6, ll: 0.2, lw: 0.1, c: '#4a8a3a', top: '#c0503a' }),
+  limnophila: (P: any) => whorlPlant(P, { stems: 3, h: 1.8, needle: 0.2, n: 10, c: '#6ac04a' }),
+  cabomba: (P: any) => whorlPlant(P, { stems: 3, h: 1.7, needle: 0.16, n: 12, c: '#4a9a5a' }),
+  elodea: (P: any) => whorlPlant(P, { stems: 4, h: 1.9, needle: 0.12, n: 6, c: '#3a8a3a', gap: 0.1 }),
+  pogostemon: (P: any) =>
     whorlPlant(P, { stems: 3, h: 1.6, needle: 0.3, n: 10, c: '#7ac85a', top: '#d08a9a' }),
-  ar: P => stemPlant(P, { stems: 4, h: 1.3, ll: 0.22, lw: 0.1, c: '#b03a4a', top: '#d04a5a' }),
-  pennywort: P =>
+  ar: (P: any) => stemPlant(P, { stems: 4, h: 1.3, ll: 0.22, lw: 0.1, c: '#b03a4a', top: '#d04a5a' }),
+  pennywort: (P: any) =>
     stemPlant(P, { stems: 3, h: 1.5, ll: 0.2, lw: 0.2, c: '#5aa83a', disc: true, gap: 0.18 }),
-  watersprite: P => floater(P, { n: 7, c: '#6fcf4a', frond: true, roots: 6, rootLen: [0.4, 0.9] }),
-  waterlettuce: P => {
+  watersprite: (P: any) => floater(P, { n: 7, c: '#6fcf4a', frond: true, roots: 6, rootLen: [0.4, 0.9] }),
+  waterlettuce: (P: any) => {
     for (let i = 0; i < 8; i++) {
       const a = (i / 8) * 6.28;
       P.add(
@@ -370,12 +370,12 @@ Object.assign(AQPLANT, {
         ),
       );
   },
-  salvinia: P => floater(P, { n: 14, r: 0.1, c: '#6a9a3a', roots: 5, rootLen: [0.2, 0.4] }),
-  rrf: P =>
+  salvinia: (P: any) => floater(P, { n: 14, r: 0.1, c: '#6a9a3a', roots: 5, rootLen: [0.2, 0.4] }),
+  rrf: (P: any) =>
     floater(P, { n: 8, r: 0.12, c: '#8a5a4a', roots: 6, rootC: '#c04a3a', rootLen: [0.3, 0.7] }),
-  dwarfsag: P => carpet(P, { n: 16, len: [0.5, 0.8], w: 0.06, c: '#5aa83a', spread: 0.35 }),
-  montecarlo: P => carpet(P, { n: 40, c: '#6fcf4a', disc: true, spread: 0.45 }),
-  staurogyne: P => {
+  dwarfsag: (P: any) => carpet(P, { n: 16, len: [0.5, 0.8], w: 0.06, c: '#5aa83a', spread: 0.35 }),
+  montecarlo: (P: any) => carpet(P, { n: 40, c: '#6fcf4a', disc: true, spread: 0.45 }),
+  staurogyne: (P: any) => {
     for (let i = 0; i < 7; i++) {
       const a = stage.rng() * 6.28,
         r = stage.rng() * 0.3;
@@ -393,7 +393,7 @@ Object.assign(AQPLANT, {
           );
     }
   },
-  buce: P => {
+  buce: (P: any) => {
     for (let i = 0; i < 8; i++) {
       const a = (i / 8) * 6.28 + R(-0.3, 0.3);
       P.rad(
@@ -408,8 +408,8 @@ Object.assign(AQPLANT, {
     }
     P.add(unit.cyl(), '#5a4a30', M(0, 0, 0, Math.PI / 2, 0, 0, 0.04, 0.3, 0.04));
   },
-  xmasmoss: P => AQPLANT.moss(P),
-  marimo: P => {
+  xmasmoss: (P: any) => AQPLANT.moss(P),
+  marimo: (P: any) => {
     P.add(unit.sph(), '#2a6a2a', M(0, 0.3, 0, 0, 0, 0, 0.34, 0.3, 0.34));
     for (let i = 0; i < 30; i++) {
       const a = stage.rng() * 6.28,
@@ -431,7 +431,7 @@ Object.assign(AQPLANT, {
       );
     }
   },
-  tigerlotus: P => {
+  tigerlotus: (P: any) => {
     for (let i = 0; i < 7; i++) {
       const a = (i / 7) * 6.28 + R(-0.2, 0.2);
       P.rad(
@@ -446,7 +446,7 @@ Object.assign(AQPLANT, {
     }
     P.add(unit.sph(), '#5a3a2a', M(0, 0.05, 0, 0, 0, 0, 0.12, 0.1, 0.12));
   },
-  banana: P => {
+  banana: (P: any) => {
     for (let i = 0; i < 5; i++) {
       const a = (i / 5) * 6.28;
       P.rad(leaf(0.7, 0.4, 0.25, 0, 6), '#4a8a3a', a, R(0.8, 1.2), 0.04, 1, 0.05);
@@ -461,13 +461,13 @@ Object.assign(AQPLANT, {
     }
   },
 });
-export function buildStand(id, variant) {
+export function buildStand(id: string, variant: any) {
   const key = 'AP' + id + variant;
   if (GEO[key]) return GEO[key];
-  const parts = [];
+  const parts: any[] = [];
   const P = {
-    add: (geo, color, m) => parts.push({ geo, color, m }),
-    rad: (geo, color, a, e, r0, sc, y0) =>
+    add: (geo: any, color: any, m: any) => parts.push({ geo, color, m }),
+    rad: (geo: any, color: any, a: number, e: number, r0: number, sc: any, y0: any) =>
       parts.push({
         geo,
         color,

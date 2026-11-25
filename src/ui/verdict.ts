@@ -7,7 +7,7 @@ import { MD, isAq, isPa, state } from './state';
 export function renderVerdict() {
   renderMoney();
   const res = state.result;
-  const m = res.metrics;
+  const m = res!.metrics;
   const cat = verdictOf(m);
   $('#score-cat').replaceChildren(...(cat[1] ? [el('i', { class: 'dot ' + cat[1] })] : []), cat[0]);
   /* plain-language summary: what held and the weakest point, instead of a score */
@@ -23,8 +23,8 @@ export function renderVerdict() {
     ds = gone ? dims.slice(1) : dims,
     held = ds.filter(d => d[1] >= 0.85).map(d => d[0]),
     weak = ds.filter(d => d[1] < 0.8).sort((a, b) => a[1] - b[1]);
-  const cap = t => t.charAt(0).toUpperCase() + t.slice(1),
-    list = a => (a.length < 2 ? a.join('') : a.slice(0, -1).join(', ') + ' and ' + a[a.length - 1]);
+  const cap = (t: any) => t.charAt(0).toUpperCase() + t.slice(1),
+    list = (a: any) => (a.length < 2 ? a.join('') : a.slice(0, -1).join(', ') + ' and ' + a[a.length - 1]);
   if (m.empty) {
     $('#score-why').textContent =
       'Add something to the system and run it. There is nothing to balance yet.';

@@ -37,8 +37,8 @@ export function wire() {
     state.t = Number($('#scrub').value);
     tick();
   });
-  $('#fs-btn').addEventListener('pointerdown', e => e.stopPropagation());
-  $('#fs-btn').addEventListener('click', e => {
+  $('#fs-btn').addEventListener('pointerdown', (e: any) => e.stopPropagation());
+  $('#fs-btn').addEventListener('click', (e: any) => {
     e.stopPropagation();
     setFull(!isFull());
   });
@@ -47,7 +47,7 @@ export function wire() {
   document.addEventListener('keydown', e => {
     if (!isFull()) return;
     if (e.key === 'Escape') setFull(false);
-    if (e.key === ' ' && !/INPUT|SELECT|BUTTON/.test(document.activeElement.tagName)) {
+    if (e.key === ' ' && !/INPUT|SELECT|BUTTON/.test(document.activeElement!.tagName)) {
       e.preventDefault();
       $('#pause').click();
     }
@@ -87,9 +87,9 @@ export function wire() {
   $('#speed').addEventListener('input', () => setSpeed(Number($('#speed').value)));
   $('#money-more').addEventListener('click', () => {
     const p = document.querySelector('.money-panel');
-    p.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    p!.scrollIntoView({ behavior: 'smooth', block: 'start' });
   });
-  $('#fs-speed').addEventListener('click', e => {
+  $('#fs-speed').addEventListener('click', (e: any) => {
     e.stopPropagation();
     setSpeed(state.speed >= SPEED_SKIP - 1 ? 1 : state.speed + 1);
   });
@@ -100,7 +100,7 @@ export function wire() {
   });
   document
     .querySelectorAll('.modes button')
-    .forEach(b => b.addEventListener('click', () => setMode(b.dataset.mode)));
+    .forEach((b: any) => b.addEventListener('click', () => setMode(b.dataset.mode)));
   window.addEventListener('hashchange', () => {
     const h = location.hash.replace('#', '');
     if (MODES[h] && h !== state.mode) setMode(h);

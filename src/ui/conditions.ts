@@ -10,21 +10,21 @@ export function renderPresets() {
   const sel = $('#preset');
   sel.replaceChildren(
     el('option', { value: '', text: 'Choose a preset…' }),
-    ...MD().presets.map((p, i) => el('option', { value: String(i), text: p.name })),
+    ...MD().presets.map((p: any, i: any) => el('option', { value: String(i), text: p.name })),
   );
-  const same = (a, b) => {
+  const same = (a: any, b: any) => {
       const k = Object.keys(a);
       return k.length === Object.keys(b || {}).length && k.every(x => a[x] === b[x]);
     },
     pi = MD().presets.findIndex(
-      p =>
+      (p: any) =>
         same(p.stock, state.stock[state.mode]) &&
         Object.entries(p.cond).every(([k, v]) => cur()[k] === v),
     );
   sel.value = pi >= 0 ? String(pi) : '';
   $('#preset-blurb').textContent = pi >= 0 ? MD().presets[pi].blurb : '';
 }
-export function loadPreset(p) {
+export function loadPreset(p: any) {
   state.cond[state.mode] = { ...defaults(MD().conditions), ...p.cond };
   state.stock[state.mode] = { ...p.stock };
   if (isAq()) state.plants.aquarium = { ...(p.plants || {}) };
@@ -46,14 +46,14 @@ export function renderConditions() {
   const c = cur();
   $('#cond-title').textContent = MD().condTitle;
   defs
-    .filter(d => !state.simple || SIMPLE[state.mode].includes(d.id))
-    .forEach(d => {
+    .filter((d: any) => !state.simple || SIMPLE[state.mode].includes(d.id))
+    .forEach((d: any) => {
       const f = el('div', { class: 'field' });
       const id = 'c-' + d.id;
       if (d.type === 'seg') {
         f.append(el('label', { text: d.label, for: id }), el('span', { class: 'val' }));
         const seg = el('div', { class: 'seg', role: 'group', 'aria-label': d.label, id });
-        d.opts.forEach(([v, l]) =>
+        d.opts.forEach(([v, l]: any) =>
           seg.append(
             el('button', {
               type: 'button',
@@ -84,7 +84,7 @@ export function renderConditions() {
       } else if (d.type === 'select') {
         f.append(el('label', { text: d.label, for: id }), el('span', { class: 'val' }));
         const sel = el('select', { id });
-        d.opts.forEach(([v, l]) => sel.append(el('option', { value: v, text: l })));
+        d.opts.forEach(([v, l]: any) => sel.append(el('option', { value: v, text: l })));
         sel.value = c[d.id];
         sel.addEventListener('change', () => {
           c[d.id] = sel.value;
@@ -126,4 +126,4 @@ export function renderConditions() {
       }),
     );
 }
-export const fmtCond = (d, v) => `${v}${d.unit ? ' ' + d.unit : ''}`;
+export const fmtCond = (d: any, v: any) => `${v}${d.unit ? ' ' + d.unit : ''}`;

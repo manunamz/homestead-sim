@@ -8,7 +8,7 @@ import { book, cur, state } from './state';
 export const money = usd;
 export function renderMoney() {
   const box = $('#money');
-  const res = state.result;
+  const res: any = state.result;
   if (!res) {
     $('#money-strip').hidden = true;
     box.replaceChildren(el('div', { class: 'empty', text: 'Run the simulation to see the bill.' }));
@@ -40,11 +40,11 @@ export function renderMoney() {
         text:
           res.mode === 'aquarium'
             ? 'young traded in'
-            : {
+            : ({
                 home: 'used at home, rest sold',
                 shop: 'at shop prices',
                 sell: 'if you sold it all',
-              }[state.money.value],
+              } as Record<string, string>)[state.money.value],
       }),
     ),
     el(
@@ -79,14 +79,14 @@ export function renderMoney() {
       }),
     ),
   );
-  const bars = (rows, colorVar) => {
-    const max = Math.max(1e-6, ...rows.map(r => r[1]));
+  const bars = (rows: any, colorVar: string) => {
+    const max = Math.max(1e-6, ...rows.map((r: any) => r[1]));
     return el(
       'div',
       { class: 'money-rows' },
       ...rows
-        .sort((a, b) => b[1] - a[1])
-        .map(([l, v]) =>
+        .sort((a: any, b: any) => b[1] - a[1])
+        .map(([l, v]: any) =>
           el(
             'div',
             { class: 'mr' },
@@ -109,7 +109,7 @@ export function renderMoney() {
   box.replaceChildren(
     head,
     ...(L.unit.length
-      ? [el('div', { class: 'money-unit' }, ...L.unit.map(u => el('p', { text: u })))]
+      ? [el('div', { class: 'money-unit' }, ...L.unit.map((u: any) => el('p', { text: u })))]
       : []),
     el('h3', { text: 'Where the money goes' }),
     bars(L.run, '--s2'),
@@ -126,7 +126,7 @@ export function renderMoney() {
                 'span',
                 { class: 'mb' },
                 el('i', {
-                  style: `width:${Math.max(2, Math.min(100, (L.lost / Math.max(1e-6, ...L.run.map(r => r[1]))) * 100))}%;background:var(--critical)`,
+                  style: `width:${Math.max(2, Math.min(100, (L.lost / Math.max(1e-6, ...L.run.map((r: any) => r[1]))) * 100))}%;background:var(--critical)`,
                 }),
               ),
               el('span', { class: 'mv mono', text: money(L.lost) }),

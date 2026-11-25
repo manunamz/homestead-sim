@@ -10,7 +10,7 @@ import { wire } from './ui/wire';
 wire();
 
 // ---------- boot ----------
-function start(data) {
+function start(data: any) {
   if (data && data.cond) {
     Object.assign(state, {
       cond: data.cond,
@@ -35,7 +35,7 @@ function start(data) {
     state.plants.aquarium = { ...AQ_PRESETS[0].plants };
     state.order.aquarium = [
       ...Object.keys(AQ_PRESETS[0].stock),
-      ...Object.keys(AQ_PRESETS[0].plants),
+      ...Object.keys(AQ_PRESETS[0].plants ?? {}),
     ];
     state.cond.garden = { ...defaults(GARDEN_CONDITIONS), ...GARDEN_PRESETS[0].cond };
     state.stock.garden = { ...GARDEN_PRESETS[0].stock };
@@ -46,7 +46,7 @@ function start(data) {
   }
   setMode(mode);
   const pi = MD().presets.findIndex(
-    p => JSON.stringify(p.stock) === JSON.stringify(state.stock[mode]),
+    (p: any) => JSON.stringify(p.stock) === JSON.stringify((state.stock as any)[mode]),
   );
   if (pi >= 0) {
     $('#preset').value = String(pi);
@@ -54,7 +54,7 @@ function start(data) {
   }
 }
 try {
-  window.claude?.hot?.snapshot?.(() => ({
+  (window as any).claude?.hot?.snapshot?.(() => ({
     mode: state.mode,
     cond: state.cond,
     stock: state.stock,
@@ -64,5 +64,5 @@ try {
     seed: state.seed,
   }));
 } catch (e) {}
-if (window.claude?.hot?.ready) window.claude.hot.ready(start);
-else start(window.claude?.hot?.data);
+if ((window as any).claude?.hot?.ready) (window as any).claude.hot.ready(start);
+else start((window as any).claude?.hot?.data);

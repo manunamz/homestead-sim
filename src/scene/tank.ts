@@ -60,7 +60,7 @@ export function buildTank() {
   stage.root.add(strip);
   stage.hood.userData.strip = strip;
   const standH = Math.max(2.2, h * 0.8);
-  const cab = canvasTex(256, 256, (x, W, H) => {
+  const cab = canvasTex(256, 256, (x: any, W: number, H: number) => {
     x.fillStyle = '#2e2924';
     x.fillRect(0, 0, W, H);
     for (let i = 0; i < 140; i++) {
@@ -101,7 +101,7 @@ export function buildTank() {
   const floorT = canvasTex(
     512,
     512,
-    (x, W, H) => {
+    (x: any, W: number, H: number) => {
       for (let r = 0; r < 8; r++) {
         const y = (r * H) / 8;
         let xx = -stage.rng() * W * 0.5;
@@ -134,7 +134,7 @@ export function buildTank() {
   const wallT = canvasTex(
     256,
     256,
-    (x, W, H) => {
+    (x: any, W: any, H: any) => {
       x.fillStyle = '#4a4640';
       x.fillRect(0, 0, W, H);
       noise(x, W, H, ['#45413b', '#504c45', '#3f3b36'], 900, 6);
@@ -148,7 +148,7 @@ export function buildTank() {
   wall.position.set(0, 20 - standH, -d / 2 - 2.2);
   wall.receiveShadow = true;
   stage.root.add(wall);
-  const bgT = canvasTex(64, 256, (x, W, H) => {
+  const bgT = canvasTex(64, 256, (x: any, W: any, H: any) => {
     const g = x.createLinearGradient(0, 0, 0, H);
     g.addColorStop(0, '#0f4a66');
     g.addColorStop(0.55, '#082b3d');
@@ -166,7 +166,7 @@ export function buildTank() {
   const pebT = canvasTex(
     512,
     512,
-    (x, W, H) => {
+    (x: any, W: number, H: number) => {
       x.fillStyle = '#6b5a44';
       x.fillRect(0, 0, W, H);
       for (let i = 0; i < 5200; i++) {
@@ -211,7 +211,7 @@ export function buildTank() {
   gb.position.y = 0.15;
   stage.root.add(gb);
   // hardscape
-  const stoneT = canvasTex(256, 256, (x, W, H) => {
+  const stoneT = canvasTex(256, 256, (x: any, W: number, H: number) => {
     x.fillStyle = '#6a6862';
     x.fillRect(0, 0, W, H);
     noise(x, W, H, ['#57554f', '#7d7a72', '#4a4844', '#8a867c', '#6f6a5e'], 2200, 9);
@@ -269,8 +269,8 @@ export function buildTank() {
     rock.castShadow = rock.receiveShadow = true;
     stage.root.add(rock);
   });
-  const wood = [];
-  const limb = (x0, y0, z0, ang, yaw, r0, depth) => {
+  const wood: any[] = [];
+  const limb = (x0: number, y0: number, z0: number, ang: number, yaw: any, r0: number, depth: number) => {
     let x = x0,
       y = y0,
       z = z0,
@@ -356,7 +356,7 @@ export function buildTank() {
   const causT = canvasTex(
     256,
     256,
-    (x, W, H) => {
+    (x: any, W: number, H: number) => {
       const img = x.createImageData(W, H);
       for (let j = 0; j < H; j++)
         for (let i = 0; i < W; i++) {
@@ -393,7 +393,7 @@ export function buildTank() {
   caus.position.y = 0.305;
   stage.root.add(caus);
   stage.particles.caustics = caus;
-  const shaftT = canvasTex(32, 128, (x, W, H) => {
+  const shaftT = canvasTex(32, 128, (x: any, W: any, H: any) => {
     const g = x.createLinearGradient(0, 0, 0, H);
     g.addColorStop(0, 'rgba(255,250,230,0.9)');
     g.addColorStop(1, 'rgba(255,250,230,0)');
@@ -458,7 +458,7 @@ export function buildTank() {
   // plants
   Object.entries(state.plants.aquarium).forEach(([id, n]) => {
     const sp = AQ_P[id];
-    if (!sp || n <= 0) return;
+    if (!sp || (n as any) <= 0) return;
     const hg = (() => {
       const g0 = buildStand(id, 0);
       if (!g0.boundingBox) g0.computeBoundingBox();
@@ -472,7 +472,7 @@ export function buildTank() {
       flutter: 2.5,
       roughness: 0.6,
     }));
-    for (let i = 0; i < Math.min(n, 12); i++) {
+    for (let i = 0; i < Math.min(Number(n), 12); i++) {
       const m = new THREE.Mesh(buildStand(id, i % 3), mat);
       m.castShadow = true;
       m.rotation.y = stage.rng() * 6.28;
@@ -491,8 +491,8 @@ export function buildTank() {
   // animals
   Object.entries(state.stock.aquarium).forEach(([id, n]) => {
     const sp = AQ_A[id];
-    if (!sp || n <= 0) return;
-    for (let i = 0; i < Math.min(n, 24); i++) {
+    if (!sp || (n as any) <= 0) return;
+    for (let i = 0; i < Math.min(Number(n), 24); i++) {
       const fm = makeFish(sp);
       fm.userData = {
         ...fm.userData,
@@ -531,7 +531,7 @@ export function buildTank() {
   );
   stage.root.add(stage.particles.bubbles);
 }
-export function makePoints(n, color, size) {
+export function makePoints(n: any, color: number, size: number) {
   const geo = new THREE.BufferGeometry();
   const pos = new Float32Array(n * 3);
   for (let i = 0; i < n; i++) {

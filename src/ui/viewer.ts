@@ -6,22 +6,22 @@ import { statusOf } from './tiles';
 // ---------- fullscreen viewer ----------
 const wrap = document.querySelector('.scene-wrap');
 export function isFull() {
-  return wrap.classList.contains('viewer-full');
+  return wrap!.classList.contains('viewer-full');
 }
-export function setFull(on) {
-  wrap.classList.toggle('viewer-full', on);
+export function setFull(on: any) {
+  wrap!.classList.toggle('viewer-full', on);
   document.body.classList.toggle('viewer-locked', on);
   $('#hud').hidden = !on;
   if (on) {
     renderHud();
-    wrap.scrollIntoView?.({ block: 'start' });
+    wrap!.scrollIntoView?.({ block: 'start' });
     window.scrollTo(0, 0);
   }
 }
 export function renderHud() {
   if (!isFull()) return;
   const hud = $('#hud');
-  const res = state.result;
+  const res: any = state.result;
   const t = state.t;
   hud.replaceChildren();
   const presetName =
@@ -34,7 +34,7 @@ export function renderHud() {
   if (!res) return;
   const S = res.series;
   const row = el('div', { class: 'hud-row' });
-  const pill = (l, v, cls) =>
+  const pill = (l: string, v: string, cls?: any) =>
     row.append(
       el('span', {}, cls ? el('i', { class: 'dot ' + cls }) : null, l + ' ', el('b', { text: v })),
     );

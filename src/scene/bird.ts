@@ -5,11 +5,11 @@ import { leaf, merge, unit, vmat } from './geometry';
 import { KA, M, R } from './stage';
 import { contactShadow, rimMat } from './texture';
 
-export function bird(o) {
-  const B = [],
-    Hd = [],
-    Wg = [];
-  const push = (arr, geo, c, m) => arr.push({ geo, color: c, m });
+export function bird(o: any) {
+  const B: any[] = [],
+    Hd: any[] = [],
+    Wg: any[] = [];
+  const push = (arr: any, geo: any, c: any, m: any) => arr.push({ geo, color: c, m });
   const L = o.L,
     Hh = o.H,
     W = o.W || Hh * 0.9,
@@ -17,7 +17,7 @@ export function bird(o) {
     yb = lh + Hh * 0.5;
   {
     const tl = o.tilt || 0.15,
-      up = x => yb + x * Math.sin(tl);
+      up = (x: any) => yb + x * Math.sin(tl);
     const bc = o.c,
       br = o.breastC || o.c;
     push(
@@ -33,7 +33,7 @@ export function bird(o) {
         ],
         {
           seg: 16,
-          paint: (x, y, z) =>
+          paint: (x: number, y: number, z: number) =>
             y < yb - Hh * 0.18 && x > -L * 0.2
               ? br
               : o.spots && snoise(x * 40, y * 40, z * 40) > 0.9
@@ -130,8 +130,8 @@ export function bird(o) {
   head.position.set((L / 2) * 0.6, yb + Hh * 0.25, 0);
   const wings = new THREE.Mesh(merge(Wg), mat);
   g.add(body, head, wings);
-  const legP = [];
-  const pushL = (geo, c, m) => legP.push({ geo, color: c, m });
+  const legP: any[] = [];
+  const pushL = (geo: any, c: any, m: any) => legP.push({ geo, color: c, m });
   const lc = o.legC || '#d8a040';
   pushL(unit.cyl(), lc, M(0, 0, 0, Math.PI, 0, 0, 0.012, lh + Hh * 0.1, 0.012));
   [0, 1, -1].forEach(k =>
@@ -157,8 +157,8 @@ export function bird(o) {
   return g;
 }
 export function hawkModel() {
-  const P = [];
-  const push = (geo, c, m) => P.push({ geo, color: c, m });
+  const P: any[] = [];
+  const push = (geo: any, c: string, m: any) => P.push({ geo, color: c, m });
   push(unit.sph(), '#5a4030', M(0, 0, 0, 0, 0, 0, 0.22, 0.08, 0.09));
   push(unit.sph(), '#3a2a20', M(0.2, 0.02, 0, 0, 0, 0, 0.07, 0.06, 0.06));
   [1, -1].forEach(sg =>
@@ -176,8 +176,8 @@ export function hawkModel() {
   return g;
 }
 export function hiveModel() {
-  const parts = [];
-  const push = (geo, c, m) => parts.push({ geo, color: c, m });
+  const parts: any[] = [];
+  const push = (geo: any, c: string, m: any) => parts.push({ geo, color: c, m });
   push(new THREE.BoxGeometry(0.5, 0.25, 0.4), '#f4f1e8', M(0, 0.4, 0));
   push(new THREE.BoxGeometry(0.5, 0.25, 0.4), '#efe9dc', M(0, 0.66, 0));
   push(new THREE.BoxGeometry(0.56, 0.06, 0.46), '#8a7a6a', M(0, 0.82, 0));
@@ -197,8 +197,8 @@ export function hiveModel() {
   return g;
 }
 export function hutchModel() {
-  const parts = [];
-  const push = (geo, c, m) => parts.push({ geo, color: c, m });
+  const parts: any[] = [];
+  const push = (geo: any, c: string, m: any) => parts.push({ geo, color: c, m });
   push(new THREE.BoxGeometry(1.2, 0.7, 0.7), '#9a7a56', M(0, 0.75, 0));
   push(new THREE.BoxGeometry(1.3, 0.06, 0.8), '#5a4a3a', M(0, 1.12, 0, 0.15));
   [

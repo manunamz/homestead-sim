@@ -1,3 +1,4 @@
+import type { AqCond, Counts, Finding, GardenCond, PastureCond } from './types';
 import { CLIMATES, SOILS } from '../data/garden';
 import { FEED, FILTER } from './aquarium';
 import { compatAquarium, compatGarden } from './compat';
@@ -6,9 +7,9 @@ import { CAPACITY, PASTURE_GRAIN, ptag } from './pasture-rules';
 import { has, plural, rangeGap } from './util';
 
 // ---------- FINDINGS (static, pre-run) ----------
-export function findingsAquariumStatic(cond, stock, plants) {
-  const F = [];
-  const add = (sev, text, lesson) => F.push({ sev, text, lesson });
+export function findingsAquariumStatic(cond: AqCond, stock: Counts, plants: Counts): Finding[] {
+  const F: any[] = [];
+  const add = (sev: string, text: string, lesson: string) => F.push({ sev, text, lesson });
   const groups = Object.entries(stock)
     .filter(([id, n]) => n > 0 && AQ_A[id])
     .map(([id, n]) => ({ sp: AQ_A[id], n }));
@@ -20,7 +21,7 @@ export function findingsAquariumStatic(cond, stock, plants) {
     feedF = FEED[cond.feed];
   if (!groups.length && !stands.length)
     return [{ sev: 'info', text: 'Add some animals or plants to get a reading.', lesson: '' }];
-  const TB = groups.reduce((s, g) => s + g.n * g.sp.bl, 0) * feedF;
+  const TB = groups.reduce((s, g: any) => s + g.n * g.sp.bl, 0) * feedF;
   const cap = V * f.cap;
   const ratio = TB / Math.max(cap, 0.5);
   if (cond.filter === 'none' && groups.some(g => !has(g.sp, 'invert')))
@@ -53,7 +54,7 @@ export function findingsAquariumStatic(cond, stock, plants) {
       'Uncycled tank stocked on day one. Ammonia then nitrite will spike for weeks.',
       'Either cycle fishless first (dose ammonia until it clears in 24 h) or add a few hardy fish and wait a month between additions.',
     );
-  groups.forEach(g => {
+  groups.forEach((g: any) => {
     const sp = g.sp;
     const dT = rangeGap(sp.temp, cond.temp);
     if (dT >= 3)
@@ -150,7 +151,7 @@ export function findingsAquariumStatic(cond, stock, plants) {
       if (r.cls === 'b') add('warn', `${g.sp.name} + ${st.sp.name}: ${r.why}`, '');
     }),
   );
-  const uptake = stands.reduce((s, st) => s + st.n * st.sp.uptake, 0);
+  const uptake = stands.reduce((s, st: any) => s + st.n * st.sp.uptake, 0);
   if (groups.length && !stands.length)
     add(
       'warn',
@@ -233,7 +234,7 @@ export function findingsAquariumStatic(cond, stock, plants) {
   if (scn !== 'none')
     add(
       'info',
-      `Stress test: ${{ powercut: 'a three-day power cut', rinsed: 'filter media rinsed in tap water', deadfish: 'a dead fish left to rot', holiday: 'two weeks away with an overfeeding neighbour', holidayfast: 'two weeks away with no feeding', heatwave: 'a heatwave' }[scn]} is part of this run.`,
+      `Stress test: ${({ powercut: 'a three-day power cut', rinsed: 'filter media rinsed in tap water', deadfish: 'a dead fish left to rot', holiday: 'two weeks away with an overfeeding neighbour', holidayfast: 'two weeks away with no feeding', heatwave: 'a heatwave' } as Record<string, string>)[scn]} is part of this run.`,
       '',
     );
   if (cond.quarantine === false && groups.some(g => !has(g.sp, 'invert')))
@@ -244,9 +245,9 @@ export function findingsAquariumStatic(cond, stock, plants) {
     );
   return F;
 }
-export function findingsGardenStatic(cond, stock) {
-  const F = [];
-  const add = (sev, text, lesson) => F.push({ sev, text, lesson });
+export function findingsGardenStatic(cond: GardenCond, stock: Counts): Finding[] {
+  const F: any[] = [];
+  const add = (sev: string, text: string, lesson: string) => F.push({ sev, text, lesson });
   const plants = Object.entries(stock)
     .filter(([id, n]) => n > 0 && GP[id])
     .map(([id, n]) => ({ sp: GP[id], n }));
@@ -254,13 +255,13 @@ export function findingsGardenStatic(cond, stock) {
     return [{ sev: 'info', text: 'Add some plants to get a reading.', lesson: '' }];
   const cl = CLIMATES[cond.climate],
     soil = SOILS[cond.soil];
-  const used = plants.reduce((s, p) => s + p.n * p.sp.area, 0);
+  const used = plants.reduce((s, p: any) => s + p.n * p.sp.area, 0);
   const ratio = used / cond.area;
   const scn = cond.scenario || 'none';
   if (scn !== 'none')
     add(
       'info',
-      `Planning for a ${{ drought: 'mid-season drought', wet: 'wet summer', heatwave: 'heatwave', latefrost: 'late frost', coldspring: 'cold spring' }[scn]}: the run includes it.`,
+      `Planning for a ${({ drought: 'mid-season drought', wet: 'wet summer', heatwave: 'heatwave', latefrost: 'late frost', coldspring: 'cold spring' } as Record<string, string>)[scn]}: the run includes it.`,
       scn === 'drought'
         ? 'Mulch, drip lines and deep-rooted crops ride out a dry spell; lettuce and cucumbers do not.'
         : scn === 'wet'
@@ -308,7 +309,7 @@ export function findingsGardenStatic(cond, stock) {
       'Groundcover, mulch or a cover crop fills the gaps.',
     );
   else add('good', `Planting density uses about ${Math.round(ratio * 100)}% of the bed.`, '');
-  plants.forEach(p => {
+  plants.forEach((p: any) => {
     const sp = p.sp;
     if (sp.frost >= 0 && cl.frostFree < 40 && sp.mat > cl.frostFree - 4)
       add(
@@ -388,7 +389,7 @@ export function findingsGardenStatic(cond, stock) {
       else if (r.cls === 'g')
         add('good', `${plants[i].sp.name} + ${plants[j].sp.name}: ${r.why}`, '');
     }
-  const heavy = plants.reduce((s, p) => s + Math.max(0, p.sp.n) * p.n * p.sp.area, 0) / cond.area,
+  const heavy = plants.reduce((s, p: any) => s + Math.max(0, p.sp.n) * p.n * p.sp.area, 0) / cond.area,
     fixers = plants.some(p => p.sp.n < 0);
   if (heavy > 1.2 && !fixers && cond.compost !== 'lots')
     add(
@@ -519,18 +520,18 @@ export function findingsGardenStatic(cond, stock) {
     );
   return F;
 }
-export function findingsPastureStatic(cond, stock) {
-  const F = [];
-  const add = (sev, text, lesson) => F.push({ sev, text, lesson });
+export function findingsPastureStatic(cond: PastureCond, stock: Counts): Finding[] {
+  const F: any[] = [];
+  const add = (sev: string, text: string, lesson: string) => F.push({ sev, text, lesson });
   const groups = Object.entries(stock)
     .filter(([id, n]) => n > 0 && PA[id])
     .map(([id, n]) => ({ sp: PA[id], n }));
   if (!groups.length)
     return [{ sev: 'info', text: 'Add some animals to get a reading.', lesson: '' }];
   const A = cond.area;
-  const AU = groups.reduce((s, g) => s + g.n * g.sp.au, 0);
+  const AU = groups.reduce((s, g: any) => s + g.n * g.sp.au, 0);
   const ratio = AU / (A * CAPACITY[cond.climate]);
-  const nOf = id => {
+  const nOf = (id: string): number => {
     const g = groups.find(x => x.sp.id === id);
     return g ? g.n : 0;
   };
@@ -551,7 +552,7 @@ export function findingsPastureStatic(cond, stock) {
   if ((cond.scenario || 'none') !== 'none')
     add(
       'info',
-      `Planning for a ${{ drought: 'summer drought', wet: 'wet summer', heatwave: 'heatwave', hardwinter: 'hard winter' }[cond.scenario]}: the run includes it.`,
+      `Planning for a ${({ drought: 'summer drought', wet: 'wet summer', heatwave: 'heatwave', hardwinter: 'hard winter' } as Record<string, string>)[cond.scenario]}: the run includes it.`,
       '',
     );
   const NP = Number(cond.paddocks) || 1,
@@ -683,7 +684,7 @@ export function findingsPastureStatic(cond, stock) {
       `${vulnerable.map(g => g.sp.name).join(', ')} with ${cond.predators === 'high' ? 'wolves and cougars' : 'coyotes'} around and no guardian animal.`,
       'Fences slow predators; guardians stop them. A guardian dog is the strongest; a single donkey or gelded llama handles a lone coyote but not a pack.',
     );
-  guards.forEach(g => {
+  guards.forEach((g: any) => {
     if (g.sp.lone && g.n > 1)
       add(
         'serious',
@@ -705,13 +706,13 @@ export function findingsPastureStatic(cond, stock) {
     );
   if (nOf('llama') > 0 && nOf('lgd') > 0)
     add('warn', 'Llamas and guardian dogs rarely trust each other.', '');
-  groups.forEach(g => {
+  groups.forEach((g: any) => {
     const sp = g.sp;
     if (
       g.n < sp.social &&
       !(
         ptag(sp, 'camelid') &&
-        groups.filter(x => ptag(x.sp, 'camelid')).reduce((s, x) => s + x.n, 0) >= 2
+        groups.filter(x => ptag(x.sp, 'camelid')).reduce((s, x: any) => s + x.n, 0) >= 2
       ) &&
       !(sp.id === 'horse' && groups.some(x => x.sp.id !== 'horse' && ptag(x.sp, 'equine')))
     )
@@ -778,7 +779,7 @@ export function findingsPastureStatic(cond, stock) {
     const eaters = groups.filter(
         g => PASTURE_GRAIN[g.sp.id] && !ptag(g.sp, 'dog') && !ptag(g.sp, 'cat'),
       ),
-      kg = eaters.reduce((t, g) => t + g.n * PASTURE_GRAIN[g.sp.id], 0),
+      kg = eaters.reduce((t, g: any) => t + g.n * PASTURE_GRAIN[g.sp.id], 0),
       open = (cond.storage || 'open') === 'open',
       nc = nOf('barncat'),
       ctl = cond.rodents || 'none';
@@ -810,7 +811,7 @@ export function findingsPastureStatic(cond, stock) {
         'Young cats can shed toxoplasma, a common cause of abortion in sheep and goats. Neutered adult cats and covered feed cut the risk.',
       );
   }
-  if (nOf('goat') > 0 && nOf('sheep') > 0 && cond.grazing === 'continuous')
+  if (nOf('goat') > 0 && nOf('sheep') > 0 && cond.paddocks === '1')
     add(
       'warn',
       'Goats and sheep on the same ground all year share and multiply gut worms.',
@@ -818,7 +819,7 @@ export function findingsPastureStatic(cond, stock) {
     );
   if (groups.some(g => ptag(g.sp, 'cattle')) && groups.some(g => ptag(g.sp, 'smallrum')))
     add('good', 'Cattle grazing with sheep or goats breaks the parasite cycle.', '');
-  if (cond.grazing === 'rotational')
+  if (cond.paddocks !== '1')
     add('good', 'Rotational grazing rests the grass and starves the worm larvae.', '');
   if (cond.water === 'none') add('critical', 'No water.', '');
   if (cond.water === 'pond' && groups.some(g => ptag(g.sp, 'cattle')))
