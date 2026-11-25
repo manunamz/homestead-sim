@@ -12,7 +12,7 @@
 <style>
 /* Layout: a workbench. Setup rail on the left, the living scene and its instruments in the middle, the verdict on the right. Stacks to one column on phones. */
 :root{
-  --bg:#f3f5ef; --surface:#fbfcf9; --surface-2:#eef1ea; --fg:#182019; --fg-2:#4d584f; --muted:#7f8a82;
+  --bg:#f3f5ef; --surface:#fbfcf9; --surface-2:#eef1ea; --fg:#182019; --fg-2:#4d584f; --muted:#5f6b62;
   --line:#dde2d8; --line-strong:#c4cbbf;
   --accent:#1d6f86; --accent-ink:#ffffff; --accent-soft:#d9eaef; --accent-2:#4a7c2a;
   --good:#0ca30c; --warn:#fab219; --serious:#ec835a; --critical:#d03b3b;
@@ -215,7 +215,7 @@ body.viewer-locked{overflow:hidden}
 .score .why{font-size:13px;line-height:1.45;color:var(--fg-2)}
 .meter{height:8px;border-radius:4px;background:var(--surface-2);border:1px solid var(--line);overflow:hidden;grid-column:1/-1}
 .meter i{display:block;height:100%;border-radius:4px}
-.money-head{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:10px}
+.money-head{display:grid;grid-template-columns:repeat(auto-fit,minmax(92px,1fr));gap:8px;margin-bottom:10px}
 .money-head .mh{background:var(--surface-2);border-radius:8px;padding:8px 10px;min-width:0}
 .money-head .l{font-size:11px;color:var(--fg-2);text-transform:uppercase;letter-spacing:.04em}
 .money-head .v{font-size:clamp(16px,1.6vw,22px);font-weight:700;font-variant-numeric:tabular-nums;line-height:1.2;white-space:nowrap}
@@ -230,6 +230,12 @@ body.viewer-locked{overflow:hidden}
 .money-rows .mb i{display:block;height:100%;border-radius:0 3px 3px 0}
 .money-rows .mv{text-align:right;color:var(--fg)}
 .money-panel details summary{cursor:pointer;font-size:12px;color:var(--fg-2);margin-top:12px}
+.range{margin-bottom:12px;font-size:12px;color:var(--fg-2)} .range h3{font-size:12px;margin-bottom:6px}.range-bar{display:flex;gap:2px;height:10px;border-radius:4px;overflow:hidden;margin-bottom:6px}.range-bar i{display:block}.range-bar .good{background:var(--good)}.range-bar .warn{background:var(--warn)}.range-bar .serious{background:var(--serious)}.range-bar .critical{background:var(--critical)}.range-k{display:inline-flex;align-items:center;gap:5px;margin-right:12px}
+.view-seg{display:flex;margin:10px 14px 0}
+.num{display:grid;grid-template-columns:minmax(0,1fr) 84px 74px;gap:8px;align-items:center;font-size:13px}.num.wide{grid-template-columns:minmax(0,1fr)}.num small{color:var(--muted);font-size:11px}.num input,.num select{width:100%;min-width:0;padding:5px 7px;border:1px solid var(--line-strong);border-radius:6px;background:var(--surface);color:var(--fg);font:inherit;font-variant-numeric:tabular-nums}
+#prices details{display:block}#prices details>summary{cursor:pointer;font-size:13px;font-weight:500;padding-block:4px}#prices details[open]>*+*{margin-top:8px}.pr-cat{display:grid;gap:6px}.pr-cat h3{font-size:12px;color:var(--fg-2);margin-top:8px}.hint{font-size:12px;color:var(--muted);line-height:1.4}
+:root[data-simple] #charts>.chart:nth-child(n+5),:root[data-simple] #tiles>.tile:nth-child(n+9){display:none}
+#compare table th[scope=row]{text-align:left;font-weight:500}#compare th[scope=rowgroup]{text-align:left;padding-top:10px}
 .subscores{display:grid;grid-template-columns:repeat(2,1fr);gap:6px 12px;font-size:12px;color:var(--fg-2)}
 .subscores div{display:flex;justify-content:space-between;gap:8px}
 .subscores b{font-variant-numeric:tabular-nums;color:var(--fg);font-weight:600}
@@ -300,6 +306,7 @@ body.viewer-locked{overflow:hidden}
     </div>
     <div class="panel">
       <header><h2 id="cond-title">Conditions</h2><button class="btn small" id="cond-reset">Defaults</button></header>
+      <div class="seg view-seg" role="group" aria-label="How much to show"><button type="button" id="view-simple" aria-pressed="true">Simple</button><button type="button" id="view-full" aria-pressed="false">Everything</button></div>
       <div class="body" id="conditions"></div>
     </div>
     <div class="panel">
@@ -326,10 +333,12 @@ body.viewer-locked{overflow:hidden}
         <button class="btn primary" id="run">Run simulation</button>
         <button class="btn" id="pause" disabled>Pause</button>
         <button class="btn" id="reroll" title="New random weather and luck">Reroll luck</button>
+        <button class="btn" id="keep" title="Keep this run and compare the next one with it">Keep to compare</button>
         <label class="toggle" style="gap:6px"><input type="checkbox" id="autorun" checked> Re-run on change</label>
       </div>
     </div>
     <div class="panel money-strip" id="money-strip" hidden><div class="body"><div class="money-head" id="money-strip-head"></div><button type="button" class="btn small" id="money-more">Full bill</button></div></div>
+    <div class="panel" id="compare" hidden><header><h2>Compare</h2><button class="btn small" id="compare-clear" type="button">Stop comparing</button></header><div class="body" id="compare-body"></div></div>
     <div class="panel">
       <header><h2>Readings</h2><span class="badge" id="readings-when">at day 0</span></header>
       <div class="body"><div class="tiles" id="tiles"></div></div>
@@ -346,8 +355,9 @@ body.viewer-locked{overflow:hidden}
       <header><h2>Balance verdict</h2></header>
       <div class="body">
         <div class="score">
-          <div class="cat" id="score-cat">Run the simulation</div><div class="why" id="score-why">The verdict looks at survival, health, how steady the key readings stayed, output, and whether the roles that keep a system self-correcting are filled.
+          <div class="cat" id="score-cat">Run the simulation</div><div class="why" id="score-why">The verdict looks at survival, health, how steady the key readings stayed, and output. The checklist explains, it does not score.
         </div>
+        <div id="range" class="range"></div>
         <div class="subscores" id="subscores"></div>
       </div>
     </div>
@@ -355,6 +365,10 @@ body.viewer-locked{overflow:hidden}
       <header><h2>Money</h2><span class="badge">rough US prices</span></header>
       <div class="body" id="money"><div class="empty">Run the simulation to see the bill.</div></div>
     </div>
+    <details class="panel prices-panel">
+      <summary><h2>Prices</h2></summary>
+      <div class="body" id="prices"></div>
+    </details>
     <div class="panel">
       <header><h2>Findings</h2><span class="badge" id="findings-count"></span></header>
       <div class="body"><div class="findings" id="findings"></div></div>
@@ -1312,7 +1326,7 @@ const PASTURE_PRESETS = [
  {name:'Alpacas in a hot summer (2 ha)',blurb:'Six alpacas and a pair of llamas with no shade in an arid climate.',cond:{area:2,climate:'arid',rain:6,fence:'electric',shelter:'none',feed:'always',water:'trough',predators:'med',paddocks:'4',stay:7,vet:'targeted'},stock:{alpaca:6,llama:2}},
  {name:'Turkeys with the hens (0.5 ha)',blurb:'Six turkeys sharing a run with the chickens.',cond:{area:0.5,climate:'temperate',rain:20,fence:'proof',shelter:'barn',feed:'always',water:'trough',predators:'low',paddocks:'1',stay:7,vet:'minimal'},stock:{turkey:6,hen:10,rooster:1}},
  {name:'Two rabbits (0.2 ha)',blurb:'Two rabbits in a hutch in spring. Count them in autumn.',cond:{surplus:'keep',area:0.2,climate:'temperate',rain:20,fence:'basic',shelter:'shed',feed:'always',water:'trough',predators:'low',paddocks:'1',stay:7,vet:'minimal'},stock:{rabbit:2,hen:4}},
- {name:'Set-stocked sheep versus rotation (3 ha)',blurb:'Twenty ewes on one paddock all year, blanket-wormed. Then try eight paddocks at four days each and targeted worming.',cond:{area:3,climate:'temperate',rain:24,fence:'electric',shelter:'shed',feed:'winter',water:'trough',predators:'low',paddocks:'1',stay:7,browse:false,vet:'blanket'},stock:{sheep:20,ram:1}},
+ {name:'Set-stocked sheep versus rotation (3 ha)',blurb:'Thirty ewes on one paddock all year, blanket-wormed. Press Keep to compare, then try eight paddocks at four days each with targeted worming and a hay cut.',cond:{area:3,climate:'temperate',rain:24,fence:'electric',shelter:'shed',feed:'winter',water:'trough',predators:'low',paddocks:'1',stay:7,browse:false,vet:'blanket'},stock:{sheep:30,ram:1}},
  {name:'Mob grazing cattle (4 ha)',blurb:'Six cows on sixteen paddocks, two days each: high density, long rest. Then try four paddocks at eight days: much the same grass and condition for a quarter of the moves.',cond:{area:4,climate:'temperate',rain:24,fence:'electric',shelter:'shed',feed:'winter',water:'trough',predators:'low',haycut:true,paddocks:'16',stay:2,browse:false,vet:'targeted'},stock:{cow:6}},
  {name:'Leader-follower (5 ha)',blurb:'Cattle lead and sheep follow through eight paddocks. The cattle hoover up sheep worm larvae; the sheep tidy what cattle leave.',cond:{area:5,climate:'temperate',rain:24,fence:'electric',shelter:'shed',feed:'winter',water:'trough',predators:'med',haycut:true,paddocks:'8',stay:4,browse:false,vet:'targeted'},stock:{cow:4,sheep:15,lgd:1}},
  {name:'Goats with browse (2 ha)',blurb:'Twelve goats on four paddocks with hedges and brambles to browse. Turn the browse off and compare.',cond:{area:2,climate:'temperate',rain:24,fence:'proof',shelter:'shed',feed:'winter',water:'trough',predators:'low',haycut:true,paddocks:'4',stay:7,browse:true,vet:'targeted'},stock:{goat:12}},
@@ -1500,7 +1514,7 @@ function simulatePasture(cond, stock, weeks, seed){
   const AU0=groups.reduce((s,g)=>s+g.n0*g.sp.au,0); const vulnerable=groups.some(g=>g.sp.vuln[1]>=0.4&&g.n0>0); const anyGuard=groups.some(g=>g.sp.guard&&!g.sp.alarm&&g.n0>0); const hasSmall=groups.some(g=>ptag(g.sp,'smallrum')&&g.n0>0);
   const roles={ 'Guardian for vulnerable stock':!vulnerable||cond.predators==='low'||anyGuard, 'Fencing suits the stock':cond.fence!=='none'&&!(cond.fence==='basic'&&groups.some(g=>ptag(g.sp,'escapes')||ptag(g.sp,'rooter'))), 'Shelter and coop':cond.shelter!=='none'&&!(cond.shelter==='shed'&&groups.some(g=>g.sp.coop))&&(NP===1||layout==='lane'||!groups.some(g=>g.sp.shelter||g.sp.heat<=28||g.sp.rainHater)), 'Water reachable from every paddock':cond.water!=='none'&&(NP===1||layout!=='corner'), 'Stocking within capacity':AU0/(A*CAPACITY[cond.climate])<=1.1, 'Paddocks rested (rotation)':NP>1&&(NP-1)*stay>=21||!groups.some(g=>g.sp.dm>=1), 'Parasite cycle broken':!hasSmall||(NP>1&&(NP-1)*stay>=28)||groups.some(g=>(ptag(g.sp,'cattle')||ptag(g.sp,'equine'))&&!ptag(g.sp,'camelid')&&g.n0>0), 'Companionship met':groups.every(g=>g.n0>=g.sp.social||(ptag(g.sp,'camelid')&&groups.filter(x=>ptag(x.sp,'camelid')).reduce((s,x)=>s+x.n0,0)>=2)||(g.sp.id==='horse'&&groups.some(x=>x!==g&&ptag(x.sp,'equine')))), 'Worming that keeps working':vet==='targeted'||!hasSmall, 'Feed kept from rats':!groups.some(g=>GRAIN[g.sp.id]>=0.02&&g.n0>0&&!ptag(g.sp,'dog')&&!ptag(g.sp,'cat'))||!openFeed||groups.some(g=>ptag(g.sp,'rodentControl')&&g.n0>0)||ratCtl!=='none', 'Birthing matched to grass and shelter':BW===undefined?!groups.some(g=>ptag(g.sp,'dairy')&&g.n0>0):!groups.some(g=>(['goat','dairygoat','cow','dairycow'].includes(g.sp.id)||(g.sp.id==='sheep'&&groups.some(x=>x.sp.id==='ram')))&&g.n0>0)||cond.birthing==='spring'||(cond.birthing==='winter'&&cond.shelter==='barn')||cond.birthing==='autumn'&&cond.climate!=='cool' };
   const roleScore=Object.values(roles).filter(Boolean).length/Object.keys(roles).length;
-  const lostAll=groups.reduce((s,g)=>s+Object.values(g.lost).reduce((a,b)=>a+b,0),0); const lossFrac=clamp(lostAll/Math.max(1,n0+groups.reduce((s,g)=>s+g.born,0)),0,1);
+  const lostAll=groups.reduce((s,g)=>s+Object.values(g.lost).reduce((a,b)=>a+b,0),0); const lossFrac=clamp(lostAll/Math.max(1,n0*Math.max(1,weeks/52)+groups.reduce((s,g)=>s+g.born,0)),0,1);
   const empty=!groups.length; let score=empty?0:Math.round(100*(0.3*survival+0.3*healthW+0.28*pastureHealth+0.12*output)*(extinct.length?0.65:1)*(1-0.6*lossFrac)); if(healthW<0.6) score=Math.min(score,59); else if(healthW<0.75) score=Math.min(score,74);
   return {mode:'pasture',series,events,groups,metrics:{empty,extinct,survival,health:healthW,pastureHealth,stability,output,totals,potential,lossBy,lossFrac,roles,roleScore,score,weeks:wn,layout,end:{...S,G:series.grass[series.grass.length-1]},stockingRatio:AU0/(A*CAPACITY[cond.climate]),paddocks:NP,stay,moves,avgRest:moves?restSum/moves:0,ownFeed,phase2Weeks:okWeeks.phase2,hayCuts,hayStore,K0,BW,bcs:Object.fromEntries(groups.map(g=>[g.sp.id,g.bcs])),utilisation:totals.removed>0?totals.eaten/totals.removed:0}};
 }
@@ -1663,9 +1677,9 @@ const defaults=defs=>Object.fromEntries(defs.map(d=>[d.id,d.def]));
 
 const state={ mode:'garden', cond:{aquarium:defaults(AQ_CONDITIONS),garden:defaults(GARDEN_CONDITIONS),pasture:defaults(PASTURE_CONDITIONS)}, stock:{aquarium:{},garden:{},pasture:{}}, plants:{aquarium:{}}, order:{aquarium:[],garden:[],pasture:[]}, weeks:{aquarium:26,garden:30,pasture:52}, seed:7, result:null, t:0, playing:false, timer:null, speed:2 };
 const MODES={
-  aquarium:{conditions:AQ_CONDITIONS,presets:AQ_PRESETS,notes:NOTES.aquarium,species:id=>AQ_A[id]||AQ_P[id],compat:compatAquarium,findings:c=>findingsAquariumStatic(c,state.stock.aquarium,state.plants.aquarium),simulate:(c,w)=>simulateAquarium(c,state.stock.aquarium,state.plants.aquarium,w,state.seed),condTitle:'Water and tank',rosterTitle:'Stocking',empty:'Nothing in the tank yet. Pick from below or load a preset.',clock0:'Week 0 · Day 0',search:'Search 137 species…',weights:'Weighted: survival 30, condition 15, species thriving 10, stable readings 25, roles filled 20.',sub2:'Condition at end',sub3:'Readings in range'},
-  garden:{conditions:GARDEN_CONDITIONS,presets:GARDEN_PRESETS,notes:NOTES.garden,species:id=>GP[id],compat:compatGarden,findings:c=>findingsGardenStatic(c,state.stock.garden),simulate:(c,w)=>simulateGarden(c,state.stock.garden,w,state.seed),condTitle:'Site and soil',rosterTitle:'Planting',empty:'Nothing planted yet. Pick from below or load a preset.',clock0:'Week 1',search:'Search 57 plants…',weights:'Weighted: survival to season end 25, harvest against potential 30, stable readings 25, roles filled 20.',sub2:'Harvest vs potential',sub3:'Readings in range'},
-  pasture:{conditions:PASTURE_CONDITIONS,presets:PASTURE_PRESETS,notes:PASTURE_NOTES,species:id=>PA[id],compat:compatPasture,findings:c=>findingsPastureStatic(c,state.stock.pasture),simulate:(c,w)=>simulatePasture(c,state.stock.pasture,w,state.seed),condTitle:'Land and husbandry',rosterTitle:'Livestock',empty:'No animals yet. Pick from below or load a preset.',clock0:'Week 1',search:'Search 22 animals…',weights:'Weighted: survival 25, condition 25, pasture fed and in good heart 20, products 10, roles filled 20. Losses to predators, escapes and disease cut it further.',sub2:'Products vs potential',sub3:'Pasture in good state'},
+  aquarium:{conditions:AQ_CONDITIONS,presets:AQ_PRESETS,notes:NOTES.aquarium,species:id=>AQ_A[id]||AQ_P[id],compat:compatAquarium,findings:c=>findingsAquariumStatic(c,state.stock.aquarium,state.plants.aquarium),simulate:(c,w)=>simulateAquarium(c,state.stock.aquarium,state.plants.aquarium,w,state.seed),condTitle:'Water and tank',rosterTitle:'Stocking',empty:'Nothing in the tank yet. Pick from below or load a preset.',clock0:'Week 0 · Day 0',search:'Search 137 species…',sub2:'Average condition',sub3:'Readings in range'},
+  garden:{conditions:GARDEN_CONDITIONS,presets:GARDEN_PRESETS,notes:NOTES.garden,species:id=>GP[id],compat:compatGarden,findings:c=>findingsGardenStatic(c,state.stock.garden),simulate:(c,w)=>simulateGarden(c,state.stock.garden,w,state.seed),condTitle:'Site and soil',rosterTitle:'Planting',empty:'Nothing planted yet. Pick from below or load a preset.',clock0:'Week 1',search:'Search 57 plants…',sub2:'Harvest vs potential',sub3:'Readings in range'},
+  pasture:{conditions:PASTURE_CONDITIONS,presets:PASTURE_PRESETS,notes:PASTURE_NOTES,species:id=>PA[id],compat:compatPasture,findings:c=>findingsPastureStatic(c,state.stock.pasture),simulate:(c,w)=>simulatePasture(c,state.stock.pasture,w,state.seed),condTitle:'Land and husbandry',rosterTitle:'Livestock',empty:'No animals yet. Pick from below or load a preset.',clock0:'Week 1',search:'Search 22 animals…',sub2:'Products vs potential',sub3:'Pasture in good state'},
 };
 const MD=()=>MODES[state.mode];
 const cur=()=>state.cond[state.mode];
@@ -1673,8 +1687,55 @@ const isAq=()=>state.mode==='aquarium'; const isPa=()=>state.mode==='pasture';
 const speciesOf=id=>MD().species(id);
 const colorFor=id=>{ const i=state.order[state.mode].indexOf(id); return i<0||i>=8?'var(--muted)':`var(${SERIES[i]})`; };
 
+// ---------- money settings ----------
+const LS={ get(k,d){ try{ const v=localStorage.getItem('hs.'+k); return v==null?d:JSON.parse(v); }catch(e){ return d; } }, set(k,v){ try{ localStorage.setItem('hs.'+k,JSON.stringify(v)); }catch(e){} } };
+const VALUE_AS=[['home','What we would use, then sell the rest'],['shop','Shop price for all of it'],['sell','What it would sell for']];
+state.money={...MONEY_DEFAULTS,...LS.get('money',{})};
+const book=()=>priceBook(state.money), P$=v=>'$'+(v<10?v.toFixed(2):v<100?v.toFixed(1).replace(/\.0$/,''):Math.round(v));
+let moneyTimer=null;
+function moneyChanged(){ LS.set('money',state.money); clearTimeout(moneyTimer); moneyTimer=setTimeout(()=>{ if(state.result){ renderMoney(); renderCharts(); renderTiles(); moveNow(); runRange(); } renderPriceHints(); },200); }
+function numField(id,label,value,opt,on){ const inp=el('input',{type:'number',id,min:opt.min??0,max:opt.max??1e6,step:opt.step??0.01,value:String(value),inputmode:'decimal'}); inp.addEventListener('input',()=>{ const v=parseFloat(inp.value); if(isFinite(v)&&v>=(opt.min??0)) on(v); }); return el('label',{class:'num',for:id},el('span',{},label),inp,opt.unit?el('small',{text:opt.unit}):null); }
+function renderPriceHints(){ const b=book(); const n=$('#price-scale'); if(n) n.textContent=Math.abs(b.scale-1)<0.005?'All prices at their defaults.':`Prices you have not set are ${b.scale>1?'up':'down'} ${fmt(Math.abs(b.scale-1)*100,0)}% on the defaults.`; document.querySelectorAll('#price-list input[data-k]').forEach(i=>{ if(state.money.over[i.dataset.k]==null) i.placeholder=b.p(i.dataset.k).toFixed(2); }); }
+function renderPrices(){ const m=state.money, box=$('#prices'); box.replaceChildren(
+    numField('pr-anchor','50 lb bag of layer feed',m.anchor,{min:1,step:0.5,unit:'$ at your store'},v=>{ m.anchor=v; moneyChanged(); }),
+    el('p',{class:'hint',text:'One number to set your local prices. Every price below follows it in proportion, so it stands in for region and inflation. It is an approximation: cattle or power may move differently, and you can set those yourself.'}),
+    el('p',{class:'hint',id:'price-scale'}),
+    (()=>{ const sel=el('select',{id:'pr-value'}); VALUE_AS.forEach(([v,l])=>sel.append(el('option',{value:v,text:l}))); sel.value=m.value; sel.addEventListener('change',()=>{ m.value=sel.value; moneyChanged(); }); return el('label',{class:'num wide',for:'pr-value'},el('span',{text:'Value produce at'}),sel); })(),
+    numField('pr-people','People in the household',m.people,{min:0,max:50,step:1},v=>{ m.people=v; moneyChanged(); }),
+    el('details',{id:'price-more'},el('summary',{text:'Labor, land, inflation and wear'}),
+      numField('pr-infl','Inflation since November 2026',m.inflation,{min:-50,max:500,step:1,unit:'%'},v=>{ m.inflation=v; moneyChanged(); }),
+      numField('pr-wage','Your time',m.wage,{step:1,unit:'$/hour'},v=>{ m.wage=v; moneyChanged(); }), numField('pr-rent','Land rent',m.rent,{step:10,unit:'$/ha a year'},v=>{ m.rent=v; moneyChanged(); }),
+      (()=>{ const i=el('input',{type:'checkbox',id:'pr-wear'}); i.checked=m.wear; i.addEventListener('change',()=>{ m.wear=i.checked; moneyChanged(); }); return el('label',{class:'toggle',for:'pr-wear'},'Count wear, aging stock and replacements',i); })()),
+    el('details',{id:'price-list'},el('summary',{text:'Full price list'}),el('p',{class:'hint',text:'Leave a box empty to let the price follow the feed bag. Prices marked “est.” are rough US figures that have not been checked.'}),
+      ...PRICES.map(([cat,rows])=>el('div',{class:'pr-cat'},el('h3',{text:cat}),...rows.filter(r=>r[0]!=='feed').map(([k,label,unit,,src])=>{ const inp=el('input',{type:'number',id:'pr-'+k.replace('.','-'),'data-k':k,min:0,step:0.01,value:m.over[k]!=null?String(m.over[k]):'',inputmode:'decimal'}); inp.addEventListener('input',()=>{ const v=parseFloat(inp.value); if(inp.value===''||!isFinite(v)||v<0) delete m.over[k]; else m.over[k]=v; moneyChanged(); }); const id=k.split('.')[1], name=id?((PA[id]||GP[id]||{}).name||label):label; const url=(src.match(/https?:\S+/)||[])[0];
+        return el('label',{class:'num',for:'pr-'+k.replace('.','-')},el('span',{},name,' ',url?el('a',{href:url,target:'_blank',rel:'noopener',text:'source'}):el('small',{text:'est.'})),inp,el('small',{text:(unit==='× list'?unit:'$/'+unit)})); })))),
+    el('button',{class:'btn small',type:'button',id:'price-reset',text:'Reset all prices',onclick:()=>{ state.money={...MONEY_DEFAULTS,over:{}}; renderPrices(); moneyChanged(); }}));
+  renderPriceHints(); }
+
+// ---------- many kinds of luck: the same setup over 20 seeds, run in small slices so the page stays responsive ----------
+const verdictOf=m=>m.empty?['Nothing here yet','']:m.score>=80?['Stable ecosystem','good']:m.score>=60?['Mostly balanced','warn']:m.score>=40?['Fragile','serious']:['Unbalanced','critical'];
+let rangeJob=0;
+function runRange(){ const job=++rangeJob, box=$('#range'); const res=state.result; if(!res||res.metrics.empty){ box.replaceChildren(); return; } const mode=state.mode,c={...cur()},w=state.weeks[mode],N=20, out=[], seed0=state.seed; box.replaceChildren(el('p',{class:'hint',text:'Trying 20 runs with different luck…'}));
+  const step=()=>{ if(job!==rangeJob||mode!==state.mode) return; const t0=performance.now(); while(out.length<N&&performance.now()-t0<14){ const keep=state.seed; state.seed=out.length*7919+13; let r; try{ r=MD().simulate(c,w); }finally{ state.seed=keep; } out.push({cat:verdictOf(r.metrics)[1],net:ledger(r,c,book()).net}); } if(out.length<N){ setTimeout(step,30); return; }
+    const cats=[['good','Stable'],['warn','Mostly balanced'],['serious','Fragile'],['critical','Unbalanced']].map(([k,l])=>[k,l,out.filter(o=>o.cat===k).length]).filter(x=>x[2]); const nets=out.map(o=>o.net).sort((a,b)=>a-b), lo=nets[1], hi=nets[N-2], mid=(nets[9]+nets[10])/2; state.range={cats,lo,hi,mid};
+    box.replaceChildren(el('h3',{text:'The same plan, 20 times over'}),el('div',{class:'range-bar',role:'img','aria-label':cats.map(x=>`${x[1]} ${x[2]} of 20`).join(', ')},...cats.map(([k,,n])=>el('i',{class:k,style:`flex:${n}`}))),el('p',{},...cats.map(([k,l,n])=>el('span',{class:'range-k'},el('i',{class:'dot '+k}),`${l} ${n}`))),el('p',{class:'hint',text:`Net money: usually ${money(lo)} to ${money(hi)}, middle ${money(mid)}. ${cats.length>1?'Luck alone can change the verdict, so compare plans on the spread and not on one run.':'Luck does not change this verdict.'}`})); };
+  setTimeout(step,400); }
+
+// ---------- compare: keep one run and see the next beside it ----------
+function snapshot(){ const r=state.result, L=state.ledger, m=r.metrics; return {mode:state.mode,cond:{...cur()},stock:{...allStocked()},weeks:state.weeks[state.mode],name:$('#preset').value!==''?MD().presets[$('#preset').value].name:'Your setup',cat:verdictOf(m),rows:[['Survival',m.survival*100,'%'],[MD().sub2,(isAq()?m.health:isPa()?m.output:m.yieldFrac)*100,'%'],[MD().sub3,(isPa()?m.pastureHealth:m.stability)*100,'%'],['Running costs',L.runTotal,'$'],['Worth of produce',L.incomeTotal,'$'],['Net',L.net,'$'],['Setup',L.setupTotal,'$']]}; }
+function renderCompare(){ const box=$('#compare'), A=state.pinned; if(!A||!state.result||A.mode!==state.mode){ box.hidden=true; return; } const B=snapshot(); box.hidden=false; const show=(v,u)=>u==='$'?money(v):fmt(v,0)+u; const nm=id=>(speciesOf(id)||{}).name||id; const defs=MD().conditions, lab=(d,v)=>d.opts?((d.opts.find(o=>o[0]===v)||[])[1]||v):d.type==='toggle'?(v?'on':'off'):fmtCond(d,v);
+  const diff=[...defs.filter(d=>A.cond[d.id]!==B.cond[d.id]).map(d=>[d.label,lab(d,A.cond[d.id]),lab(d,B.cond[d.id])]),...[...new Set([...Object.keys(A.stock),...Object.keys(B.stock)])].filter(k=>(A.stock[k]||0)!==(B.stock[k]||0)).map(k=>[nm(k),String(A.stock[k]||0),String(B.stock[k]||0)]),...(A.weeks!==B.weeks?[['Weeks',String(A.weeks),String(B.weeks)]]:[])];
+  const row=(h,a,b,c)=>el('tr',{},el('th',{scope:'row',text:h}),el('td',{text:a}),el('td',{text:b}),el('td',{text:c||''}));
+  $('#compare-body').replaceChildren(el('div',{class:'table-view'},el('table',{},el('thead',{},el('tr',{},el('th',{text:''}),el('th',{text:'Kept run'}),el('th',{text:'This run'}),el('th',{text:'Change'}))),el('tbody',{},row('Verdict',A.cat[0],B.cat[0]),...A.rows.map(([l,v,u],i)=>{ const d=B.rows[i][1]-v; return row(l,show(v,u),show(B.rows[i][1],u),Math.abs(d)<0.5?'same':(d>0?'+':'')+show(d,u)); }),...(diff.length?[el('tr',{},el('th',{colspan:'4',scope:'rowgroup',text:'What you changed'}))]:[]),...diff.map(d=>row(...d))))),el('p',{class:'hint',text:diff.length?'':'Same settings so far. Change something to compare.'})); }
+
+// ---------- simple view: the few settings that matter most ----------
+const SIMPLE={aquarium:['volume','temp','filter','wc','feed','cycled'],garden:['area','climate','rain','irrigation','compost','weeding'],pasture:['area','climate','fence','shelter','feed','paddocks']}, SIMPLE_CHARTS=4, SIMPLE_TILES=8;
+state.simple=LS.get('simple',true);
+function applySimple(){ document.documentElement.toggleAttribute('data-simple',state.simple); document.querySelectorAll('#view-simple,#view-full').forEach(b=>b.setAttribute('aria-pressed',String((b.id==='view-simple')===state.simple))); }
+function setSimple(on){ state.simple=on; LS.set('simple',on); applySimple(); renderConditions(); }
+
 // ---------- presets ----------
-function renderPresets(){ const sel=$('#preset'); sel.replaceChildren(el('option',{value:'',text:'Choose a preset…'}),...MD().presets.map((p,i)=>el('option',{value:String(i),text:p.name}))); $('#preset-blurb').textContent=''; }
+function renderPresets(){ const sel=$('#preset'); sel.replaceChildren(el('option',{value:'',text:'Choose a preset…'}),...MD().presets.map((p,i)=>el('option',{value:String(i),text:p.name}))); const same=(a,b)=>{ const k=Object.keys(a); return k.length===Object.keys(b||{}).length&&k.every(x=>a[x]===b[x]); }, pi=MD().presets.findIndex(p=>same(p.stock,state.stock[state.mode])&&Object.entries(p.cond).every(([k,v])=>cur()[k]===v)); sel.value=pi>=0?String(pi):''; $('#preset-blurb').textContent=pi>=0?MD().presets[pi].blurb:''; }
 $('#preset').addEventListener('change',()=>{ const p=MD().presets[$('#preset').value]; $('#preset-blurb').textContent=p?p.blurb:''; });
 $('#preset-load').addEventListener('click',()=>{ const p=MD().presets[$('#preset').value]; if(!p) return; loadPreset(p); });
 function loadPreset(p){ state.cond[state.mode]={...defaults(MD().conditions),...p.cond}; state.stock[state.mode]={...p.stock}; if(isAq()) state.plants.aquarium={...(p.plants||{})}; state.order[state.mode]=[...Object.keys(p.stock),...(isAq()?Object.keys(p.plants||{}):[])]; $('#preset-blurb').textContent=p.blurb; renderConditions(); renderRoster(); afterChange(true); }
@@ -1682,12 +1743,12 @@ function loadPreset(p){ state.cond[state.mode]={...defaults(MD().conditions),...
 // ---------- conditions ----------
 function renderConditions(){ const box=$('#conditions'); box.replaceChildren(); const defs=MD().conditions; const c=cur();
   $('#cond-title').textContent=MD().condTitle;
-  defs.forEach(d=>{ const f=el('div',{class:'field'}); const id='c-'+d.id;
+  defs.filter(d=>!state.simple||SIMPLE[state.mode].includes(d.id)).forEach(d=>{ const f=el('div',{class:'field'}); const id='c-'+d.id;
     if(d.type==='seg'){ f.append(el('label',{text:d.label,for:id}),el('span',{class:'val'})); const seg=el('div',{class:'seg',role:'group','aria-label':d.label,id}); d.opts.forEach(([v,l])=>seg.append(el('button',{type:'button',text:l,'aria-pressed':String(c[d.id]===v),onclick:()=>{c[d.id]=v;[...seg.children].forEach(b=>b.setAttribute('aria-pressed',String(b.textContent===l)));afterChange();}}))); f.append(seg); }
     else if(d.type==='toggle'){ const lab=el('label',{class:'toggle',for:id},d.label); const inp=el('input',{type:'checkbox',id}); inp.checked=!!c[d.id]; inp.addEventListener('change',()=>{c[d.id]=inp.checked;afterChange();}); lab.append(inp); lab.style.gridColumn='1/-1'; f.append(lab); }
     else if(d.type==='select'){ f.append(el('label',{text:d.label,for:id}),el('span',{class:'val'})); const sel=el('select',{id}); d.opts.forEach(([v,l])=>sel.append(el('option',{value:v,text:l}))); sel.value=c[d.id]; sel.addEventListener('change',()=>{c[d.id]=sel.value; if(d.id==='climate'){ c.rain=CLIMATES[c.climate].rain; renderConditions(); $('#c-climate').focus(); } afterChange();}); f.append(sel); }
     else { const val=el('span',{class:'val',text:fmtCond(d,c[d.id])}); const inp=el('input',{type:'range',id,min:d.min,max:d.max,step:d.step,value:c[d.id]}); inp.addEventListener('input',()=>{c[d.id]=Number(inp.value);val.textContent=fmtCond(d,c[d.id]);afterChange();}); f.append(el('label',{text:d.label,for:id}),val,inp); }
-    if(d.hint) f.append(el('div',{class:'hint',text:d.hint})); box.append(f); }); }
+    if(d.hint) f.append(el('div',{class:'hint',text:d.hint})); box.append(f); }); if(state.simple) box.append(el('button',{class:'btn small',type:'button',text:`Show all ${defs.length} settings`,onclick:()=>setSimple(false)})); }
 const fmtCond=(d,v)=>`${v}${d.unit?' '+d.unit:''}`;
 $('#cond-reset').addEventListener('click',()=>{ state.cond[state.mode]=defaults(MD().conditions); renderConditions(); afterChange(); });
 
@@ -1716,8 +1777,8 @@ function afterChange(force){ renderStatic(); Scene3D.sync(); if(force||$('#autor
 function renderStatic(){ renderMatrix(); if(!state.result) renderFindings([]); }
 
 // ---------- run & playback ----------
-function run(){ stopPlayback(); Scene3D.sync(); const c=cur(); const w=state.weeks[state.mode]; const res=MD().simulate(c,w); state.result=res; const n=(isAq()?res.series.day:res.series.week).length; $('#scrub').max=n-1; state.t=0; renderCharts(); renderVerdict(); renderLog(); renderFindings(dynamicFindings(res)); $('#pause').disabled=false; startPlayback(); }
-function startPlayback(){ const n=Number($('#scrub').max); if(state.speed===SPEED_SKIP){ state.t=n; tick(); $('#status-badge').textContent='Finished'; $('#pause').textContent='Replay'; return; } state.playing=true; $('#pause').textContent='Pause'; $('#fs-play').textContent='Pause'; $('#status-badge').textContent='Running'; const ms=(isAq()?45:isPa()?200:280)/SPEED_MULT[state.speed]; clearInterval(state.timer); state.timer=setInterval(()=>{ if(state.t>=n){ stopPlayback(); return; } if(Scene3D.holding()) return; /* hold while a notable event plays out */ state.t++; tick(); },ms); }
+function run(){ stopPlayback(); Scene3D.sync(); const c=cur(); const w=state.weeks[state.mode]; const res=MD().simulate(c,w); state.result=res; const n=(isAq()?res.series.day:res.series.week).length; $('#scrub').max=n-1; state.t=0; renderCharts(); renderVerdict(); renderLog(); renderFindings(dynamicFindings(res)); renderCompare(); runRange(); $('#pause').disabled=false; startPlayback(); }
+function startPlayback(){ const n=Number($('#scrub').max); if(state.speed===SPEED_SKIP){ state.t=n; tick(); $('#status-badge').textContent='Finished'; $('#pause').textContent='Replay'; return; } state.playing=true; $('#pause').textContent='Pause'; $('#fs-play').textContent='Pause'; $('#status-badge').textContent='Running'; const ms=(isAq()?45:isPa()?200:280)/SPEED_MULT[state.speed]/Math.max(1,state.weeks[state.mode]/52); /* long runs play faster */ clearInterval(state.timer); state.timer=setInterval(()=>{ if(state.t>=n){ stopPlayback(); return; } if(Scene3D.holding()) return; /* hold while a notable event plays out */ state.t++; tick(); },ms); }
 function stopPlayback(){ state.playing=false; clearInterval(state.timer); $('#pause').textContent='Resume'; $('#fs-play').textContent=state.result&&state.t>=Number($('#scrub').max)?'Replay':'Resume'; if(state.result) $('#status-badge').textContent=state.t>=Number($('#scrub').max)?'Finished':'Paused'; }
 function tick(){ const res=state.result; if(!res) return; $('#scrub').value=state.t; const d=isAq()?res.series.day[state.t]:res.series.week[state.t]*7; $('#clock').textContent=isAq()?`Week ${Math.floor(d/7)+1} · Day ${d}`:`Week ${res.series.week[state.t]+1}`; $('#readings-when').textContent=isAq()?`day ${d}`:`week ${res.series.week[state.t]+1}`; renderTiles(); moveNow(); Scene3D.update(); renderHud(); $('#fs-play').textContent=state.playing?'Pause':(state.t>=Number($('#scrub').max)?'Replay':'Resume'); if(state.t>=Number($('#scrub').max)&&state.playing) stopPlayback(); }
 $('#scrub').addEventListener('input',()=>{ stopPlayback(); state.t=Number($('#scrub').value); tick(); });
@@ -1735,9 +1796,13 @@ function renderHud(){ if(!isFull()) return; const hud=$('#hud'); const res=state
   else { pill('Soil water',fmt(S.moisture[t]*100,0)+'%',S.moisture[t]<0.35||S.moisture[t]>1.05?'serious':'good'); pill('Air',fmt(S.temp[t],0)+' °C',S.tmin[t]<0?'critical':S.temp[t]>33?'serious':'good'); pill('N',fmt(S.nitrogen[t],0),statusOf(-S.nitrogen[t],[[-30,'good'],[-15,'warn'],[0,'serious']])); pill('Aphids',fmt(S.aphids[t],0),statusOf(S.aphids[t],[[20,'good'],[40,'warn'],[70,'serious'],[101,'critical']])); pill('Bees',fmt(S.pollinators[t],0),statusOf(-S.pollinators[t],[[-50,'good'],[-30,'warn'],[0,'serious']])); }
   hud.append(row); if(t>=Number($('#scrub').max)){ const sc=res.metrics.score; const cls=sc>=80?'good':sc>=60?'warn':sc>=40?'serious':'critical'; const r2=el('div',{class:'hud-row'}); r2.append(el('span',{},el('i',{class:'dot '+cls}),'Verdict ',el('b',{text:sc>=80?'Stable':sc>=60?'Mostly balanced':sc>=40?'Fragile':'Unbalanced'}))); hud.append(r2); } }
 $('#run').addEventListener('click',()=>run());
+$('#keep').addEventListener('click',()=>{ if(!state.result) return; state.pinned=snapshot(); renderCompare(); $('#status-badge').textContent='Kept'; });
+$('#compare-clear').addEventListener('click',()=>{ state.pinned=null; renderCompare(); });
+$('#view-simple').addEventListener('click',()=>setSimple(true)); $('#view-full').addEventListener('click',()=>setSimple(false)); renderPrices(); applySimple();
 $('#pause').addEventListener('click',()=>{ if(state.playing) stopPlayback(); else { if(state.t>=Number($('#scrub').max)) state.t=0; startPlayback(); } });
 $('#reroll').addEventListener('click',()=>{ state.seed=Math.floor(Math.random()*1e6)+1; run(); });
-$('#weeks').addEventListener('input',()=>{ state.weeks[state.mode]=Number($('#weeks').value); $('#weeks-val').textContent=`${state.weeks[state.mode]} weeks`; afterChange(); });
+$('#weeks').addEventListener('input',()=>{ state.weeks[state.mode]=Number($('#weeks').value); $('#weeks-val').textContent=weeksText(state.weeks[state.mode]); afterChange(); });
+const MAX_WEEKS={aquarium:156,garden:52,pasture:312}, weeksText=w=>w>52?`${w} weeks (${fmt(w/52,1)} years)`:`${w} weeks`;
 const SPEED_MULT=[0,0.1,0.25,0.5,1,2,4], SPEED_LABEL=['','0.1×','0.25×','0.5×','1×','2×','4×','Skip to end'], SPEED_SKIP=7;
 function setSpeed(v){ state.speed=v; $('#speed').value=v; $('#speed-val').textContent=SPEED_LABEL[v]; $('#fs-speed').textContent=SPEED_LABEL[Math.min(v,SPEED_SKIP-1)]; if(state.playing) startPlayback(); }
 $('#speed').addEventListener('input',()=>setSpeed(Number($('#speed').value)));
@@ -1759,7 +1824,7 @@ function renderTiles(){ const res=state.result, t=state.t, box=$('#tiles'); if(!
       tile('pH',fmt(S.ph[t],2),'',statusOf(Math.abs(S.ph[t]-cur().ph),[[0.3,'good'],[0.6,'warn'],[9,'serious']]),Math.abs(S.ph[t]-cur().ph)<0.3?'stable':'drifting'),
       tile('Water temperature',fmt(S.temp[t],1),'°C',Math.abs(S.temp[t]-cur().temp)>3?'warn':'good',Math.abs(S.temp[t]-cur().temp)>3?'off its setting':'steady'),tile('KH (buffer)',fmt(S.kh[t],1),'°dKH',S.kh[t]<1?'critical':S.kh[t]<2?'serious':S.kh[t]<3?'warn':'good',S.kh[t]<1?'buffer gone':S.kh[t]<2?'pH can crash':'holding pH'),tile('Disease',fmt(S.disease[t],0),'/100',statusOf(S.disease[t],[[20,'good'],[40,'warn'],[60,'serious'],[101,'critical']])),tile('Ich',fmt(S.ich[t],0),'/100',statusOf(S.ich[t],[[1,'good'],[15,'warn'],[50,'serious'],[101,'critical']]),S.ich[t]<1?'none':'white spots'),tile('Food eaten',fmt(S.eaten[t]*100,0),'%',S.eaten[t]<0.8?'warn':'good',S.eaten[t]<0.8?'the rest is rotting':'fish clear it'),tile('Animals',fmt(alive,0),'alive'),tile('Plant mass',fmt(Object.values(S.plantB).reduce((s,a)=>s+a[t],0)*100/Math.max(1,Object.keys(S.plantB).length),0),'% grown'));
   } else { const alive=Object.values(S.alive).reduce((s,a)=>s+a[t],0);
-    box.append(spentTile(t),tile('Soil moisture',fmt(S.moisture[t]*100,0),'% of capacity',statusOf(Math.abs(S.moisture[t]-0.7),[[0.3,'good'],[0.4,'warn'],[9,'serious']]),S.moisture[t]<0.35?'drought':S.moisture[t]>1.05?'waterlogged':'fine'),
+    box.append(spentTile(t),tile('Soil moisture',fmt(S.moisture[t]*100,0),'% of capacity',S.moisture[t]<0.3||S.moisture[t]>1.1?'serious':S.moisture[t]<0.4||S.moisture[t]>1?'warn':'good',S.moisture[t]<0.3?'drought':S.moisture[t]<0.4?'getting dry':S.moisture[t]>1.1?'waterlogged':S.moisture[t]>1?'saturated':'fine'),
       tile('Air temperature',fmt(S.temp[t],0),'°C',S.tmin[t]<0?'critical':S.temp[t]>33?'serious':'good',S.tmin[t]<0?'frost':S.temp[t]>33?'heatwave':`low ${fmt(S.tmin[t],0)} °C`),
       tile('Rain + irrigation',fmt(S.rain[t],0),'mm/week'),
       tile('Soil nitrogen',fmt(S.nitrogen[t],0),'/120',statusOf(-S.nitrogen[t],[[-30,'good'],[-15,'warn'],[0,'serious']])),
@@ -1859,7 +1924,7 @@ function renderCharts(){ const res=state.result, box=$('#charts'); box.replaceCh
     if(hs.length) chartEls.push(lineChart({title:'Plant condition',sub:'% · zero once a species is gone',x,xLabel:xl,yMax:100,unit:'%',yFmt:v=>fmt(v,0),series:hs}));
     const rows=res.plants.filter(p=>p.sp.yieldKg>0).map(p=>({name:p.sp.name,value:p.Y,max:p.sp.yieldKg*p.n0,color:colorFor(p.sp.id)}));
     if(rows.length) chartEls.push(barMeter({title:'Harvest',sub:'kg harvested against what the planting could give',unit:'kg',rows})); }
-  { const LG=state.ledger=ledger(res); const x=isAq()?S.day:S.week; const xl=isAq()?((i,long)=>long?`Week ${Math.floor(x[i]/7)+1}, day ${x[i]}`:`wk ${Math.floor(x[i]/7)+1}`):((i,long)=>long?`Week ${x[i]+1}`:`wk ${x[i]+1}`); const ser=[{name:'Running costs',values:LG.spent,color:css('--s2')}]; if(LG.earned.some(v=>v>0)) ser.push({name:isAq()?'Given back':'Produce worth',values:LG.earned,color:css('--s3')}); chartEls.unshift(lineChart({title:'Money over time',sub:'$ so far · running costs against the shop value of what comes out (setup not included)',x,xLabel:xl,unit:'$',yFmt:v=>'$'+fmt(v,0),series:ser})); }
+  { const LG=state.ledger=ledger(res,cur(),book()); const x=isAq()?S.day:S.week; const xl=isAq()?((i,long)=>long?`Week ${Math.floor(x[i]/7)+1}, day ${x[i]}`:`wk ${Math.floor(x[i]/7)+1}`):((i,long)=>long?`Week ${x[i]+1}`:`wk ${x[i]+1}`); const ser=[{name:'Running costs',values:LG.spent,color:css('--s2')}]; if(LG.earned.some(v=>v>0)) ser.push({name:isAq()?'Given back':'Produce worth',values:LG.earned,color:css('--s3')}); chartEls.unshift(lineChart({title:'Money over time',sub:'$ so far · running costs against the shop value of what comes out (setup not included)',x,xLabel:xl,unit:'$',yFmt:v=>'$'+fmt(v,0),series:ser})); }
   chartEls.forEach(c=>box.append(c)); renderTable(); }
 function moveNow(){ chartEls.forEach(c=>c._now&&c._now(state.t)); }
 $('#table-toggle').addEventListener('change',()=>{ $('#table-view').hidden=!$('#table-toggle').checked; $('#charts').hidden=$('#table-toggle').checked; });
@@ -1872,25 +1937,27 @@ function renderTable(){ const res=state.result, box=$('#table-view'); box.replac
 // ---------- verdict ----------
 // ---------- money: setup, running costs and the value of what comes out, at rough 2026 US prices ----------
 const money=usd;
-function renderMoney(){ const box=$('#money'); const res=state.result; if(!res){ $('#money-strip').hidden=true; box.replaceChildren(el('div',{class:'empty',text:'Run the simulation to see the bill.'})); return; } const L=state.ledger=ledger(res);
+function renderMoney(){ const box=$('#money'); const res=state.result; if(!res){ $('#money-strip').hidden=true; box.replaceChildren(el('div',{class:'empty',text:'Run the simulation to see the bill.'})); return; } const L=state.ledger=ledger(res,cur(),book());
   const span=res.mode==='aquarium'?`${fmt(L.months,0)} months`:`${res.series.week.length} weeks`;
   const head=el('div',{class:'money-head'},el('div',{class:'mh'},el('div',{class:'l',text:'Running costs'}),el('div',{class:'v',text:money(L.runTotal)}),el('div',{class:'s',text:`${money(L.runTotal/Math.max(L.months,0.25))} a month · ${span}`})),
-    el('div',{class:'mh'},el('div',{class:'l',text:res.mode==='aquarium'?'Given back':'Produce worth'}),el('div',{class:'v',text:money(L.incomeTotal)}),el('div',{class:'s',text:res.mode==='aquarium'?'young traded in':'at shop prices'})),
-    el('div',{class:'mh'},el('div',{class:'l',text:'Net'}),el('div',{class:'v '+(L.net>=0?'st-good':'st-serious'),text:(L.net>=0?'+':'')+money(L.net)}),el('div',{class:'s',text:(L.net>=0?'ahead':'behind')+(L.lost>0?', after losses':' on running costs')})));
+    el('div',{class:'mh'},el('div',{class:'l',text:res.mode==='aquarium'?'Given back':'Produce worth'}),el('div',{class:'v',text:money(L.incomeTotal)}),el('div',{class:'s',text:res.mode==='aquarium'?'young traded in':{home:'used at home, rest sold',shop:'at shop prices',sell:'if you sold it all'}[state.money.value]})),
+    el('div',{class:'mh'},el('div',{class:'l',text:'Net'}),el('div',{class:'v '+(L.net>=0?'st-good':'st-serious'),text:(L.net>=0?'+':'')+money(L.net)}),el('div',{class:'s',text:(L.net>=0?'ahead':'behind')+(L.lost>0?', after losses':' on running costs')})),
+    el('div',{class:'mh'},el('div',{class:'l',text:'Setup'}),el('div',{class:'v',text:money(L.setupTotal)}),el('div',{class:'s',text:res.mode==='aquarium'?'once':L.payback==null?'never pays back':L.payback>200?'over 200 years to pay back':`pays back in ${L.payback<1.5?'about a year':fmt(L.payback,0)+' years'}`})));
   const bars=(rows,colorVar)=>{ const max=Math.max(1e-6,...rows.map(r=>r[1])); return el('div',{class:'money-rows'},...rows.sort((a,b)=>b[1]-a[1]).map(([l,v])=>el('div',{class:'mr'},el('span',{class:'ml',text:l}),el('span',{class:'mb'},el('i',{style:`width:${Math.max(2,v/max*100)}%;background:var(${colorVar})`})),el('span',{class:'mv mono',text:money(v)})))); };
   const strip=$('#money-strip'); strip.hidden=false; $('#money-strip-head').replaceChildren(...[...head.children].map(n=>n.cloneNode(true)));
   box.replaceChildren(head,...(L.unit.length?[el('div',{class:'money-unit'},...L.unit.map(u=>el('p',{text:u})))]:[]),
     el('h3',{text:'Where the money goes'}),bars(L.run,'--s2'),...(L.lost>0?[el('div',{class:'money-rows'},el('div',{class:'mr'},el('span',{class:'ml',text:'Animals lost (replacement value)'}),el('span',{class:'mb'},el('i',{style:`width:${Math.max(2,Math.min(100,L.lost/Math.max(1e-6,...L.run.map(r=>r[1]))*100))}%;background:var(--critical)`})),el('span',{class:'mv mono',text:money(L.lost)})))]:[]),...(L.income.length?[el('h3',{text:res.mode==='aquarium'?'What comes back':'What it produces'}),bars(L.income,'--s3')]:[]),
-    el('details',{},el('summary',{text:`Setup, once: ${money(L.setupTotal)}`}),bars(L.setup,'--s1'),L.net>0&&L.setupTotal>0?el('p',{class:'hint',text:`At this rate the setup pays for itself in about ${fmt(L.setupTotal/(L.net/Math.max(L.months,0.25))/12,1)} years.`}):null),
-    el('p',{class:'hint',text:L.note})); }
-function renderVerdict(){ renderMoney(); const res=state.result; const m=res.metrics; const sc=m.score; const cat=sc>=80?['Stable ecosystem','good']:sc>=60?['Mostly balanced','warn']:sc>=40?['Fragile','serious']:['Unbalanced','critical'];
-  $('#score-cat').replaceChildren(el('i',{class:'dot '+cat[1]}),cat[0]);
+    el('details',{},el('summary',{text:`Setup, once: ${money(L.setupTotal)}`}),bars(L.setup,'--s1'),null),
+    el('p',{class:'hint',text:`${L.note?L.note+' ':''}About ${fmt(L.hours,1)} hours of work a week${state.money.wage?'':', not charged'}. Wear and aging stock come to about ${money(L.wearYear)} a year${state.money.wear?', counted above':', not counted'}.`})); }
+function renderVerdict(){ renderMoney(); const res=state.result; const m=res.metrics; const cat=verdictOf(m);
+  $('#score-cat').replaceChildren(...(cat[1]?[el('i',{class:'dot '+cat[1]})]:[]),cat[0]);
   /* plain-language summary: what held and the weakest point, instead of a score */
-  const dims=[[isAq()?'survival':isPa()?'survival over the year':'survival to the end of the season',m.survival],[MD().sub2.toLowerCase(),isAq()?m.health:isPa()?m.output:m.yieldFrac],[MD().sub3.toLowerCase(),isPa()?m.pastureHealth:m.stability],['the roles that keep it self-correcting',m.roleScore]];
+  const dims=[[isAq()?'survival':isPa()?'survival over the year':'survival to the end of the season',m.survival],[MD().sub2.toLowerCase(),isAq()?m.health:isPa()?m.output:m.yieldFrac],[MD().sub3.toLowerCase(),isPa()?m.pastureHealth:m.stability]].slice(0,m.noCrops?1:3);
   const gone=m.extinct&&m.extinct.length, ds=gone?dims.slice(1):dims, held=ds.filter(d=>d[1]>=0.85).map(d=>d[0]), weak=ds.filter(d=>d[1]<0.8).sort((a,b)=>a[1]-b[1]);
   const cap=t=>t.charAt(0).toUpperCase()+t.slice(1), list=a=>a.length<2?a.join(''):a.slice(0,-1).join(', ')+' and '+a[a.length-1];
-  $('#score-why').textContent=[m.extinct&&m.extinct.length?`Lost entirely: ${m.extinct.join(', ')}. That alone counts heavily against it.`:'',held.length?`Held up: ${list(held)}.`:'',weak.length?`${gone?'Also weak':'Weakest point'}: ${weak[0][0]} (${fmt(weak[0][1]*100,0)}%).`:gone?'':'Nothing stood out as weak.'].filter(Boolean).join(' ');
-  const sub=$('#subscores'); sub.replaceChildren(el('div',{},el('span',{text:isAq()?'Survival':isPa()?'Survival over the year':'Survived the season'}),el('b',{text:fmt(m.survival*100,0)+'%'})),el('div',{},el('span',{text:MD().sub2}),el('b',{text:fmt((isAq()?m.health:isPa()?m.output:m.yieldFrac)*100,0)+'%'})),el('div',{},el('span',{text:MD().sub3}),el('b',{text:fmt((isPa()?m.pastureHealth:m.stability)*100,0)+'%'})),el('div',{},el('span',{text:'Roles filled'}),el('b',{text:`${Object.values(m.roles).filter(Boolean).length}/${Object.keys(m.roles).length}`})));
+  if(m.empty){ $('#score-why').textContent='Add something to the system and run it. There is nothing to balance yet.'; $('#subscores').replaceChildren(); return; }
+  $('#score-why').textContent=[m.noCrops?'Nothing here is grown for harvest, so this can be no better than mostly balanced.':'',m.extinct&&m.extinct.length?`Lost entirely: ${m.extinct.join(', ')}. That alone counts heavily against it.`:'',held.length?`Held up: ${list(held)}.`:'',weak.length?`${gone?'Also weak':'Weakest point'}: ${weak[0][0]} (${fmt(weak[0][1]*100,0)}%).`:gone?'':'Nothing stood out as weak.'].filter(Boolean).join(' ');
+  const sub=$('#subscores'); sub.replaceChildren(el('div',{},el('span',{text:isAq()?'Survival':isPa()?'Survival over the year':'Survived the season'}),el('b',{text:fmt(m.survival*100,0)+'%'})),el('div',{},el('span',{text:MD().sub2}),el('b',{text:fmt((isAq()?m.health:isPa()?m.output:m.yieldFrac)*100,0)+'%'})),el('div',{},el('span',{text:MD().sub3}),el('b',{text:fmt((isPa()?m.pastureHealth:m.stability)*100,0)+'%'})),el('div',{},el('span',{text:'Checklist (not scored)'}),el('b',{text:`${Object.values(m.roles).filter(Boolean).length}/${Object.keys(m.roles).length}`})));
   renderRoles(sub,state.result); }
 // ---------- checklist explainers ----------
 // Each entry returns {why, fix, detail}. `detail` uses the user's own numbers so a failed item says what is wrong here, not in general.
@@ -1982,8 +2049,8 @@ function renderNotes(){ const box=$('#notes'); box.replaceChildren(...MD().notes
 
 // ---------- mode switching ----------
 function setMode(mode){ stopPlayback(); state.mode=mode; state.result=null; document.documentElement.setAttribute('data-mode',mode); document.querySelectorAll('.modes button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.mode===mode))); if(location.hash!=='#'+mode) history.replaceState(null,'','#'+mode);
-  $('#weeks').value=state.weeks[mode]; $('#weeks-val').textContent=`${state.weeks[mode]} weeks`; $('#clock').textContent=MD().clock0; $('#status-badge').textContent='Not run yet'; $('#scrub').max=0; $('#scrub').value=0; $('#pause').disabled=true;
-  renderPresets(); renderConditions(); renderRoster(); renderNotes(); renderTiles(); $('#charts').replaceChildren(); $('#table-view').replaceChildren(); $('#log').replaceChildren(); $('#money-strip').hidden=true; $('#money').replaceChildren(el('div',{class:'empty',text:'Run the simulation to see the bill.'})); $('#score-cat').textContent='Run the simulation'; $('#score-why').textContent='The verdict looks at survival, health, how steady the key readings stayed, output, and whether the roles that keep a system self-correcting are filled.'; $('#subscores').replaceChildren(); Scene3D.setMode(mode); renderStatic();
+  $('#weeks').max=MAX_WEEKS[mode]; $('#weeks').value=state.weeks[mode]; $('#weeks-val').textContent=weeksText(state.weeks[mode]); $('#clock').textContent=MD().clock0; $('#status-badge').textContent='Not run yet'; $('#scrub').max=0; $('#scrub').value=0; $('#pause').disabled=true;
+  renderPresets(); renderConditions(); renderRoster(); renderNotes(); renderTiles(); $('#charts').replaceChildren(); $('#table-view').replaceChildren(); $('#log').replaceChildren(); $('#money-strip').hidden=true; $('#money').replaceChildren(el('div',{class:'empty',text:'Run the simulation to see the bill.'})); $('#score-cat').textContent='Run the simulation'; $('#score-why').textContent='The verdict looks at survival, health, how steady the key readings stayed, and output. The checklist explains, it does not score.'; $('#subscores').replaceChildren(); Scene3D.setMode(mode); renderStatic();
   if(Object.keys(allStocked()).length) run(); }
 document.querySelectorAll('.modes button').forEach(b=>b.addEventListener('click',()=>setMode(b.dataset.mode)));
 window.addEventListener('hashchange',()=>{ const h=location.hash.replace('#',''); if(MODES[h]&&h!==state.mode) setMode(h); });
