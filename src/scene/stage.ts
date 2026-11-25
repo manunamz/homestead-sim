@@ -51,6 +51,7 @@ export const stage: Record<string, any> = {
   theta: 0.95,
   phi: 1.15,
   dist: 16,
+  homeDist: 16,
   target: null,
   raf: null,
   hasThree: typeof THREE !== 'undefined',

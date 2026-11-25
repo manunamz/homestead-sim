@@ -204,15 +204,15 @@ export function quad(o: any): THREE.Group {
       }
     };
     const bump: any = o.wool
-                     ? (x: number, y: number, z: number, P: any): number =>
-                         P.part === 'body' ||
-                         (P.part === 'neck' && !o.topknot) ||
-                         (P.part === 'leg' && y > legLen * 0.55)
-                           ? Hh *
-                             (0.05 * Math.max(0, snoise((x / Hh) * 9, (y / Hh) * 9, (z / Hh) * 9)) +
-                               0.025 * Math.abs(Math.sin((x / Hh) * 45 + (y / Hh) * 13) * Math.cos((z / Hh) * 41)))
-                           : 0
-                     : null;
+                    ? (x: number, y: number, z: number, P: any): number =>
+                        P.part === 'body' ||
+                        (P.part === 'neck' && !o.topknot) ||
+                        (P.part === 'leg' && y > legLen * 0.55)
+                          ? Hh *
+                            (0.05 * Math.max(0, snoise((x / Hh) * 9, (y / Hh) * 9, (z / Hh) * 9)) +
+                              0.025 * Math.abs(Math.sin((x / Hh) * 45 + (y / Hh) * 13) * Math.cos((z / Hh) * 41)))
+                          : 0
+                    : null;
     const sc: any = sculptMesh(prims, {
       k: Hh * 0.09,
       cell: Hh * 0.05,

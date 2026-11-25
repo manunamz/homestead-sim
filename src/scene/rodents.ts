@@ -132,8 +132,8 @@ export function stepRats(): void {
           bd: number = -1;
         for (let k: number = 0; k < (near ? stage.ratSpots.length : 1); k++) {
           const s: any = near
-                        ? stage.ratSpots[k]
-                        : stage.ratSpots[Math.floor(Math.random() * stage.ratSpots.length)],
+                       ? stage.ratSpots[k]
+                       : stage.ratSpots[Math.floor(Math.random() * stage.ratSpots.length)],
             d: number = near ? Math.hypot(near.position.x - s[0], near.position.z - s[1]) : 0;
           if (d > bd) {
             bd = d;

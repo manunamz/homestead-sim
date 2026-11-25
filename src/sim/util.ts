@@ -40,8 +40,8 @@ export function plural(name: string, n: any): string {
   if (n === 1) return name;
   const base: string = name.replace(/\s*\(.*\)\s*$/, '');
   return base.endsWith('s')
-        ? base
-        : base.endsWith('sh') || base.endsWith('ch')
-        ? base + 'es'
-        : base + 's';
+       ? base
+       : base.endsWith('sh') || base.endsWith('ch')
+       ? base + 'es'
+       : base + 's';
 }

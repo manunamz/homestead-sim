@@ -481,8 +481,8 @@ export function simulateGarden(cond: GardenCond, stock: Counts, weeks: number, s
       if (sp.tags.includes('shadeTolerant') && T > 24) lightF = Math.max(lightF, 0.9);
       const diff: number = S.M - sp.water;
       const wetStart: number = sp.tags.includes('dryLover')
-                              ? ({ sandy: 1.0, loam: 0.82, clay: 0.7 } as Record<string, number>)[cond.soil]
-                              : 1.0;
+                             ? ({ sandy: 1.0, loam: 0.82, clay: 0.7 } as Record<string, number>)[cond.soil]
+                             : 1.0;
       const wf: number =
         diff < 0
           ? clamp(1 + diff / (sp.tags.includes('dryLover') ? 0.6 : 0.35), 0.05, 1)
@@ -718,14 +718,14 @@ export function simulateGarden(cond: GardenCond, stock: Counts, weeks: number, s
   const n0: number = plants.reduce((s, p) => s + p.n0, 0);
   const seasonEnd: number = Math.min(L, weeks);
   const pooledS: number = n0
-                         ? (aliveAtSeasonEnd === null ? plants.reduce((s, p) => s + p.n, 0) : aliveAtSeasonEnd) / n0
-                         : 1;
-  const perSpS: number = plants.length
-                        ? plants.reduce(
-                          (s, p) => s + (p.goneWeek !== undefined && p.goneWeek <= seasonEnd ? 0 : 1),
-                          0,
-                        ) / plants.length
+                        ? (aliveAtSeasonEnd === null ? plants.reduce((s, p) => s + p.n, 0) : aliveAtSeasonEnd) / n0
                         : 1;
+  const perSpS: number = plants.length
+                       ? plants.reduce(
+                         (s, p) => s + (p.goneWeek !== undefined && p.goneWeek <= seasonEnd ? 0 : 1),
+                         0,
+                       ) / plants.length
+                       : 1;
   const survival: number = 0.5 * pooledS + 0.5 * perSpS;
   const extinct: string[] = plants.filter(p => p.goneWeek !== undefined && p.goneWeek <= seasonEnd)
                                   .map(p => p.sp.name);
@@ -769,14 +769,14 @@ export function simulateGarden(cond: GardenCond, stock: Counts, weeks: number, s
   const empty: boolean = !plants.length,
     noCrops: boolean = !empty && potential <= 0;
   let score: number = empty
-                     ? 0
-                     : Math.round(
-                       100 *
-                           (noCrops
-                             ? 0.5 * survival + 0.5 * stability
-                             : 0.3 * survival + 0.4 * yieldFrac + 0.3 * stability) *
-                           (extinct.length ? 0.7 : 1),
-                     );
+                    ? 0
+                    : Math.round(
+                      100 *
+                          (noCrops
+                            ? 0.5 * survival + 0.5 * stability
+                            : 0.3 * survival + 0.4 * yieldFrac + 0.3 * stability) *
+                          (extinct.length ? 0.7 : 1),
+                    );
   if (noCrops) score = Math.min(score, 79);
   return {
     mode: 'garden',

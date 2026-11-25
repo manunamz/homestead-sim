@@ -210,21 +210,21 @@ export function makeSnail(sp: any, s: number): THREE.Group {
     } else noise(x, w, h, ['#8a6a4a', '#d8c8a8'], 60, 3);
   });
   const prof: THREE.Vector2[] = lk.cone
-                               ? [
-                                 new THREE.Vector2(0, 0),
-                                 new THREE.Vector2(0.3, 0.02),
-                                 new THREE.Vector2(0.28, 0.3),
-                                 new THREE.Vector2(0.15, 0.7),
-                                 new THREE.Vector2(0, 1.0),
-                               ]
-                               : [
-                                 new THREE.Vector2(0, 0),
-                                 new THREE.Vector2(0.4, 0.02),
-                                 new THREE.Vector2(0.42, 0.15),
-                                 new THREE.Vector2(0.3, 0.33),
-                                 new THREE.Vector2(0.1, 0.42),
-                                 new THREE.Vector2(0, 0.43),
-                               ];
+                              ? [
+                                new THREE.Vector2(0, 0),
+                                new THREE.Vector2(0.3, 0.02),
+                                new THREE.Vector2(0.28, 0.3),
+                                new THREE.Vector2(0.15, 0.7),
+                                new THREE.Vector2(0, 1.0),
+                              ]
+                              : [
+                                new THREE.Vector2(0, 0),
+                                new THREE.Vector2(0.4, 0.02),
+                                new THREE.Vector2(0.42, 0.15),
+                                new THREE.Vector2(0.3, 0.33),
+                                new THREE.Vector2(0.1, 0.42),
+                                new THREE.Vector2(0, 0.43),
+                              ];
   const shell: THREE.Mesh<THREE.LatheGeometry, THREE.MeshStandardMaterial> = new THREE.Mesh(
     new THREE.LatheGeometry(prof, 16),
     new THREE.MeshStandardMaterial({

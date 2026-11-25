@@ -52,12 +52,12 @@ function animate(): void {
         return;
       }
       const cruise: number = bottom
-                            ? 0.012
-                            : has(sp, 'active') || has(sp, 'nipper')
-                            ? 0.05
-                            : has(sp, 'slow')
-                            ? 0.015
-                            : 0.03;
+                           ? 0.012
+                           : has(sp, 'active') || has(sp, 'nipper')
+                           ? 0.05
+                           : has(sp, 'slow')
+                           ? 0.015
+                           : 0.03;
       const BL: number = (u.baseScale || 0.4) * 1.9;
       // burst and coast: a kick every half second or so, then a glide under drag
       u.kick = (u.kick ?? R(0, 30)) - 1;

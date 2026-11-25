@@ -49,8 +49,8 @@ const ROLE_INFO: Record<string, any> = {
   }),
   'Quarantine for new fish': (x: any): any => ({
     detail: x.m.ichCarried
-      ? 'This batch was carrying ich, and it went straight into the display tank.'
-      : 'This batch went straight into the display tank. It happened to be clean this time.',
+          ? 'This batch was carrying ich, and it went straight into the display tank.'
+          : 'This batch went straight into the display tank. It happened to be clean this time.',
     why: 'About a third of shop batches carry ich or another parasite. Ich runs a life cycle on the fish, then in a cyst on the glass, then as free swimmers. Each cycle multiplies it, taking about a week at 25 °C and three weeks at 15 °C. Once it is in the display tank every fish is exposed.',
     fix: 'Keep new fish in a bare quarantine tank with a sponge filter for four weeks before they join the others. To treat ich, raise the temperature to 30 °C for ten days (if every species can take it) or use a medication, and keep it up for two cycles after the last spot.',
   }),

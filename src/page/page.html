@@ -53,7 +53,7 @@
   <!-- SCENE -->
   <section class="col scene-col" aria-label="Simulation">
     <div class="panel scene-wrap">
-      <div class="scene" id="scene" role="img" aria-label="Three-dimensional live view of the ecosystem"><span class="scene-hint" id="scene-hint">Drag to orbit · scroll to zoom</span><button class="fs-btn" id="fs-btn" type="button" aria-label="Expand viewer to fill the window" title="Expand viewer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button><div class="hud" id="hud" hidden></div><div class="scene-labels" id="scene-labels"></div></div>
+      <div class="scene" id="scene" tabindex="0" role="application" aria-label="Three-dimensional live view of the ecosystem. Arrow keys turn the view, plus and minus zoom, F frames it again."><span class="scene-hint" id="scene-hint">Drag to orbit · scroll to zoom · F to reframe</span><button class="fs-btn" id="fs-btn" type="button" aria-label="Expand viewer to fill the window" title="Expand viewer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button><div class="hud" id="hud" hidden></div><div class="scene-labels" id="scene-labels"></div></div>
       <div class="scene-bar">
         <button class="btn small fs-only" id="fs-play" type="button">Pause</button><button class="btn small fs-only" id="fs-speed" type="button" title="Playback speed">1×</button><span class="time" id="clock">Week 0 · Day 0</span>
         <input type="range" id="scrub" min="0" max="0" value="0" aria-label="Scrub through time">

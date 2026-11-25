@@ -320,12 +320,12 @@ export function simulateAquarium(cond: AqCond, stock: Counts, plants: Counts, we
     let graz: number = 0;
     groups.forEach(g => {
       const gr: number = has(g.sp, 'algaeStrong')
-                        ? 1
-                        : has(g.sp, 'algae')
-                        ? 0.5
-                        : has(g.sp, 'herbivore')
-                        ? 0.25
-                        : 0;
+                       ? 1
+                       : has(g.sp, 'algae')
+                       ? 0.5
+                       : has(g.sp, 'herbivore')
+                       ? 0.25
+                       : 0;
       graz += g.n * gr * 0.3 * (has(g.sp, 'invert') ? 0.4 : 1);
     });
     S.algae +=
@@ -469,8 +469,8 @@ export function simulateAquarium(cond: AqCond, stock: Counts, plants: Counts, we
       st[treat === 'chloramine' ? 'chloramine' : 'chlorine'] =
         (S.gill || 0) * (has(sp, 'invert') || has(sp, 'sensitive') ? 7 : 4.5);
       st.ich = has(sp, 'invert')
-              ? 0
-              : (S.ich / 100) * (has(sp, 'sensitive') || has(sp, 'scaleless') ? 0.9 : 0.6);
+             ? 0
+             : (S.ich / 100) * (has(sp, 'sensitive') || has(sp, 'scaleless') ? 0.9 : 0.6);
       let agg: number = 0;
       if (has(sp, 'territorial') && g.n > 1) agg += 0.6;
       if (has(sp, 'onemale') && g.n > 1) agg += 0.3;
@@ -546,15 +546,15 @@ export function simulateAquarium(cond: AqCond, stock: Counts, plants: Counts, we
     {
       const nAll: number = groups.reduce((s, g) => s + (has(g.sp, 'invert') ? 0 : g.n), 0);
       const meanStress: number = nAll
-                                ? groups.reduce(
-                                  (s, g) =>
-                                    s +
-                                      (has(g.sp, 'invert')
-                                        ? 0
-                                        : g.n * Math.min(g.stress - ((g.stressMap && g.stressMap.disease) || 0), 1.2)),
-                                  0,
-                                ) / nAll
-                                : 0;
+                               ? groups.reduce(
+                                 (s, g) =>
+                                   s +
+                                     (has(g.sp, 'invert')
+                                       ? 0
+                                       : g.n * Math.min(g.stress - ((g.stressMap && g.stressMap.disease) || 0), 1.2)),
+                                 0,
+                               ) / nAll
+                               : 0;
       const dense: number = TB / Math.max(capUnits, 0.5);
       const grow: number =
         0.06 * clamp(meanStress / 0.5, 0, 2.2) * (T > 24 ? 1.1 : 0.9) * (dense > 1 ? 1.2 : 1);
@@ -709,8 +709,8 @@ export function simulateAquarium(cond: AqCond, stock: Counts, plants: Counts, we
   const n0: number = groups.reduce((s, g) => s + g.n0, 0);
   const pooled: number = n0 ? groups.reduce((s, g) => s + Math.min(g.n, g.n0), 0) / n0 : 1;
   const perSp: number = groups.length
-                       ? groups.reduce((s, g) => s + Math.min(g.n, g.n0) / g.n0, 0) / groups.length
-                       : 1;
+                      ? groups.reduce((s, g) => s + Math.min(g.n, g.n0) / g.n0, 0) / groups.length
+                      : 1;
   const survival: number = 0.5 * pooled + 0.5 * perSp;
   const extinct: string[] = groups.filter(g => g.n === 0).map(g => g.sp.name);
   const meanOf = (a: number[]): number => a.reduce((x: number, y: number) => x + y, 0) / a.length;
@@ -732,16 +732,16 @@ export function simulateAquarium(cond: AqCond, stock: Counts, plants: Counts, we
   };
   const roleScore: number = Object.values(roles).filter(Boolean).length / Object.keys(roles).length;
   const thriving: number = groups.length
-                          ? groups.filter(g => g.n > 0 && g.h > 0.7).length / groups.length
-                          : 1;
+                         ? groups.filter(g => g.n > 0 && g.h > 0.7).length / groups.length
+                         : 1;
   const empty: boolean = !groups.length;
   const score: number = empty
-                       ? 0
-                       : Math.round(
-                         100 *
-                             (0.35 * survival + 0.25 * healthW + 0.1 * thriving + 0.3 * stability) *
-                             (extinct.length ? 0.65 : 1),
-                       );
+                      ? 0
+                      : Math.round(
+                        100 *
+                            (0.35 * survival + 0.25 * healthW + 0.1 * thriving + 0.3 * stability) *
+                            (extinct.length ? 0.65 : 1),
+                      );
   return {
     mode: 'aquarium',
     series,

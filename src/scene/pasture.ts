@@ -717,10 +717,10 @@ export function updatePasture(): void {
   paintSky();
   stage.clouds.forEach((cl: any) => (cl.material.opacity = rain > 15 ? 0.95 : 0.75));
   stage.ratN = S.rodents
-              ? S.rodents[t] < 15
-                ? 0
-                : Math.min(stage.rats.length, Math.round((S.rodents[t] - 8) / 6))
-              : 0;
+             ? S.rodents[t] < 15
+               ? 0
+               : Math.min(stage.rats.length, Math.round((S.rodents[t] - 8) / 6))
+             : 0;
   stage.rats.forEach((g: any, i: number) => {
     if (!g.userData.fxLock) g.visible = i < stage.ratN;
   });

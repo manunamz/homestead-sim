@@ -172,8 +172,8 @@ export function animatePasture(): void {
       const br: number = 1 + 0.016 * Math.sin(tt * 6.283 * (u.wool ? 0.38 : 0.45) + ph0);
       u.body.scale.set(1, 1 + (br - 1) * 0.3, br);
       u.body.rotation.x = moving
-                         ? Math.sin(u.gait) * 0.04
-                         : 0; /* breathing; hip roll at the walk */
+                        ? Math.sin(u.gait) * 0.04
+                        : 0; /* breathing; hip roll at the walk */
       let yaw: number = 0;
       if (u.state === 'graze' && !moving) {
         yaw = Math.sin(tt * 0.9 + ph0) * 0.24;

@@ -205,8 +205,8 @@ export function coat(o: any, part: string, x: number, y: number, z: number, h: a
     case 'hereford':
       if (part === 'head')
         return Math.abs(z) < o.headW * 0.33 || x > h.hx + o.headL * 0.55 || y > h.hy + o.headH * 0.2
-              ? '#f2ebe0'
-              : '#7a2e1c';
+             ? '#f2ebe0'
+             : '#7a2e1c';
       if (part === 'neck') return y < h.hy * 0.35 && x > h.hx * 0.2 ? '#efe7da' : '#7a2e1c';
       if (belly) return '#ece3d4';
       if (low) return '#e8dfd0';
@@ -214,10 +214,10 @@ export function coat(o: any, part: string, x: number, y: number, z: number, h: a
     case 'holstein':
       if (part === 'head')
         return Math.abs(z) < o.headW * 0.14 && y > h.hy - o.headH * 0.1
-              ? '#f4f1ea'
-              : x > h.hx + o.headL * 0.78
-              ? '#3a2e2e'
-              : '#161414';
+             ? '#f4f1ea'
+             : x > h.hx + o.headL * 0.78
+             ? '#3a2e2e'
+             : '#161414';
       if (low) return '#f4f1ea';
       return n > 0.25 ? '#161414' : '#f4f1ea';
     case 'angus':
@@ -241,17 +241,17 @@ export function coat(o: any, part: string, x: number, y: number, z: number, h: a
     case 'bay':
       if (part === 'head')
         return Math.abs(z) < o.headW * 0.12 && y > h.hy - o.headH * 0.15
-              ? '#f0e8e0'
-              : x > h.hx + o.headL * 0.85
-              ? '#2a1a12'
-              : '#7a3f1f';
+             ? '#f0e8e0'
+             : x > h.hx + o.headL * 0.85
+             ? '#2a1a12'
+             : '#7a3f1f';
       if (low) return '#1e140e';
       return '#7a3f1f';
     case 'donkey':
       if (part === 'head')
         return x > h.hx + o.headL * 0.7 || (Math.abs(z) < o.headW * 0.1 && y < h.hy)
-              ? '#e8e4dc'
-              : '#8e8a84';
+             ? '#e8e4dc'
+             : '#8e8a84';
       if (belly) return '#e2ded6';
       if (part === 'body' && y > h.yb + o.H * 0.45 && Math.abs(z) < o.W * 0.06) return '#4a4642';
       return '#8e8a84';
@@ -267,10 +267,10 @@ export function coat(o: any, part: string, x: number, y: number, z: number, h: a
       return n > 0.45 ? '#f2ece0' : '#9a7a58';
     case 'cream':
       return part === 'head' && x > h.hx + o.headL * 0.85
-            ? '#3a3430'
-            : n > 0.8
-            ? '#e4dccb'
-            : '#efe9dc';
+           ? '#3a3430'
+           : n > 0.8
+           ? '#e4dccb'
+           : '#efe9dc';
     case 'tabby':
     case 'greytabby': {
       const og: boolean = c === 'tabby',

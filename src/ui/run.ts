@@ -90,18 +90,18 @@ export function tick(): void {
   $('#scrub').value = state.t;
   const d: any = isAq() ? res.series.day[state.t] : res.series.week[state.t] * 7;
   $('#clock').textContent = isAq()
-                           ? `Week ${Math.floor(d / 7) + 1} · Day ${d}`
-                           : `Week ${res.series.week[state.t] + 1}`;
+                          ? `Week ${Math.floor(d / 7) + 1} · Day ${d}`
+                          : `Week ${res.series.week[state.t] + 1}`;
   $('#readings-when').textContent = isAq() ? `day ${d}` : `week ${res.series.week[state.t] + 1}`;
   renderTiles();
   moveNow();
   Scene3D.update();
   renderHud();
   $('#fs-play').textContent = state.playing
-                             ? 'Pause'
-                             : state.t >= Number($('#scrub').max)
-                             ? 'Replay'
-                             : 'Resume';
+                            ? 'Pause'
+                            : state.t >= Number($('#scrub').max)
+                            ? 'Replay'
+                            : 'Resume';
   if (state.t >= Number($('#scrub').max) && state.playing) stopPlayback();
 }
 export const MAX_WEEKS: Record<string, any> = { aquarium: 156, garden: 52, pasture: 312 },

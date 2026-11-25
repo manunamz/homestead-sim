@@ -126,13 +126,13 @@ export function renderRoster(): void {
     'Guardians & helpers',
   ];
   const groups: any = isAq()
-                     ? [
-                       ...AQ_GROUPS.map(g => [g, AQ_ANIMALS.filter(a => a.grp === g)]),
-                       ...AQP_GROUPS.map(g => ['Plants: ' + g, AQ_PLANTS.filter(p => p.grp === g)]),
-                     ]
-                     : isPa()
-                     ? PA_GROUPS.map(g => [g, PASTURE_ANIMALS.filter(a => a.grp === g)])
-                     : GARDEN_GROUPS.map(g => [g, GARDEN_PLANTS.filter(p => p.grp === g)]);
+                    ? [
+                      ...AQ_GROUPS.map(g => [g, AQ_ANIMALS.filter(a => a.grp === g)]),
+                      ...AQP_GROUPS.map(g => ['Plants: ' + g, AQ_PLANTS.filter(p => p.grp === g)]),
+                    ]
+                    : isPa()
+                    ? PA_GROUPS.map(g => [g, PASTURE_ANIMALS.filter(a => a.grp === g)])
+                    : GARDEN_GROUPS.map(g => [g, GARDEN_PLANTS.filter(p => p.grp === g)]);
   const search: any = el('input', {
     type: 'search',
     id: 'picker-search',

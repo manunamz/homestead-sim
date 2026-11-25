@@ -1,4 +1,4 @@
- 
+
 import assert from 'node:assert/strict';
 
 import { mean, run } from '../run';

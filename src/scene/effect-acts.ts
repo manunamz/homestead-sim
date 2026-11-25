@@ -235,8 +235,8 @@ function fxLeave(e: any, i: any, how: string): void {
       vic.forEach((m, j) => {
         const s: any = m.userData.fxSave.p,
           d: any = dest
-                  ? V3(dest.x + j * 0.6, 0, dest.z - j * 0.4).sub(s)
-                  : V3(s.x, 0, s.z).normalize().multiplyScalar(14);
+                 ? V3(dest.x + j * 0.6, 0, dest.z - j * 0.4).sub(s)
+                 : V3(s.x, 0, s.z).normalize().multiplyScalar(14);
         const k: number = ease(Math.max(0, f - j * 12) / (sold ? 220 : 170));
         m.position.set(s.x + d.x * k, s.y, s.z + d.z * k);
         face(m, d.x, d.z);
@@ -550,27 +550,27 @@ function fxGrazer(e: any, i: any, kind: string): void {
   if (!vic.length) return callout(e);
   vic.forEach(m => (m.visible = true));
   const a: any = deer
-                ? quad({
-                  L: 1.25,
-                  H: 0.5,
-                  W: 0.3,
-                  legH: 0.7,
-                  legR: 0.03,
-                  c: '#8a5a34',
-                  c2: '#efe4d0',
-                  legC: '#6a4426',
-                  neckAng: 0.95,
-                  neckL: 0.38,
-                  neckR: 0.08,
-                  headL: 0.28,
-                  headH: 0.15,
-                  headW: 0.13,
-                  ears: [0.13, 0.06],
-                  tail: { len: 0.12, c: '#f4ece0', r: 0.04 },
-                  hoofC: '#2a1a10',
-                  noseC: '#111111',
-                })
-                : ANIMAL_LOOK.rabbit();
+               ? quad({
+                 L: 1.25,
+                 H: 0.5,
+                 W: 0.3,
+                 legH: 0.7,
+                 legR: 0.03,
+                 c: '#8a5a34',
+                 c2: '#efe4d0',
+                 legC: '#6a4426',
+                 neckAng: 0.95,
+                 neckL: 0.38,
+                 neckR: 0.08,
+                 headL: 0.28,
+                 headH: 0.15,
+                 headW: 0.13,
+                 ears: [0.13, 0.06],
+                 tail: { len: 0.12, c: '#f4ece0', r: 0.04 },
+                 hoofC: '#2a1a10',
+                 noseC: '#111111',
+               })
+               : ANIMAL_LOOK.rabbit();
   a.rotation.order = 'YXZ';
   a.scale.multiplyScalar(deer ? 6 : 4);
   a.traverse((m: any) => {

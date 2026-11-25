@@ -3,12 +3,13 @@ import * as THREE from 'three';
 import { buildBed } from './bed';
 import { fxReset } from './effects';
 import { loop, render } from './loop';
+import { bindOrbit } from './orbit-controls';
 import { buildPasture } from './pasture';
 import { makePost, sizePost } from './post';
 import { V3, box, fish, plantMeshes, reduced, speciesMat, stage, trees } from './stage';
 import { buildTank } from './tank';
 import { theme } from './theme';
-import { clamp, mulberry32 } from '../sim/util';
+import { mulberry32 } from '../sim/util';
 import { el } from '../ui/dom';
 import { state } from '../ui/state';
 
@@ -53,33 +54,7 @@ export function init(): void {
   stage.target = V3(0, 1.5, 0);
   new ResizeObserver(() => resize()).observe(box);
   resize();
-  let drag: any = null;
-  box.addEventListener('pointerdown', (e: any) => {
-    if (e.target.closest('button,.hud,.scene-labels')) return;
-    drag = { x: e.clientX, y: e.clientY };
-    box.setPointerCapture(e.pointerId);
-    box.style.cursor = 'grabbing';
-  });
-  box.addEventListener('pointermove', (e: any) => {
-    if (!drag) return;
-    stage.theta -= (e.clientX - drag.x) * 0.008;
-    stage.phi = clamp(stage.phi - (e.clientY - drag.y) * 0.006, 0.2, 1.5);
-    drag = { x: e.clientX, y: e.clientY };
-    render();
-  });
-  box.addEventListener('pointerup', () => {
-    drag = null;
-    box.style.cursor = 'grab';
-  });
-  box.addEventListener(
-    'wheel',
-    (e: any) => {
-      e.preventDefault();
-      stage.dist = clamp(stage.dist + e.deltaY * 0.02, 5, 60);
-      render();
-    },
-    { passive: false },
-  );
+  bindOrbit();
   matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => {
     theme();
     render();
@@ -176,4 +151,5 @@ function build(): void {
   if (stage.mode === 'aquarium') buildTank();
   else if (stage.mode === 'pasture') buildPasture();
   else buildBed();
+  stage.homeDist = stage.dist;
 }

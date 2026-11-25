@@ -924,9 +924,9 @@ export function renderCharts(): void {
     const LG: Ledger = (state.ledger = ledger(res, cur(), book()));
     const x: any = isAq() ? S.day : S.week;
     const xl: any = isAq()
-                   ? (i: any, long: any): string =>
-                       long ? `Week ${Math.floor(x[i] / 7) + 1}, day ${x[i]}` : `wk ${Math.floor(x[i] / 7) + 1}`
-                   : (i: any, long: any): string => (long ? `Week ${x[i] + 1}` : `wk ${x[i] + 1}`);
+                  ? (i: any, long: any): string =>
+                      long ? `Week ${Math.floor(x[i] / 7) + 1}, day ${x[i]}` : `wk ${Math.floor(x[i] / 7) + 1}`
+                  : (i: any, long: any): string => (long ? `Week ${x[i] + 1}` : `wk ${x[i] + 1}`);
     const ser: any = [{ name: 'Running costs', values: LG.spent, color: css('--s2') }];
     if (LG.earned.some((v: any) => v > 0))
       ser.push({

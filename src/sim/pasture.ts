@@ -783,12 +783,12 @@ export function simulatePasture(cond: PastureCond, stock: Counts, weeks: number,
       )
         st.loneliness = 0;
       st.parasites = ptag(sp, 'smallrum')
-                    ? (S.P / 100) * (sp.id === 'goat' ? (browse ? 0.35 : 0.5) : 0.4)
-                    : ptag(sp, 'camelid')
-                    ? (S.P / 100) * 0.3
-                    : ptag(sp, 'cattle') || ptag(sp, 'equine')
-                    ? (S.P / 100) * 0.1
-                    : 0;
+                   ? (S.P / 100) * (sp.id === 'goat' ? (browse ? 0.35 : 0.5) : 0.4)
+                   : ptag(sp, 'camelid')
+                   ? (S.P / 100) * 0.3
+                   : ptag(sp, 'cattle') || ptag(sp, 'equine')
+                   ? (S.P / 100) * 0.1
+                   : 0;
       st.disease =
         (S.D / 100) * (ptag(sp, 'poultry') ? 0.5 : 0.3) +
         (sp.id === 'turkey' && nOf('hen') + nOf('rooster') > 0 ? 0.55 : 0);
@@ -862,8 +862,8 @@ export function simulatePasture(cond: PastureCond, stock: Counts, weeks: number,
         g.lastBirth = w;
         const harsh: boolean = Tmin < 2 || wet;
         const lossF: number = harsh
-                             ? ({ none: 0.3, shed: 0.1, barn: 0.03 } as Record<string, number>)[shelterFor(sp)]! * (sp.au >= 1 ? 0.5 : 1)
-                             : 0.02;
+                            ? ({ none: 0.3, shed: 0.1, barn: 0.03 } as Record<string, number>)[shelterFor(sp)]! * (sp.au >= 1 ? 0.5 : 1)
+                            : 0.02;
         if (births > 0 && lossF > 0.025) {
           const lost: number = Math.round(births * lossF);
           births -= lost;
@@ -1073,8 +1073,8 @@ export function simulatePasture(cond: PastureCond, stock: Counts, weeks: number,
   const n0: number = groups.reduce((s, g) => s + g.n0, 0);
   const pooled: number = n0 ? groups.reduce((s, g) => s + Math.min(g.n, g.n0), 0) / n0 : 1;
   const perSp: number = groups.length
-                       ? groups.reduce((s, g) => s + Math.min(g.n, g.n0) / g.n0, 0) / groups.length
-                       : 1;
+                      ? groups.reduce((s, g) => s + Math.min(g.n, g.n0) / g.n0, 0) / groups.length
+                      : 1;
   const survival: number = 0.5 * pooled + 0.5 * perSp;
   const extinct: string[] = groups.filter(g => g.n === 0).map(g => g.sp.name);
   const healthW: number =
@@ -1109,8 +1109,8 @@ export function simulatePasture(cond: PastureCond, stock: Counts, weeks: number,
   ); // a herd that never calves is measured against what it could have given
   const prodKeys: string[] = Object.keys(potential).filter(k => potential[k] > 0);
   const output: number = prodKeys.length
-                        ? prodKeys.reduce((s, k) => s + clamp(totals[k] / potential[k], 0, 1), 0) / prodKeys.length
-                        : 1;
+                       ? prodKeys.reduce((s, k) => s + clamp(totals[k] / potential[k], 0, 1), 0) / prodKeys.length
+                       : 1;
   const AU0: number = groups.reduce((s, g) => s + g.n0 * g.sp.au, 0);
   const vulnerable: boolean = groups.some(g => g.sp.vuln[1] >= 0.4 && g.n0 > 0);
   const anyGuard: boolean = groups.some(g => g.sp.guard && !g.sp.alarm && g.n0 > 0);
@@ -1174,13 +1174,13 @@ export function simulatePasture(cond: PastureCond, stock: Counts, weeks: number,
   );
   const empty: boolean = !groups.length;
   let score: number = empty
-                     ? 0
-                     : Math.round(
-                       100 *
-                           (0.3 * survival + 0.3 * healthW + 0.28 * pastureHealth + 0.12 * output) *
-                           (extinct.length ? 0.65 : 1) *
-                           (1 - 0.6 * lossFrac),
-                     );
+                    ? 0
+                    : Math.round(
+                      100 *
+                          (0.3 * survival + 0.3 * healthW + 0.28 * pastureHealth + 0.12 * output) *
+                          (extinct.length ? 0.65 : 1) *
+                          (1 - 0.6 * lossFrac),
+                    );
   if (healthW < 0.6) score = Math.min(score, 59);
   else if (healthW < 0.75) score = Math.min(score, 74);
   return {

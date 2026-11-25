@@ -66,12 +66,12 @@ export const PEST2 = (sp: GardenPlant): PestTaste => {
     fb: ['radish', 'arugula', 'turnip', 'kohlrabi', 'eggplant'].includes(sp.id)
       ? 0.9
       : sp.fam === 'brassica'
-        ? 0.5
-        : sp.id === 'potato'
-          ? 0.4
-          : sp.fam === 'nightshade'
-            ? 0.25
-            : 0.05,
+      ? 0.5
+      : sp.id === 'potato'
+      ? 0.4
+      : sp.fam === 'nightshade'
+      ? 0.25
+      : 0.05,
     browse: 0.4,
   };
   if (
