@@ -8,6 +8,9 @@ const read = (file) => readFileSync(file, 'utf8');
 
 const page = () => ({
   name: 'page',
+  buildStart() {
+    ['src/page/page.html', 'src/page/style.css', 'favicon.svg'].forEach((file) => this.addWatchFile(file));
+  },
   generateBundle(_opts, bundle) {
     const chunk = Object.values(bundle).find((c) => c.type === 'chunk');
     const icon = `data:image/svg+xml,${encodeURIComponent(read('favicon.svg').trim())}`;

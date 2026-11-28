@@ -8,6 +8,7 @@
     "email": "manunamz@pm.me"
   },
   "scripts": {
+    "start": "node scripts/start.mjs",
     "build": "rollup -c",
     "clean": "del dist",
     "rebuild": "yarn clean && yarn build",

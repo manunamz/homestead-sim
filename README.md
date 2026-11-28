@@ -17,10 +17,12 @@ $ yarn install
 ## Use
 
 ```bash
-$ yarn build
+$ yarn start
 ```
 
-Then open `dist/index.html` in a browser. It is a single file, but it loads three.js and its fonts from the web, so it needs an internet connection.
+Then open http://localhost:5187 (`PORT=8080 yarn start` for another port). The page is rebuilt when a source file changes; refresh to see it.
+
+`yarn build` writes just the page, `dist/index.html`, which opens in a browser without a server. It is a single file, but it loads three.js and its fonts from the web, so it needs an internet connection.
 
 `yarn test`, `yarn lint` and `yarn format` check the code, and `yarn ci` runs them all. The code rules are in [docs/CODE.md](docs/CODE.md), and the project's own lint rules are in `lint/`.
 
@@ -33,5 +35,6 @@ Then open `dist/index.html` in a browser. It is a single file, but it loads thre
 - `src/scene/`: the three.js scene.
 - `src/page/`: the html template and stylesheet the build fills in.
 - `lint/`: the house eslint rules and the shared-types check.
+- `scripts/`: the dev server behind `yarn start`.
 
 Open work is in [docs/ISSUES.md](docs/ISSUES.md), and sources are in [docs/REFERENCES.md](docs/REFERENCES.md).
