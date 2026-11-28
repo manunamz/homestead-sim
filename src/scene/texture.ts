@@ -90,13 +90,14 @@ export const blobGeo = (k: any): any =>
 // soft rim light: hides and fleeces catch light at their silhouette edges
 export function rimMat(m: any, k: any): any {
   m.onBeforeCompile = (sh: any): void => {
-    sh.fragmentShader = sh.fragmentShader.replace(
+    sh.uniforms.uRim = { value: k };
+    sh.fragmentShader = 'uniform float uRim;\n' + sh.fragmentShader.replace(
       '#include <emissivemap_fragment>',
       `#include <emissivemap_fragment>
-      float rimF=pow(1.0-saturate(dot(normalize(vNormal),normalize(vViewPosition))),3.0); totalEmissiveRadiance+=rimF*${k.toFixed(2)}*diffuseColor.rgb;`,
+      float rimF=pow(1.0-saturate(dot(normalize(vNormal),normalize(vViewPosition))),3.0); totalEmissiveRadiance+=rimF*uRim*diffuseColor.rgb;`,
     );
   };
-  m.customProgramCacheKey = (): string => 'rim' + k;
+  m.customProgramCacheKey = (): string => 'rim';
   return m;
 }
 let shadowTex: any = null;

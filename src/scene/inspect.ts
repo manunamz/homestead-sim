@@ -57,6 +57,14 @@ function showcase(id: any, st: string = 'walk', th: number = 0, ph: number = 1.4
   focus,
   showcase,
   result: (): any => state.result,
+  programs: (): number => stage.renderer?.info.programs?.length ?? 0,
+  // shader checks are off for speed, so this is where a broken shader shows up
+  shaderErrors: (): string[] => {
+    const gl: any = stage.renderer.getContext();
+    return (stage.renderer.info.programs || [])
+      .filter((p: any) => !gl.getProgramParameter(p.program, gl.LINK_STATUS))
+      .map((p: any) => `${p.name}: ${gl.getProgramInfoLog(p.program)}`);
+  },
   stepTo: (i: any): void => {
     stopPlayback();
     state.t = Math.max(0, i - 1);

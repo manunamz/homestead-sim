@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 
+import { ANIMAL_LOOK, PREDATOR_LOOK } from './animal-looks';
 import { buildBed } from './bed';
 import { fxReset } from './effects';
 import { loop, render } from './loop';
@@ -32,6 +33,8 @@ export function init(): void {
   stage.renderer.toneMappingExposure = 0.95;
   stage.renderer.shadowMap.enabled = true;
   stage.renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  // checking each shader makes the page wait for the gpu to finish compiling it, which stalls a mode's first build
+  stage.renderer.debug.checkShaderErrors = false;
   box.prepend(stage.renderer.domElement);
   stage.post = makePost();
   stage.scene = new THREE.Scene();
@@ -129,6 +132,7 @@ export function setMode(m: any): void {
   builtSig = sceneSig();
   builtSize = sizeSig();
   render();
+  warmPasture();
 }
 export function sync(): void {
   if (!stage.scene) return;
@@ -145,6 +149,34 @@ export function sync(): void {
   builtSig = s;
   builtSize = sizeSig();
   render();
+}
+// The pasture's animal meshes take most of its first build, and each is cached once made.
+// While another mode is showing, make the stocked ones in idle moments so the switch is quick.
+let warmJob: number = 0;
+function warmPasture(): void {
+  const job: number = ++warmJob;
+  if (stage.mode === 'pasture') return;
+  const stocked: string[] = Object.keys(state.stock.pasture || {}).filter((id: string) => state.stock.pasture[id] > 0);
+  const makers: (() => unknown)[] = [
+    ...stocked.map((id: string) => (): unknown => (ANIMAL_LOOK[id] || ANIMAL_LOOK.sheep)(0)),
+    ...PREDATOR_LOOK,
+  ];
+  const idle = (f: () => void): void => {
+    if ('requestIdleCallback' in window) requestIdleCallback(f, { timeout: 2000 });
+    else setTimeout(f, 200);
+  };
+  const next = (): void => {
+    if (job !== warmJob || !makers.length) return;
+    const keep: () => number = stage.rng;
+    stage.rng = mulberry32(makers.length + 101);
+    try {
+      makers.shift()!();
+    } finally {
+      stage.rng = keep;
+    }
+    idle(next);
+  };
+  idle(next);
 }
 function build(): void {
   stage.rng = mulberry32(11);

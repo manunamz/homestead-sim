@@ -1299,16 +1299,19 @@ function waveMat(mat: any, wave: any, sx: number, k: number): any {
     sh.uniforms.uWph = wave.ph;
     sh.uniforms.uWa = wave.amp;
     sh.uniforms.uWb = wave.bend;
+    sh.uniforms.uWsx = { value: sx };
+    sh.uniforms.uWk = { value: k };
     sh.vertexShader =
-      'uniform float uWph,uWa,uWb;\n' +
+      'uniform float uWph,uWa,uWb,uWsx,uWk;\n' +
       sh.vertexShader.replace(
         '#include <begin_vertex>',
         `#include <begin_vertex>
-      float ws=clamp(0.5-position.x*${sx.toFixed(4)},0.0,1.0); float wenv=0.02-0.08*ws+0.16*ws*ws;
-      transformed.z+=(uWa*wenv*sin(6.2832*ws-uWph)+uWb*ws*ws*0.3)*${k.toFixed(4)};`,
+      float ws=clamp(0.5-position.x*uWsx,0.0,1.0); float wenv=0.02-0.08*ws+0.16*ws*ws;
+      transformed.z+=(uWa*wenv*sin(6.2832*ws-uWph)+uWb*ws*ws*0.3)*uWk;`,
       );
   };
-  mat.customProgramCacheKey = (): string => 'wave' + sx.toFixed(4) + k.toFixed(4);
+  // the shape numbers are uniforms, so every fish shares one program
+  mat.customProgramCacheKey = (): string => 'wave';
   return mat;
 }
 export function makeFish(sp: any): THREE.Group {

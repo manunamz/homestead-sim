@@ -191,15 +191,17 @@ export function foliageMat(
   const H: number = Math.max(0.05, h);
   m.onBeforeCompile = (sh): void => {
     sh.uniforms.uT = UT;
+    sh.uniforms.uSw = { value: new THREE.Vector4(H, amp, freq, bias) };
+    sh.uniforms.uFl = { value: 0.006 * flutter * H };
     sh.vertexShader =
-      'uniform float uT;\nattribute float aLeaf;\nvarying float vLeaf;\n' +
+      'uniform float uT;\nuniform vec4 uSw;\nuniform float uFl;\nattribute float aLeaf;\nvarying float vLeaf;\n' +
       sh.vertexShader.replace(
         '#include <begin_vertex>',
         `#include <begin_vertex>
-      vLeaf=aLeaf; float swH=clamp(position.y/${H.toFixed(3)},0.0,1.6); float swW=swH*swH; float swP=modelMatrix[3][0]*0.37+modelMatrix[3][2]*0.21;
-      float swM=sin(uT*${freq.toFixed(3)}+swP)+0.4*sin(uT*${(freq * 2.1).toFixed(3)}+swP*1.7);
-      transformed.x+=(swM*${amp.toFixed(4)}+${bias.toFixed(4)})*swW; transformed.z+=0.6*cos(uT*${(freq * 0.8).toFixed(3)}+swP)*${amp.toFixed(4)}*swW;
-      transformed+=normal*sin(uT*${(freq * 5.5).toFixed(3)}+swP+position.y*9.0)*${(0.006 * flutter * H).toFixed(4)}*swW;`,
+      vLeaf=aLeaf; float swH=clamp(position.y/uSw.x,0.0,1.6); float swW=swH*swH; float swP=modelMatrix[3][0]*0.37+modelMatrix[3][2]*0.21;
+      float swM=sin(uT*uSw.z+swP)+0.4*sin(uT*uSw.z*2.1+swP*1.7);
+      transformed.x+=(swM*uSw.y+uSw.w)*swW; transformed.z+=0.6*cos(uT*uSw.z*0.8+swP)*uSw.y*swW;
+      transformed+=normal*sin(uT*uSw.z*5.5+swP+position.y*9.0)*uFl*swW;`,
       );
     sh.fragmentShader =
       'varying float vLeaf;\n' +
@@ -224,6 +226,7 @@ export function foliageMat(
       #include <output_fragment>`,
         );
   };
-  m.customProgramCacheKey = (): string => 'fol3' + H.toFixed(3) + amp + freq + bias + flutter + veins;
+  // the sway numbers are uniforms, so every plant shares one program
+  m.customProgramCacheKey = (): string => 'fol4';
   return m;
 }
