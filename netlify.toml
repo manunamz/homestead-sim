@@ -1,0 +1,16 @@
+# The page is one built file, dist/index.html. Netlify installs with the Yarn in packageManager
+# (through Corepack) before the build; YARN_FLAGS replaces its default yarn 1 flag.
+[build]
+  command = "yarn build"
+  publish = "dist"
+
+[build.environment]
+  NODE_VERSION = "22"
+  YARN_FLAGS = "--immutable"
+
+[[headers]]
+  for = "/*"
+  [headers.values]
+    X-Content-Type-Options = "nosniff"
+    Referrer-Policy = "strict-origin-when-cross-origin"
+    Cache-Control = "public, max-age=0, must-revalidate"
