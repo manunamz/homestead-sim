@@ -4,6 +4,8 @@
 
 [![underhood: no magic](https://underhood-badge.netlify.app/badges/code-only.svg)](https://underhood-badge.netlify.app)
 
+[![Demo: a first raised bed growing through the season, a planted tank of rasboras and corydoras, then a small homestead of ewes, hens, a guardian dog and barn cats on rotated paddocks, scrolling through its verdict, bill and charts, and opening the expanded viewer](media/demo.webp)](media/demo.mp4)
+
 A garden, aquarium and pasture simulator. Pick species, set the conditions, run time forward, and see whether the system settles or spirals.
 
 ## Install
