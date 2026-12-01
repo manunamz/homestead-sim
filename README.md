@@ -1,4 +1,4 @@
-# <img src="logo/logo-small.svg" width="32" height="32" alt="" align="top"> Homestead Sim
+# <img src="logo/logo.svg" width="32" height="32" alt="" align="top"> Homestead Sim
 
 [![underhood: no magic](https://underhood-badge.netlify.app/badges/code-only.svg)](https://underhood-badge.netlify.app)
 
